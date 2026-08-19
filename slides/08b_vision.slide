@@ -187,6 +187,14 @@
               <Text style={{ fontSize: 11, color: '#991B1B' }}>激光功率检测缺失</Text>
             </Box>
           </Box>
+          <Box style={{ padding: '4px 8px', background: 'rgba(239, 68, 68, 0.06)', borderRadius: 4, flexDirection: 'column', gap: 2 }}>
+            <Text style={{ fontSize: 10, color: '#991B1B' }}>
+              案例：光源曾缺激光功率检测 → 同类产品自动提醒预留
+            </Text>
+            <Text style={{ fontSize: 10, color: '#991B1B' }}>
+              某板改 4-5 版原因 → 沉淀后新人也避开
+            </Text>
+          </Box>
           <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#059669' }}>
             → 减少改版次数（不再改 4-5 版）
           </Text>
@@ -251,8 +259,8 @@
       alignItems: 'center',
       justifyContent: 'center',
     }}>
-      <Text style={{ fontSize: 14, color: '#FFFFFF', fontWeight: 'bold' }}>
-        核心理念：改版经验与踩坑教训不应只存在于个人脑中——沉淀进模型，让团队每个人都拥有全部知识
+      <Text style={{ fontSize: 13, color: '#FFFFFF', fontWeight: 'bold' }}>
+        核心理念：改版经验与踩坑教训不应只存在于个人脑中——沉淀进模型，让团队每个人都拥有全部知识，老员工走了知识不带走
       </Text>
     </Box>
   </Animation>
