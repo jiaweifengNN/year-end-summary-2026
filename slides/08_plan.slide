@@ -2,9 +2,9 @@
   width: '1280px',
   height: '720px',
   background: '#FAF7F2',
-  padding: '20px 50px',
+  padding: '16px 40px',
   flexDirection: 'column',
-  gap: 12,
+  gap: 8,
 }}>
   {/* 标题行 */}
   <Animation animType="fadeIn" duration={500}>
@@ -13,10 +13,10 @@
       alignItems: 'baseline',
       gap: 16,
     }}>
-      <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#1A1A1A' }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A1A1A' }}>
         未来规划
       </Text>
-      <Text style={{ fontSize: 18, color: '#6B7280' }}>
+      <Text style={{ fontSize: 17, color: '#6B7280' }}>
         · 软件部门专属 AI 算力与记忆
       </Text>
     </Box>
@@ -26,7 +26,7 @@
   <Box style={{
     flex: 1,
     flexDirection: 'row',
-    gap: 20,
+    gap: 16,
   }}>
 
     {/* ========== 左半 - 现状 ========== */}
@@ -34,19 +34,19 @@
       <Box style={{
         flex: 1,
         background: 'rgba(255, 0, 110, 0.05)',
-        borderRadius: 16,
-        padding: '20px',
+        borderRadius: 14,
+        padding: '16px',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 12,
+        gap: 8,
       }}>
         {/* 红色标题标签 */}
         <Box style={{
-          padding: '6px 16px',
+          padding: '5px 14px',
           background: '#FF006E',
           borderRadius: 6,
         }}>
-          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>
+          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>
             现状 · 共享算力池
           </Text>
         </Box>
@@ -55,90 +55,123 @@
         <Box style={{
           width: '100%',
           background: 'linear-gradient(135deg, #4B5563 0%, #374151 100%)',
-          borderRadius: 12,
-          padding: '16px',
+          borderRadius: 10,
+          padding: '12px',
           flexDirection: 'column',
-          gap: 10,
+          gap: 6,
         }}>
-          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center' }}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center' }}>
             公司机房 · 1000 张 GPU 卡
           </Text>
 
           {/* 模型实例清单 */}
           <Box style={{
             background: 'rgba(255,255,255,0.12)',
-            borderRadius: 8,
-            padding: '10px 12px',
-            flexDirection: 'column',
-            gap: 6,
+            borderRadius: 6,
+            padding: '8px 10px',
+            flexDirection: 'row',
+            gap: 10,
+            justifyContent: 'center',
           }}>
-            <Text style={{ fontSize: 13, color: '#FFFFFF', opacity: 0.95 }}>
-              GLM 5.2 × 37 实例
+            <Text style={{ fontSize: 12, color: '#FFFFFF', opacity: 0.95 }}>
+              GLM 5.2 ×37
             </Text>
-            <Text style={{ fontSize: 13, color: '#FFFFFF', opacity: 0.95 }}>
-              DeepSeek V Flash × 50 实例
+            <Text style={{ fontSize: 12, color: '#FFFFFF', opacity: 0.95 }}>
+              DeepSeek V ×50
             </Text>
-            <Text style={{ fontSize: 13, color: '#FFFFFF', opacity: 0.95 }}>
-              Kimi × 15 实例
+            <Text style={{ fontSize: 12, color: '#FFFFFF', opacity: 0.95 }}>
+              Kimi ×15
             </Text>
           </Box>
 
-          <Text style={{ fontSize: 12, color: '#FFFFFF', opacity: 0.6, textAlign: 'center' }}>
-            全部实例共享，不分区
+          <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.6, textAlign: 'center' }}>
+            全部实例共享 · 不分区
           </Text>
         </Box>
 
-        {/* 部门调用示意 - 三个部门都指向同一个机房 */}
-        <Box style={{ flexDirection: 'row', gap: 24, justifyContent: 'center' }}>
-          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <Text style={{ fontSize: 13, color: '#EF4444', fontWeight: 'bold' }}>硬件部</Text>
-            <Text style={{ fontSize: 16, color: '#9CA3AF' }}>↓</Text>
+        {/* 部门调用示意 */}
+        <Box style={{ flexDirection: 'row', gap: 20, justifyContent: 'center' }}>
+          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <Text style={{ fontSize: 12, color: '#EF4444', fontWeight: 'bold' }}>硬件部</Text>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>↓</Text>
           </Box>
-          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <Text style={{ fontSize: 13, color: '#3A86FF', fontWeight: 'bold' }}>软件部</Text>
-            <Text style={{ fontSize: 16, color: '#9CA3AF' }}>↓</Text>
+          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <Text style={{ fontSize: 12, color: '#3A86FF', fontWeight: 'bold' }}>软件部</Text>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>↓</Text>
           </Box>
-          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <Text style={{ fontSize: 13, color: '#10B981', fontWeight: 'bold' }}>行政部</Text>
-            <Text style={{ fontSize: 16, color: '#9CA3AF' }}>↓</Text>
+          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <Text style={{ fontSize: 12, color: '#10B981', fontWeight: 'bold' }}>行政部</Text>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>↓</Text>
           </Box>
         </Box>
 
-        <Text style={{ fontSize: 12, color: '#6B7280', textAlign: 'center' }}>
+        <Text style={{ fontSize: 11, color: '#6B7280', textAlign: 'center' }}>
           内网注册 API · 可能调到同一实例
         </Text>
 
-        {/* 结论 */}
+        {/* 优点 / 缺点 */}
         <Box style={{
-          padding: '10px 16px',
-          background: 'rgba(255, 0, 110, 0.1)',
-          borderRadius: 8,
+          width: '100%',
+          flexDirection: 'column',
+          gap: 4,
         }}>
-          <Text style={{ fontSize: 15, color: '#FF006E', fontWeight: 'bold', textAlign: 'center' }}>
-            ❌ 记忆混杂 · 算力争抢
-          </Text>
+          <Box style={{
+            padding: '6px 10px',
+            background: 'rgba(16, 185, 129, 0.12)',
+            borderRadius: 6,
+            flexDirection: 'row',
+            gap: 6,
+            alignItems: 'center',
+          }}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#10B981' }}>优点</Text>
+            <Text style={{ fontSize: 12, color: '#065F46' }}>
+              卡利用率高 · 资源不浪费
+            </Text>
+          </Box>
+          <Box style={{
+            padding: '6px 10px',
+            background: 'rgba(255, 0, 110, 0.1)',
+            borderRadius: 6,
+            flexDirection: 'row',
+            gap: 6,
+            alignItems: 'center',
+          }}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FF006E' }}>缺点</Text>
+            <Text style={{ fontSize: 12, color: '#9F1239' }}>
+              记忆混杂 · 算力争抢 · 卡顿严重
+            </Text>
+          </Box>
         </Box>
       </Box>
     </Animation>
+
+    {/* ========== 中间箭头 ========== */}
+    <Box style={{
+      justifyContent: 'center',
+      alignItems: 'center',
+      width: 30,
+    }}>
+      <Text style={{ fontSize: 28, color: '#9CA3AF' }}>→</Text>
+    </Box>
 
     {/* ========== 右半 - 期望 ========== */}
     <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={300}>
       <Box style={{
         flex: 1,
         background: 'rgba(58, 134, 255, 0.05)',
-        borderRadius: 16,
-        padding: '20px',
+        borderRadius: 14,
+        padding: '16px',
         flexDirection: 'column',
         alignItems: 'center',
-        gap: 12,
+        gap: 8,
       }}>
         {/* 蓝色标题标签 */}
         <Box style={{
-          padding: '6px 16px',
+          padding: '5px 14px',
           background: '#3A86FF',
           borderRadius: 6,
         }}>
-          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>
+          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF' }}>
             期望 · 部门专属算力
           </Text>
         </Box>
@@ -147,135 +180,168 @@
         <Box style={{
           width: '100%',
           background: 'linear-gradient(135deg, #1E40AF 0%, #3A86FF 100%)',
-          borderRadius: 12,
-          padding: '16px',
+          borderRadius: 10,
+          padding: '12px',
           flexDirection: 'column',
-          gap: 10,
+          gap: 6,
         }}>
-          <Text style={{ fontSize: 15, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center' }}>
-            同一机房 · 卡分区独占
+          <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center' }}>
+            同一机房 · 卡分区独占 · 动态调整
           </Text>
 
-          {/* 三个分区方块 */}
-          <Box style={{ flexDirection: 'row', gap: 8, justifyContent: 'center' }}>
-            {/* 软件部 - 高亮 */}
+          {/* 三个分区方块 - 显示动态分配 */}
+          <Box style={{ flexDirection: 'row', gap: 6, justifyContent: 'center' }}>
+            {/* 软件部 - 高亮 + 动态扩容 */}
             <Box style={{
-              width: 82,
-              padding: '10px 8px',
+              width: 90,
+              padding: '8px 6px',
               background: 'linear-gradient(135deg, #FB5607 0%, #FF006E 100%)',
-              borderRadius: 8,
+              borderRadius: 6,
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 4,
+              gap: 2,
             }}>
-              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>软件部</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.85 }}>3 张卡</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.85 }}>独立模型</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.85 }}>独立记忆</Text>
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#FFFFFF' }}>软件部</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>5→10 张卡</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>独立模型</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>独立记忆</Text>
             </Box>
-            {/* 行政部 */}
+            {/* 行政部 - 动态缩减 */}
             <Box style={{
-              width: 82,
-              padding: '10px 8px',
+              width: 90,
+              padding: '8px 6px',
               background: 'rgba(255,255,255,0.18)',
-              borderRadius: 8,
+              borderRadius: 6,
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 4,
+              gap: 2,
             }}>
-              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>行政部</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.7 }}>3 张卡</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.7 }}>独立模型</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.7 }}>独立记忆</Text>
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#FFFFFF' }}>行政部</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.7 }}>5→2 张卡</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.7 }}>独立模型</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.7 }}>独立记忆</Text>
             </Box>
             {/* 硬件部 */}
             <Box style={{
-              width: 82,
-              padding: '10px 8px',
+              width: 90,
+              padding: '8px 6px',
               background: 'rgba(255,255,255,0.18)',
-              borderRadius: 8,
+              borderRadius: 6,
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 4,
+              gap: 2,
             }}>
-              <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>硬件部</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.7 }}>3 张卡</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.7 }}>独立模型</Text>
-              <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.7 }}>独立记忆</Text>
+              <Text style={{ fontSize: 11, fontWeight: 'bold', color: '#FFFFFF' }}>硬件部</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.7 }}>5→8 张卡</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.7 }}>独立模型</Text>
+              <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.7 }}>独立记忆</Text>
             </Box>
           </Box>
 
-          <Text style={{ fontSize: 12, color: '#FFFFFF', opacity: 0.65, textAlign: 'center' }}>
-            模型分裂：1 个大池 → N 个部门专属实例
+          <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.65, textAlign: 'center' }}>
+            按调用量动态扩缩容 · 模型分裂为 N 个专属实例
           </Text>
         </Box>
 
-        {/* 调用示意 - 各部门只调用自己的专属模型 */}
-        <Box style={{ flexDirection: 'row', gap: 24, justifyContent: 'center' }}>
-          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <Text style={{ fontSize: 13, color: '#EF4444', fontWeight: 'bold' }}>硬件部</Text>
-            <Text style={{ fontSize: 16, color: '#9CA3AF' }}>↓</Text>
+        {/* 调用示意 */}
+        <Box style={{ flexDirection: 'row', gap: 20, justifyContent: 'center' }}>
+          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <Text style={{ fontSize: 12, color: '#EF4444', fontWeight: 'bold' }}>硬件部</Text>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>↓</Text>
           </Box>
-          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <Text style={{ fontSize: 13, color: '#FB5607', fontWeight: 'bold' }}>软件部</Text>
-            <Text style={{ fontSize: 16, color: '#9CA3AF' }}>↓</Text>
+          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <Text style={{ fontSize: 12, color: '#FB5607', fontWeight: 'bold' }}>软件部</Text>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>↓</Text>
           </Box>
-          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 2 }}>
-            <Text style={{ fontSize: 13, color: '#10B981', fontWeight: 'bold' }}>行政部</Text>
-            <Text style={{ fontSize: 16, color: '#9CA3AF' }}>↓</Text>
+          <Box style={{ flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+            <Text style={{ fontSize: 12, color: '#10B981', fontWeight: 'bold' }}>行政部</Text>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>↓</Text>
           </Box>
         </Box>
 
-        <Text style={{ fontSize: 12, color: '#3A86FF', textAlign: 'center' }}>
-          各部门只调用自己的专属模型
+        <Text style={{ fontSize: 11, color: '#3A86FF', textAlign: 'center' }}>
+          各部门只调用自己的专属模型 · 记忆互不干扰
         </Text>
 
-        {/* 结论 */}
+        {/* 优点 / 缺点 */}
         <Box style={{
-          padding: '10px 16px',
-          background: 'rgba(58, 134, 255, 0.1)',
-          borderRadius: 8,
+          width: '100%',
+          flexDirection: 'column',
+          gap: 4,
         }}>
-          <Text style={{ fontSize: 15, color: '#3A86FF', fontWeight: 'bold', textAlign: 'center' }}>
-            ✅ 记忆纯净 · 算力独占
-          </Text>
+          <Box style={{
+            padding: '6px 10px',
+            background: 'rgba(16, 185, 129, 0.12)',
+            borderRadius: 6,
+            flexDirection: 'row',
+            gap: 6,
+            alignItems: 'center',
+          }}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#10B981' }}>优点</Text>
+            <Text style={{ fontSize: 12, color: '#065F46' }}>
+              记忆纯净 · 算力独占 · 知识可蒸馏
+            </Text>
+          </Box>
+          <Box style={{
+            padding: '6px 10px',
+            background: 'rgba(255, 0, 110, 0.1)',
+            borderRadius: 6,
+            flexDirection: 'row',
+            gap: 6,
+            alignItems: 'center',
+          }}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FF006E' }}>缺点</Text>
+            <Text style={{ fontSize: 12, color: '#9F1239' }}>
+              初期利用率参差 · 需动态调配
+            </Text>
+          </Box>
         </Box>
       </Box>
     </Animation>
   </Box>
 
-  {/* 底部行动项 */}
-  <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={300}>
+  {/* 底部：技术可行性 + 行动项 */}
+  <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
     <Box style={{
       flexDirection: 'row',
       gap: 10,
       justifyContent: 'center',
+      alignItems: 'center',
     }}>
       <Box style={{
-        padding: '8px 16px',
-        background: '#1A1A1A',
-        borderRadius: 8,
+        padding: '6px 12px',
+        background: 'rgba(58, 134, 255, 0.1)',
+        borderRadius: 6,
       }}>
-        <Text style={{ fontSize: 13, color: '#FFFFFF' }}>
-          调研部门级 AI 算力方案
+        <Text style={{ fontSize: 12, color: '#3A86FF' }}>
+          模型扩缩容可行：vLLM 改参数重启即可，停机约 5-15 分钟
         </Text>
       </Box>
       <Box style={{
-        padding: '8px 16px',
+        padding: '6px 14px',
         background: '#1A1A1A',
-        borderRadius: 8,
+        borderRadius: 6,
       }}>
-        <Text style={{ fontSize: 13, color: '#FFFFFF' }}>
-          撰写算力需求论证报告
+        <Text style={{ fontSize: 12, color: '#FFFFFF' }}>
+          调研方案
         </Text>
       </Box>
       <Box style={{
-        padding: '8px 16px',
+        padding: '6px 14px',
         background: '#1A1A1A',
-        borderRadius: 8,
+        borderRadius: 6,
       }}>
-        <Text style={{ fontSize: 13, color: '#FFFFFF' }}>
-          推动专属硬件申请
+        <Text style={{ fontSize: 12, color: '#FFFFFF' }}>
+          撰写论证报告
+        </Text>
+      </Box>
+      <Box style={{
+        padding: '6px 14px',
+        background: '#1A1A1A',
+        borderRadius: 6,
+      }}>
+        <Text style={{ fontSize: 12, color: '#FFFFFF' }}>
+          推动硬件申请
         </Text>
       </Box>
     </Box>
