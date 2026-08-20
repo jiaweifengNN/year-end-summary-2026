@@ -1,0 +1,190 @@
+<Slide style={{
+  width: '1280px',
+  height: '720px',
+  background: '#FAF7F2',
+  padding: '20px 60px',
+  flexDirection: 'column',
+}}>
+  {/* 标题 */}
+  <Box style={{
+    height: 80,
+    flexDirection: 'column',
+    justifyContent: 'center',
+  }}>
+    <Animation animType="fadeIn" duration={500}>
+      <Box style={{ flexDirection: 'row', alignItems: 'baseline', gap: 16 }}>
+        <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#1A1A1A' }}>
+          工作亮点
+        </Text>
+        <Text style={{ fontSize: 17, color: '#6B7280' }}>
+          · AI 改图提效 · 光源扶摇项目
+        </Text>
+      </Box>
+    </Animation>
+  </Box>
+
+  {/* 主体内容 */}
+  <Box style={{
+    flex: 1,
+    flexDirection: 'row',
+    gap: 30,
+    alignItems: 'center',
+  }}>
+
+    {/* ========== 左侧 - 流程对比图 ========== */}
+    <Animation animType="zoom" duration={700}>
+      <Box style={{
+        width: 460,
+        flexDirection: 'column',
+        gap: 10,
+      }}>
+
+        {/* 旧流程 - 红色 */}
+        <Box style={{
+          padding: '14px 16px',
+          background: 'rgba(239, 68, 68, 0.08)',
+          borderRadius: 12,
+          borderLeft: '4px solid #EF4444',
+          flexDirection: 'column',
+          gap: 8,
+        }}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#EF4444' }}>
+            ❌ 传统流程
+          </Text>
+          <Box style={{ flexDirection: 'row', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Box style={{ padding: '5px 10px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#991B1B' }}>开会确定</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#EF4444' }}>→</Text>
+            <Box style={{ padding: '5px 10px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#991B1B' }}>传达 CDIC</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#EF4444' }}>→</Text>
+            <Box style={{ padding: '5px 10px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#991B1B' }}>等返稿</Text>
+            </Box>
+          </Box>
+          <Text style={{ fontSize: 12, color: '#991B1B' }}>
+            ⏰ 周期长 · 反复沟通 · 耗时耗力
+          </Text>
+        </Box>
+
+        {/* 中间箭头 - AI 替代 */}
+        <Box style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 8 }}>
+          <Text style={{ fontSize: 22, color: '#FB5607' }}>↓</Text>
+          <Box style={{ padding: '4px 14px', background: 'linear-gradient(135deg, #FB5607 0%, #FF006E 100%)', borderRadius: 6 }}>
+            <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FFFFFF' }}>
+              AI 替代
+            </Text>
+          </Box>
+          <Text style={{ fontSize: 22, color: '#FB5607' }}>↓</Text>
+        </Box>
+
+        {/* 新流程 - 橙色 */}
+        <Box style={{
+          padding: '14px 16px',
+          background: 'rgba(251, 86, 7, 0.08)',
+          borderRadius: 12,
+          borderLeft: '4px solid #FB5607',
+          flexDirection: 'column',
+          gap: 8,
+        }}>
+          <Text style={{ fontSize: 14, fontWeight: 'bold', color: '#FB5607' }}>
+            ✅ AI 直接改
+          </Text>
+          <Box style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
+            <Box style={{ padding: '5px 10px', background: 'rgba(251, 86, 7, 0.15)', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#9A3412' }}>说需求</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#FB5607' }}>→</Text>
+            <Box style={{ padding: '5px 10px', background: 'rgba(251, 86, 7, 0.15)', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#9A3412' }}>AI 直接改好图片</Text>
+            </Box>
+          </Box>
+          <Text style={{ fontSize: 12, color: '#9A3412' }}>
+            ⚡ 秒级完成 · 省时省力 · 超出预期
+          </Text>
+        </Box>
+      </Box>
+    </Animation>
+
+    {/* ========== 右侧 - 亮点卡片 ========== */}
+    <Box style={{
+      flex: 1,
+      flexDirection: 'column',
+      gap: 14,
+    }}>
+
+      {/* 亮点一 - AI改图 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+        <Box style={{
+          padding: '16px 20px',
+          background: 'linear-gradient(135deg, rgba(251, 86, 7, 0.12) 0%, rgba(255, 0, 110, 0.08) 100%)',
+          borderRadius: 12,
+          borderLeft: '4px solid #FB5607',
+          flexDirection: 'column',
+          gap: 6,
+        }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A1A1A' }}>
+            🔥 AI 直接改 UI 图片
+          </Text>
+          <Text style={{ fontSize: 14, color: '#1A1A1A', lineHeight: 1.5 }}>
+            光源扶摇项目改 UI 界面，说"有阴影要怎么改"，AI 直接把工程图片改好了——不是改代码，是改图片本身。
+          </Text>
+          <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#059669' }}>
+            → 整条 CDIC 协作链路被替代，省时省人力
+          </Text>
+        </Box>
+      </Animation>
+
+      {/* 亮点二 - 占位 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+        <Box style={{
+          padding: '14px 20px',
+          background: 'rgba(58, 134, 255, 0.08)',
+          borderRadius: 12,
+          borderLeft: '4px solid #3A86FF',
+          flexDirection: 'column',
+          gap: 4,
+        }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A1A1A' }}>
+            亮点二
+          </Text>
+          <Text style={{ fontSize: 14, color: '#6B7280', lineHeight: 1.5 }}>
+            [项目名称及成果描述]
+          </Text>
+        </Box>
+      </Animation>
+
+      {/* 亮点三 - 占位 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+        <Box style={{
+          padding: '14px 20px',
+          background: 'rgba(255, 0, 110, 0.08)',
+          borderRadius: 12,
+          borderLeft: '4px solid #FF006E',
+          flexDirection: 'column',
+          gap: 4,
+        }}>
+          <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#1A1A1A' }}>
+            亮点三
+          </Text>
+          <Text style={{ fontSize: 14, color: '#6B7280', lineHeight: 1.5 }}>
+            [项目名称及成果描述]
+          </Text>
+        </Box>
+      </Animation>
+    </Box>
+  </Box>
+
+  {/* 底部 */}
+  <Box style={{
+    height: 40,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  }}>
+    <Text style={{ fontSize: 14, color: '#6B7280' }}>2026 年终总结</Text>
+    <Text style={{ fontSize: 14, color: '#6B7280' }}>03 / 10</Text>
+  </Box>
+</Slide>
