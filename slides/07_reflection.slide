@@ -1,0 +1,221 @@
+<Slide style={{
+  width: '1280px',
+  height: '720px',
+  background: '#FAF7F2',
+  padding: '20px 60px',
+  flexDirection: 'column',
+}}>
+  <Box style={{
+    height: 80,
+    flexDirection: 'column',
+    justifyContent: 'center',
+  }}>
+    <Animation animType="fadeIn" duration={500}>
+      <Text style={{
+        fontSize: 36,
+        fontWeight: 'bold',
+        color: '#1A1A1A',
+      }}>
+        经验反思
+      </Text>
+    </Animation>
+  </Box>
+  <Box style={{
+    height: 540,
+    flexDirection: 'row',
+    gap: 28,
+  }}>
+    {/* 左侧三卡片 */}
+    <Box style={{
+      width: 600,
+      flexDirection: 'column',
+      gap: 16,
+      justifyContent: 'center',
+    }}>
+      {/* 卡片1: 做对了什么 - 占位 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+        <Box style={{
+          flexDirection: 'row',
+          gap: 16,
+          padding: '20px 24px',
+          background: 'rgba(251, 86, 7, 0.08)',
+          borderRadius: 14,
+        }}>
+          <Box style={{
+            width: 48,
+            height: 48,
+            background: '#FB5607',
+            borderRadius: 24,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>1</Text>
+          </Box>
+          <Box style={{ flex: 1, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>
+              做对了什么
+            </Text>
+            <Text style={{ fontSize: 15, color: '#6B7280', lineHeight: 1.5 }}>
+              [待填充]
+            </Text>
+          </Box>
+        </Box>
+      </Animation>
+      {/* 卡片2: 踩了什么坑 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+        <Box style={{
+          flexDirection: 'row',
+          gap: 16,
+          padding: '20px 24px',
+          background: 'rgba(58, 134, 255, 0.08)',
+          borderRadius: 14,
+        }}>
+          <Box style={{
+            width: 48,
+            height: 48,
+            background: '#3A86FF',
+            borderRadius: 24,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>2</Text>
+          </Box>
+          <Box style={{ flex: 1, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>
+              踩了什么坑
+            </Text>
+            <Text style={{ fontSize: 15, color: '#6B7280', lineHeight: 1.5 }}>
+              CDR/CTR 等文档手动编写，版本号/DS号/评审人易出错，格式不统一
+            </Text>
+          </Box>
+        </Box>
+      </Animation>
+      {/* 卡片3: 如果重来 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+        <Box style={{
+          flexDirection: 'row',
+          gap: 16,
+          padding: '20px 24px',
+          background: 'rgba(255, 0, 110, 0.08)',
+          borderRadius: 14,
+        }}>
+          <Box style={{
+            width: 48,
+            height: 48,
+            background: '#FF006E',
+            borderRadius: 24,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FFFFFF' }}>3</Text>
+          </Box>
+          <Box style={{ flex: 1, flexDirection: 'column', gap: 6 }}>
+            <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#1A1A1A' }}>
+              如果重来
+            </Text>
+            <Text style={{ fontSize: 15, color: '#6B7280', lineHeight: 1.5 }}>
+              做网页表单模板：只填关键字段 → 自动生成格式锁死的 Word 文档
+            </Text>
+          </Box>
+        </Box>
+      </Animation>
+    </Box>
+    {/* 右侧对比图 */}
+    <Box style={{
+      flex: 1,
+      flexDirection: 'column',
+      gap: 14,
+      justifyContent: 'center',
+    }}>
+      {/* ❌ 手动流程 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={300}>
+        <Box style={{
+          background: 'rgba(239, 68, 68, 0.08)',
+          borderRadius: 14,
+          padding: '18px 16px',
+          flexDirection: 'column',
+          gap: 10,
+        }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 22 }}>❌</Text>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#991B1B' }}>
+              手动流程
+            </Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Box style={{ padding: '4px 10px', background: '#FFFFFF', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#6B7280' }}>打开 Word</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>→</Text>
+            <Box style={{ padding: '4px 10px', background: '#FFFFFF', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#6B7280' }}>手填版本号/DS号/评审人</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>→</Text>
+            <Box style={{ padding: '4px 10px', background: 'rgba(239, 68, 68, 0.12)', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#991B1B', fontWeight: 'bold' }}>格式错乱</Text>
+            </Box>
+          </Box>
+        </Box>
+      </Animation>
+      {/* ✅ 自动流程 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={300}>
+        <Box style={{
+          background: 'rgba(5, 150, 105, 0.08)',
+          borderRadius: 14,
+          padding: '18px 16px',
+          flexDirection: 'column',
+          gap: 10,
+        }}>
+          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text style={{ fontSize: 22 }}>✅</Text>
+            <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#059669' }}>
+              自动流程
+            </Text>
+          </Box>
+          <Box style={{ flexDirection: 'row', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Box style={{ padding: '4px 10px', background: '#FFFFFF', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#6B7280' }}>网页表单填字段</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>→</Text>
+            <Box style={{ padding: '4px 10px', background: '#FFFFFF', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#6B7280' }}>一键生成 Word</Text>
+            </Box>
+            <Text style={{ fontSize: 14, color: '#9CA3AF' }}>→</Text>
+            <Box style={{ padding: '4px 10px', background: 'rgba(5, 150, 105, 0.12)', borderRadius: 6 }}>
+              <Text style={{ fontSize: 13, color: '#059669', fontWeight: 'bold' }}>格式锁死</Text>
+            </Box>
+          </Box>
+        </Box>
+      </Animation>
+      {/* 核心理念 */}
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={300}>
+        <Box style={{
+          background: 'linear-gradient(135deg, #1A1A2E 0%, #FB5607 100%)',
+          borderRadius: 14,
+          padding: '20px 16px',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}>
+          <Text style={{
+            fontSize: 16,
+            color: '#FFFFFF',
+            textAlign: 'center',
+            fontWeight: 'bold',
+            lineHeight: 1.5,
+          }}>
+            格式问题不该靠人盯，<br />应该靠工具锁死
+          </Text>
+        </Box>
+      </Animation>
+    </Box>
+  </Box>
+  <Box style={{
+    height: 40,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  }}>
+    <Text style={{ fontSize: 14, color: '#6B7280' }}>2026 年终总结</Text>
+    <Text style={{ fontSize: 14, color: '#6B7280' }}>07 / 09</Text>
+  </Box>
+</Slide>
