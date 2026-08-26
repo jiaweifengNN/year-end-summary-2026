@@ -1,0 +1,267 @@
+<Slide style={{
+  width: '1280px',
+  height: '720px',
+  background: '#FAF7F2',
+  padding: '16px 40px',
+  flexDirection: 'column',
+  gap: 10,
+}}>
+  {/* 标题行 */}
+  <Animation animType="fadeIn" duration={500}>
+    <Box style={{
+      flexDirection: 'row',
+      alignItems: 'baseline',
+      gap: 16,
+    }}>
+      <Text style={{ fontSize: 34, fontWeight: 'bold', color: '#1A1A1A' }}>
+        终极展望
+      </Text>
+      <Text style={{ fontSize: 17, color: '#6B7280' }}>
+        · 层级模型架构 · 部门知识蒸馏 + CEO 统筹模型
+      </Text>
+    </Box>
+  </Animation>
+
+  {/* 架构图主体 */}
+  <Box style={{
+    flex: 1,
+    flexDirection: 'row',
+    gap: 16,
+  }}>
+
+    {/* ========== 左侧 - 层级架构树 ========== */}
+    <Animation animType="zoom" startType="afterPrevious" duration={500} delay={200}>
+      <Box style={{
+        flex: 1.4,
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 6,
+        justifyContent: 'center',
+      }}>
+
+        {/* 顶层 - CEO 模型 */}
+        <Box style={{
+          padding: '10px 28px',
+          background: 'linear-gradient(135deg, #1A1A1A 0%, #4B5563 100%)',
+          borderRadius: 10,
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: 2,
+        }}>
+          <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFFFFF' }}>
+            CEO 统筹模型
+          </Text>
+          <Text style={{ fontSize: 11, color: '#FFFFFF', opacity: 0.7 }}>
+            跨部门知识整合 · 全局决策
+          </Text>
+        </Box>
+
+        {/* 连接线 - 向下分叉 */}
+        <Text style={{ fontSize: 16, color: '#9CA3AF' }}>│</Text>
+        <Box style={{ flexDirection: 'row', gap: 0, justifyContent: 'center', width: '100%' }}>
+          <Text style={{ fontSize: 14, color: '#9CA3AF' }}>┌────┬────┬────┬────┐</Text>
+        </Box>
+
+        {/* 中层 - 5 个部门模型 */}
+        <Box style={{ flexDirection: 'row', gap: 6, justifyContent: 'center' }}>
+          {/* 软件部 - 高亮 */}
+          <Box style={{
+            width: 78,
+            padding: '8px 4px',
+            background: 'linear-gradient(135deg, #FB5607 0%, #FF006E 100%)',
+            borderRadius: 8,
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 2,
+          }}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>软件</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>模型</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>蒸馏</Text>
+          </Box>
+          {/* 硬件部 */}
+          <Box style={{
+            width: 78,
+            padding: '8px 4px',
+            background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)',
+            borderRadius: 8,
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 2,
+          }}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>硬件</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>模型</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>蒸馏</Text>
+          </Box>
+          {/* 机械部 */}
+          <Box style={{
+            width: 78,
+            padding: '8px 4px',
+            background: 'linear-gradient(135deg, #8B5CF6 0%, #6D28D9 100%)',
+            borderRadius: 8,
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 2,
+          }}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>机械</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>模型</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>蒸馏</Text>
+          </Box>
+          {/* 算法部 */}
+          <Box style={{
+            width: 78,
+            padding: '8px 4px',
+            background: 'linear-gradient(135deg, #3A86FF 0%, #1E40AF 100%)',
+            borderRadius: 8,
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 2,
+          }}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>算法</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>模型</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>蒸馏</Text>
+          </Box>
+          {/* 行政部 */}
+          <Box style={{
+            width: 78,
+            padding: '8px 4px',
+            background: 'linear-gradient(135deg, #10B981 0%, #047857 100%)',
+            borderRadius: 8,
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 2,
+          }}>
+            <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#FFFFFF' }}>行政</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>模型</Text>
+            <Text style={{ fontSize: 10, color: '#FFFFFF', opacity: 0.85 }}>蒸馏</Text>
+          </Box>
+        </Box>
+
+        {/* 类比说明 */}
+        <Box style={{
+          padding: '6px 14px',
+          background: 'rgba(0,0,0,0.04)',
+          borderRadius: 6,
+          marginTop: 6,
+        }}>
+          <Text style={{ fontSize: 12, color: '#6B7280', textAlign: 'center' }}>
+            类比：CEO 统筹全局 · 部门模型 = 部门领导
+          </Text>
+        </Box>
+      </Box>
+    </Animation>
+
+    {/* ========== 右侧 - 场景价值示例 ========== */}
+    <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={400}>
+      <Box style={{
+        flex: 1,
+        flexDirection: 'column',
+        gap: 8,
+        justifyContent: 'center',
+      }}>
+
+        {/* 示例 1 - 硬件 */}
+        <Box style={{
+          background: 'rgba(239, 68, 68, 0.08)',
+          borderRadius: 10,
+          padding: '12px',
+          flexDirection: 'column',
+          gap: 6,
+        }}>
+          <Box style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#EF4444' }}>
+              🔧 硬件
+            </Text>
+            <Text style={{ fontSize: 12, color: '#6B7280' }}>原理图评审</Text>
+          </Box>
+          <Text style={{ fontSize: 12, color: '#1A1A1A' }}>
+            画完原理图 → AI 基于历史踩坑预判问题
+          </Text>
+          <Box style={{ flexDirection: 'row', gap: 4, flexWrap: 'wrap' }}>
+            <Box style={{ padding: '2px 8px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 4 }}>
+              <Text style={{ fontSize: 11, color: '#991B1B' }}>温度传感器位置</Text>
+            </Box>
+            <Box style={{ padding: '2px 8px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 4 }}>
+              <Text style={{ fontSize: 11, color: '#991B1B' }}>电容放置</Text>
+            </Box>
+            <Box style={{ padding: '2px 8px', background: 'rgba(239, 68, 68, 0.15)', borderRadius: 4 }}>
+              <Text style={{ fontSize: 11, color: '#991B1B' }}>激光功率检测缺失</Text>
+            </Box>
+          </Box>
+          <Box style={{ padding: '4px 8px', background: 'rgba(239, 68, 68, 0.06)', borderRadius: 4, flexDirection: 'column', gap: 2 }}>
+            <Text style={{ fontSize: 10, color: '#991B1B' }}>
+              案例：光源曾缺激光功率检测 → 同类产品自动提醒预留
+            </Text>
+            <Text style={{ fontSize: 10, color: '#991B1B' }}>
+              某板改 4-5 版原因 → 沉淀后新人也避开
+            </Text>
+          </Box>
+          <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#059669' }}>
+            → 减少改版次数（不再改 4-5 版）
+          </Text>
+        </Box>
+
+        {/* 示例 2 - 软件 */}
+        <Box style={{
+          background: 'rgba(251, 86, 7, 0.08)',
+          borderRadius: 10,
+          padding: '12px',
+          flexDirection: 'column',
+          gap: 6,
+        }}>
+          <Box style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#FB5607' }}>
+              💻 软件
+            </Text>
+            <Text style={{ fontSize: 12, color: '#6B7280' }}>新芯片驱动</Text>
+          </Box>
+          <Text style={{ fontSize: 12, color: '#1A1A1A' }}>
+            新 DAC SPI 芯片 → AI 秒查历史项目代码
+          </Text>
+          <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#059669' }}>
+            → 不从零开始 · 有参考模板 · 速度大幅提升
+          </Text>
+        </Box>
+
+        {/* 示例 3 - 跨部门 */}
+        <Box style={{
+          background: 'rgba(58, 134, 255, 0.08)',
+          borderRadius: 10,
+          padding: '12px',
+          flexDirection: 'column',
+          gap: 6,
+        }}>
+          <Box style={{ flexDirection: 'row', gap: 6, alignItems: 'center' }}>
+            <Text style={{ fontSize: 13, fontWeight: 'bold', color: '#3A86FF' }}>
+              🔄 跨部门
+            </Text>
+            <Text style={{ fontSize: 12, color: '#6B7280' }}>新项目 / 文档</Text>
+          </Box>
+          <Text style={{ fontSize: 12, color: '#1A1A1A' }}>
+            谁写过类似文档？犯过什么错？→ AI 秒答
+          </Text>
+          <Text style={{ fontSize: 12, fontWeight: 'bold', color: '#059669' }}>
+            → 不用到处找人问 · 新人快速融入
+          </Text>
+        </Box>
+
+      </Box>
+    </Animation>
+  </Box>
+
+  {/* 底部核心理念 */}
+  <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+    <Box style={{
+      padding: '8px 16px',
+      background: 'linear-gradient(135deg, #1A1A1A 0%, #4B5563 100%)',
+      borderRadius: 8,
+      flexDirection: 'row',
+      gap: 8,
+      alignItems: 'center',
+      justifyContent: 'center',
+    }}>
+      <Text style={{ fontSize: 13, color: '#FFFFFF', fontWeight: 'bold' }}>
+        核心理念：改版经验与踩坑教训不应只存在于个人脑中——沉淀进模型，让团队每个人都拥有全部知识，老员工走了知识不带走
+      </Text>
+    </Box>
+  </Animation>
+</Slide>
