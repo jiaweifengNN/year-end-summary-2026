@@ -1,0 +1,132 @@
+<Slide style={{
+  width: '1280px',
+  height: '720px',
+  background: '#FAF7F2',
+  padding: '20px 60px',
+  flexDirection: 'column',
+}}>
+  <Box style={{
+    height: 100,
+    flexDirection: 'column',
+    justifyContent: 'center',
+  }}>
+    <Animation animType="fadeIn" duration={500}>
+      <Text style={{
+        fontSize: 36,
+        fontWeight: 'bold',
+        color: '#1A1A1A',
+      }}>
+        成长收获
+      </Text>
+    </Animation>
+  </Box>
+  <Box style={{
+    height: 520,
+    flexDirection: 'row',
+    gap: 40,
+  }}>
+    <Box style={{
+      width: 660,
+      flexDirection: 'column',
+      gap: 20,
+      justifyContent: 'center',
+    }}>
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={200}>
+        <Box style={{
+          flexDirection: 'row',
+          flexWrap: 'wrap',
+          gap: 16,
+        }}>
+          <Box style={{ padding: '12px 24px', background: '#FB5607', borderRadius: 24 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>[技能一]</Text>
+          </Box>
+          <Box style={{ padding: '12px 24px', background: '#3A86FF', borderRadius: 24 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>[技能二]</Text>
+          </Box>
+          <Box style={{ padding: '12px 24px', background: '#FF006E', borderRadius: 24 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>[技能三]</Text>
+          </Box>
+          <Box style={{ padding: '12px 24px', background: '#1A1A1A', borderRadius: 24 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>[技能四]</Text>
+          </Box>
+          <Box style={{ padding: '12px 24px', background: '#FB5607', borderRadius: 24 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: '#FFFFFF' }}>[技能五]</Text>
+          </Box>
+        </Box>
+      </Animation>
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={300}>
+        <Box style={{
+          padding: '24px 28px',
+          background: 'rgba(251, 86, 7, 0.08)',
+          borderRadius: 12,
+          flexDirection: 'column',
+          gap: 12,
+        }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#FB5607' }}>
+            技能提升
+          </Text>
+          <Text style={{ fontSize: 18, color: '#1A1A1A', lineHeight: 1.6 }}>
+            [描述新掌握的技能：从什么水平提升到什么水平，通过什么项目/学习方式获得的提升……]
+          </Text>
+        </Box>
+      </Animation>
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={300}>
+        <Box style={{
+          padding: '24px 28px',
+          background: 'rgba(58, 134, 255, 0.08)',
+          borderRadius: 12,
+          flexDirection: 'column',
+          gap: 12,
+        }}>
+          <Text style={{ fontSize: 20, fontWeight: 'bold', color: '#3A86FF' }}>
+            认知提升
+          </Text>
+          <Text style={{ fontSize: 18, color: '#1A1A1A', lineHeight: 1.6 }}>
+            [描述认知层面的成长：对行业/业务/技术有了什么新的理解，思维方式发生了什么转变……]
+          </Text>
+        </Box>
+      </Animation>
+    </Box>
+    <Box style={{
+      width: 320,
+      background: 'linear-gradient(135deg, #FF006E 0%, #FB5607 100%)',
+      borderRadius: 16,
+      padding: '40px 28px',
+      flexDirection: 'column',
+      justifyContent: 'center',
+      alignItems: 'center',
+      gap: 20,
+    }}>
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500} delay={400}>
+        <Text style={{
+          fontSize: 80,
+          fontWeight: 'bold',
+          color: '#FFFFFF',
+          fontFamily: 'Poppins',
+          lineHeight: 1.0,
+        }}>
+          [+N]
+        </Text>
+      </Animation>
+      <Animation animType="fadeIn" startType="afterPrevious" duration={500}>
+        <Text style={{
+          fontSize: 22,
+          color: '#FFFFFF',
+          opacity: 0.9,
+          textAlign: 'center',
+        }}>
+          新技能 / 新认知 / 新突破
+        </Text>
+      </Animation>
+    </Box>
+  </Box>
+  <Box style={{
+    height: 40,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  }}>
+    <Text style={{ fontSize: 14, color: '#6B7280' }}>2026 年终总结</Text>
+    <Text style={{ fontSize: 14, color: '#6B7280' }}>05 / 10</Text>
+  </Box>
+</Slide>
