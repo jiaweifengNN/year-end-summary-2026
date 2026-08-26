@@ -316,6 +316,6 @@
     alignItems: 'center',
   }}>
     <Text style={{ fontSize: 14, color: '#6B7280' }}>2026 年终总结</Text>
-    <Text style={{ fontSize: 14, color: '#6B7280' }}>07 / 09</Text>
+    <Text style={{ fontSize: 14, color: '#6B7280' }}>07 / 10</Text>
   </Box>
 </Slide>
