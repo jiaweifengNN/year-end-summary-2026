@@ -1,0 +1,41 @@
+<Slide style={{
+  width: '1280px',
+  height: '720px',
+  background: 'linear-gradient(135deg, #1A1A2E 0%, #FB5607 100%)',
+  padding: '80px 100px',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'center',
+  gap: 32,
+}}>
+  <Animation animType="fadeIn" duration={800}>
+    <Animation animType="pulse" delay={800}>
+      <Text style={{
+        fontSize: 72,
+        fontWeight: 'bold',
+        color: '#FFFFFF',
+        letterSpacing: '8px',
+      }}>
+        感谢聆听
+      </Text>
+    </Animation>
+  </Animation>
+  <Animation animType="fadeIn" startType="afterPrevious" duration={600} delay={300}>
+    <Box style={{
+      width: 80,
+      height: 3,
+      background: '#FFFFFF',
+      opacity: 0.4,
+    }} />
+  </Animation>
+  <Animation animType="fadeIn" startType="afterPrevious" duration={600} delay={300}>
+    <Text style={{
+      fontSize: 24,
+      color: '#FFFFFF',
+      opacity: 0.7,
+      letterSpacing: '4px',
+    }}>
+      嘉伟 · 2026
+    </Text>
+  </Animation>
+</Slide>
