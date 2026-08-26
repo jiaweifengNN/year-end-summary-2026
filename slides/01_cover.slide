@@ -1,0 +1,54 @@
+<Slide style={{
+  width: '1280px',
+  height: '720px',
+  background: 'linear-gradient(135deg, #FB5607 0%, #FF006E 100%)',
+  padding: '80px 100px',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  alignItems: 'flex-start',
+}}>
+  <Animation animType="flyIn" direction="left" duration={800}>
+    <Text style={{
+      fontSize: 72,
+      fontWeight: 'bold',
+      color: '#FFFFFF',
+      lineHeight: 1.2,
+      letterSpacing: '2px',
+    }}>
+      2026 年终总结
+    </Text>
+  </Animation>
+  <Animation animType="fadeIn" startType="afterPrevious" duration={600} delay={200}>
+    <Text style={{
+      fontSize: 28,
+      color: '#FFFFFF',
+      opacity: 0.9,
+      marginTop: 24,
+      letterSpacing: '4px',
+    }}>
+      嘉伟的年度故事
+    </Text>
+  </Animation>
+  <Animation animType="fadeIn" startType="afterPrevious" duration={600} delay={300}>
+    <Box style={{
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      marginTop: 48,
+    }}>
+      <Box style={{
+        width: 40,
+        height: 2,
+        background: '#FFFFFF',
+        opacity: 0.6,
+      }} />
+      <Text style={{
+        fontSize: 18,
+        color: '#FFFFFF',
+        opacity: 0.7,
+      }}>
+        2026.12
+      </Text>
+    </Box>
+  </Animation>
+</Slide>
