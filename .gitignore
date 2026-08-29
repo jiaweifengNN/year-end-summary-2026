@@ -6,6 +6,7 @@ ppt-variants/node_modules/
 magazine/shots/
 swiss/shots/
 jingge-decks/*/shots/
+more-decks/*/shots/
 
 # 字体源脚本（仅根目录的构建工具）
 /fonts/

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 年终总结 · Broadside 火焰印刷</title>
+<style>
+@import url('https://unpkg.com/@fontsource/barlow/index.css');
+@import url('https://unpkg.com/@fontsource/barlow/700.css');
+@import url('https://unpkg.com/@fontsource/barlow/900.css');
+
+    body{background:#111111;color:#F0ECE5;font-family:'Barlow',sans-serif}
+    h1,h2{font-family:'Barlow',sans-serif;font-weight:900;color:#E85D26}
+    .metric-card,.feature-card,.compare-card,.roadmap-card{background:#1A1A18;border:1px solid #282826}
+    .compare-card.primary{background:#E85D26;color:#111}
+    .compare-card.primary h3{color:#111}
+    .compare-card.primary li::before{background:#111}
+    .kicker{color:#E85D26}
+    .metric-card .value{color:#E85D26}
+    .compare-card li::before{background:#E85D26}
+    .roadmap-card .num{color:#E85D26}
+    .lead{color:#888880}
+    
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+button{border:0;font:inherit;cursor:pointer}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;display:none;flex-direction:column;padding:clamp(40px,6vw,80px)}
+.slide.active{display:flex}
+h1,h2,h3,p,ul,li{margin:0}
+ul{list-style:none}
+.kicker{font-size:clamp(11px,0.9vw,14px);font-weight:800;letter-spacing:0.12em;text-transform:uppercase;margin-bottom:16px}
+.slide-head{margin-bottom:32px}
+h2{font-size:clamp(32px,4.5vw,64px);line-height:1.05;margin-bottom:12px}
+.lead{font-size:clamp(18px,1.8vw,26px);line-height:1.5;max-width:900px}
+.body-area{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px}
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.metrics-row.two{grid-template-columns:repeat(2,1fr)}
+.metric-card{padding:28px;display:flex;flex-direction:column;gap:8px}
+.metric-card .label{font-size:clamp(12px,1vw,16px);font-weight:700;opacity:0.7}
+.metric-card .value{font-size:clamp(32px,4vw,60px);font-weight:800;line-height:1}
+.metric-card .note{font-size:clamp(14px,1.2vw,18px);line-height:1.4;opacity:0.6}
+.feature-row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.feature-card{padding:28px}
+.feature-card .num{font-size:clamp(16px,1.5vw,24px);font-weight:900;margin-bottom:8px}
+.feature-card h3{font-size:clamp(20px,2vw,32px);margin-bottom:10px}
+.feature-card p{font-size:clamp(14px,1.3vw,20px);line-height:1.45;opacity:0.7}
+.compare-row{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.compare-card{padding:32px}
+.compare-card h3{font-size:clamp(20px,2vw,32px);margin-bottom:16px}
+.compare-card li{font-size:clamp(15px,1.4vw,21px);line-height:1.5;margin-bottom:10px;padding-left:22px;position:relative;opacity:0.8}
+.compare-card li::before{content:'';position:absolute;left:0;top:0.55em;width:8px;height:8px;border-radius:50%}
+.roadmap-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.roadmap-card{padding:28px;display:flex;flex-direction:column;gap:8px}
+.roadmap-card .num{font-size:clamp(20px,2vw,32px);font-weight:900}
+.roadmap-card .title{font-size:clamp(18px,1.8vw,28px);font-weight:700}
+.roadmap-card .desc{font-size:clamp(14px,1.3vw,20px);line-height:1.4;opacity:0.6}
+.hero-center{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px}
+h1{font-size:clamp(56px,8vw,120px);line-height:0.95;font-weight:800}
+.controls{position:fixed;right:24px;bottom:22px;z-index:20;display:flex;align-items:center;gap:8px;padding:8px;border-radius:999px;background:rgba(10,12,18,0.6);backdrop-filter:blur(14px)}
+.controls button{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,0.15);color:inherit}
+.controls span{min-width:56px;text-align:center;font-size:13px;font-weight:700;color:rgba(255,255,255,0.6)}
+aside.notes{display:none}
+
+</style>
+</head>
+<body>
+<main class="deck">
+<section class="slide active" data-title="2026 年终总结"><div class="hero-center">
+      <p class="kicker">YEAR-END REVIEW</p>
+      <h1>2026 年终总结</h1>
+      <p class="lead">忙碌 · 充实 · 有收获 · 新方向。用十五分钟，聊聊这一年。</p>
+    </div><aside class="notes">各位好，我是嘉伟。2026年，用一句话概括——忙碌、充实、有不少收获，也发现了不少新方向。今天花十五分钟，跟大家聊聊这一年。</aside></section>
+<section class="slide" data-title="三个数字，定调这一年"><div class="slide-head">
+      <p class="kicker">OVERVIEW</p>
+      <h2>三个数字，定调这一年</h2>
+      
+    </div><div class="body-area"><div class="metrics-row">
+        <div class="metric-card"><span class="label">项目交付</span><span class="value">多项目</span><span class="note">全程主导，从需求到上线</span></div><div class="metric-card"><span class="label">目标达成</span><span class="value">稳定</span><span class="note">关键指标达标</span></div><div class="metric-card"><span class="label">核心方向</span><span class="value">三方面</span><span class="note">工程交付 / AI 提效 / 算力规划</span></div><div class="metric-card"><span class="label">年度基调</span><span class="value">充实</span><span class="note">产出对得起投入</span></div>
+      </div></div><aside class="notes">今年全年，我交付了多个项目，目标达成率稳定，关键指标达标。核心工作集中在三个方面。整体来看，今年的产出对得起投入，但也有一些值得复盘的地方。</aside></section>
+<section class="slide" data-title="AI 直接改图"><div class="slide-head">
+      <p class="kicker">HIGHLIGHTS</p>
+      <h2>AI 直接改图</h2>
+      <p class="lead">八月，改光源扶摇项目的主机 UI 界面。一张图片有阴影——正常流程要开会、传达给 CDIC、等返稿。我跟 AI 说了一句"有阴影要怎么改"，它直接把工程里的图片改好了。</p>
+    </div><div class="body-area"><div class="feature-row">
+        <div class="feature-card"><span class="num">01</span><h3>传统流程</h3><p>开会确定 → 传达 CDIC → 等待返稿 → 反复沟通</p></div><div class="feature-card"><span class="num">02</span><h3>AI 直接改</h3><p>一句话描述需求 → AI 直接修改图片本身</p></div><div class="feature-card"><span class="num">03</span><h3>效果</h3><p>整条 CDIC 协作链路被 AI 全替代，省时间省人力</p></div>
+      </div></div><aside class="notes">今年有三个亮点，先说最让我震撼的一个。AI 直接改 UI 图片。8月份改光源扶摇项目的主机UI界面，有个图片显示有阴影。正常流程是开会确定改哪里，传达给CDIC，等他们返稿——周期很长。结果我跟AI说了一句"有阴影要怎么改"，它直接把工程里的图片改好了。不是改代码，是改图片本身。整条CDIC协作链路AI全替代了。</aside></section>
+<section class="slide" data-title="四道待解的题"><div class="slide-head">
+      <p class="kicker">GAPS</p>
+      <h2>四道待解的题</h2>
+      <p class="lead">直面问题，才能走更远。能改的马上改，需要时间的列入明年计划。</p>
+    </div><div class="body-area"><div class="compare-row">
+        <div class="compare-card"><h3>问题分类</h3><ul><li>能力问题 — 需要持续学习</li><li>流程问题 — 需要工具固化</li><li>认知问题 — 需要转变视角</li><li>执行问题 — 需要明确节奏</li></ul></div>
+        <div class="compare-card primary"><h3>改进方向</h3><ul><li>马上能改的，立即行动</li><li>需要时间的，列入计划</li><li>需要协调的，推动沟通</li><li>需要资源的，申请支持</li></ul></div>
+      </div></div><aside class="notes">直面问题，才能走更远。今年有四个不足。这四条里，有些是能力问题，有些是流程问题，有些是认知问题。能改的马上改，需要时间的列入明年计划。</aside></section>
+<section class="slide" data-title="能力边界，往外推了一寸"><div class="slide-head">
+      <p class="kicker">GROWTH</p>
+      <h2>能力边界，往外推了一寸</h2>
+      <p class="lead">今年最大的收获不是某个项目，而是能力边界扩了。</p>
+    </div><div class="body-area"><div class="metrics-row">
+        <div class="metric-card"><span class="label">技能提升</span><span class="value">多项</span><span class="note">新技能点，从零到项目应用</span></div><div class="metric-card"><span class="label">认知转变</span><span class="value">靠工具</span><span class="note">从'靠人'到'靠工具'</span></div><div class="metric-card"><span class="label">方法论</span><span class="value">体系化</span><span class="note">问题 → 工具 → 自动化</span></div><div class="metric-card"><span class="label">影响范围</span><span class="value">团队级</span><span class="note">个人成长带动团队提效</span></div>
+      </div></div><aside class="notes">今年最大的收获不是某个项目，而是能力边界扩了。技术上，新掌握了多项技能。认知上，最大的转变是从'靠人'到'靠工具'。今年加了多个新技能点，也换了一种看问题的方式。</aside></section>
+<section class="slide" data-title="四个季度，四个里程碑"><div class="slide-head">
+      <p class="kicker">JOURNEY</p>
+      <h2>四个季度，四个里程碑</h2>
+      
+    </div><div class="body-area"><div class="roadmap-row">
+        <div class="roadmap-card"><span class="num">01</span><span class="title">Q1</span><span class="desc">项目交付 · 打基础</span></div><div class="roadmap-card"><span class="num">02</span><span class="title">Q2</span><span class="desc">AI 提效 · 突破点</span></div><div class="roadmap-card"><span class="num">03</span><span class="title">Q3</span><span class="desc">深度反思 · 转折点</span></div><div class="roadmap-card"><span class="num">04</span><span class="title">Q4</span><span class="desc">算力规划 · 新方向</span></div>
+      </div></div><aside class="notes">四个季度，四个里程碑。每个季度都有一个关键词，串起来就是一条成长曲线。</aside></section>
+<section class="slide" data-title="把格式交给工具"><div class="slide-head">
+      <p class="kicker">REFLECTION</p>
+      <h2>把格式交给工具</h2>
+      <p class="lead">反思比总结更重要。文档编写——CDR、CTR 这些 Word 文档，版本号、DS 号、评审人全是手动填。人盯就会漏。</p>
+    </div><div class="body-area"><div class="compare-row">
+        <div class="compare-card"><h3>❌ 手动流程</h3><ul><li>打开 Word 手动填写</li><li>版本号、DS 号容易填错</li><li>格式不统一</li><li>人盯就会漏</li></ul></div>
+        <div class="compare-card primary"><h3>✅ 自动流程</h3><ul><li>网页表单填字段</li><li>一键生成 Word</li><li>格式锁死，想错都错不了</li><li>工具代替人盯</li></ul></div>
+      </div></div><aside class="notes">反思比总结更重要。文档编写。我们经常写CDR、CTR这种Word文档，版本号、DS号、评审人这些信息全是手动填的，人手填就会出错。根因是格式全靠人盯，人盯就会漏。如果重来一次？做一个网页表单模板，填完一键生成格式锁死的Word文档。格式问题不该靠人盯，应该靠工具锁死。</aside></section>
+<section class="slide" data-title="专属算力"><div class="slide-head">
+      <p class="kicker">PLAN</p>
+      <h2>专属算力</h2>
+      <p class="lead">现在所有人共用一套 AI 算力——1000 张卡，所有部门混在一起。期望：给不同部门分独立的卡和模型实例。</p>
+    </div><div class="body-area"><div class="compare-row">
+        <div class="compare-card"><h3>现状 · 共享算力池</h3><ul><li>1000 张卡共用</li><li>所有部门混在一起</li><li>很卡 — 晚上挂白天看</li><li>记忆混杂 — 无法积累</li></ul></div>
+        <div class="compare-card primary"><h3>期望 · 部门专属算力</h3><ul><li>按部门分独立卡</li><li>独立模型实例</li><li>动态扩缩容</li><li>知识可蒸馏成专属智能体</li></ul></div>
+      </div></div><aside class="notes">先说一个痛点。现在公司所有人共用一套AI算力——机房里大约1000张卡，跑着GLM、DeepSeek、Kimi等模型实例。优点是卡利用率高，但缺点也很明显：第一，很卡；第二，记忆混杂。我的期望是：在同一机房里，给不同部门分独立的卡和独立的模型实例。模型扩缩容技术上完全可行，改个参数重启就行，停机5到15分钟。底部三条行动项：调研方案、撰写论证报告、推动硬件申请。</aside></section>
+<section class="slide" data-title="层级模型架构"><div class="slide-head">
+      <p class="kicker">VISION</p>
+      <h2>层级模型架构</h2>
+      <p class="lead">终极目标：每个部门一个专属模型，最上面一个 CEO 统筹模型。改版经验不再只存在于某一个人的脑子里。</p>
+    </div><div class="body-area"><div class="roadmap-row">
+        <div class="roadmap-card"><span class="num">01</span><span class="title">部门模型</span><span class="desc">每个部门专属模型，蒸馏部门知识</span></div><div class="roadmap-card"><span class="num">02</span><span class="title">CEO 统筹</span><span class="desc">整合所有部门模型输出</span></div><div class="roadmap-card"><span class="num">03</span><span class="title">硬件场景</span><span class="desc">原理图审查 · 历史踩坑预判</span></div><div class="roadmap-card"><span class="num">04</span><span class="title">软件场景</span><span class="desc">陌生芯片查询 · 代码参考秒出</span></div>
+      </div></div><aside class="notes">终极目标是层级模型架构。类似公司的管理架构：每个部门有一个专属模型，相当于部门领导，蒸馏本部门的知识；最上面还有一个CEO统筹模型。核心理念：改版经验和踩坑教训不应该只存在于某一个人的脑子里。沉淀进模型，团队里每个人都能拥有全部知识。新人来了不用到处问人，老员工走了知识不会带走。</aside></section>
+<section class="slide" data-title="感谢聆听"><div class="hero-center">
+      <p class="kicker">THANK YOU</p>
+      <h1>感谢聆听</h1>
+      <p class="lead">让知识不再依赖个人，让团队整体变强。</p>
+    </div><aside class="notes">总结一下。今年做了多个项目，踩了几个坑，长了多个技能点。明年最想推动的是部门专属AI算力和层级模型架构——让知识不再依赖个人，让团队整体变强。感谢聆听。</aside></section>
+</main>
+<nav class="controls">
+  <button id="prevBtn">‹</button>
+  <span id="counter">1 / 10</span>
+  <button id="nextBtn">›</button>
+</nav>
+<script>
+function initDeck(){var s=Array.from(document.querySelectorAll('.slide')),c=document.querySelector('#counter'),p=document.querySelector('#prevBtn'),n=document.querySelector('#nextBtn'),i=0,t=0;
+function u(){c.textContent=(i+1)+' / '+s.length}
+function g(x){i=Math.max(0,Math.min(s.length-1,x));s.forEach(function(e,j){e.classList.toggle('active',j===i)});u()}
+p.onclick=function(){g(i-1)};n.onclick=function(){g(i+1)};
+document.addEventListener('keydown',function(e){if(e.key=='ArrowRight'||e.key==' '||e.key=='PageDown'){e.preventDefault();g(i+1)}else if(e.key=='ArrowLeft'||e.key=='PageUp'){e.preventDefault();g(i-1)}else if(e.key=='Home')g(0);else if(e.key=='End')g(s.length-1)});
+document.addEventListener('touchstart',function(e){t=e.touches[0].clientX});
+document.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-t;if(Math.abs(d)>64)g(d<0?i+1:i-1)});
+u()}initDeck();
+</script>
+</body>
+</html>
