@@ -24,7 +24,7 @@ function T(s, txt, o) {
   s.addText(txt, opt);
 }
 function rule(s, x, y, w, color = st.line) { s.addShape("line", { x, y, w, h: 0, line: { color, width: 1 } }); }
-function ring(s, x, y, d, color = st.pine, w = 1) { s.addShape("oval", { x, y, w: d, h: d, fill: { type: "none" }, line: { color, width: w } }); }
+function ring(s, x, y, d, color = st.pine, w = 1) { s.addShape("oval", { x, y, w: d, h: d, fill: { color: st.paper }, line: { color, width: w } }); }
 function footer(s, n) { T(s, "2026 年终总结 · 嘉伟", { x: 0.85, y: H - 0.55, w: 6, h: 0.3, size: 10.5, color: st.soft, font: F_CN }); T(s, String(n).padStart(2, "0") + " / 10", { x: W - 2.85, y: H - 0.55, w: 2, h: 0.3, size: 11, color: st.faint, align: "right", font: F_LT }); }
 function chip(s, x, y, w, h, txt, color, size = 13) {
   s.addShape("rect", { x, y, w, h, fill: { color: st.paper }, line: { color, width: 1 } });
@@ -88,11 +88,11 @@ function panel(s, x, y, w, h, fill = st.alt) { s.addShape("rect", { x, y, w, h, 
   T(s, "・ 传统  开会 → 传达 CDI → 等返稿", { x: 0.85, y: 4.15, w: 6.4, h: 0.35, size: 13, color: st.soft });
   T(s, "・ 现在  说需求 → AI 改好图片", { x: 0.85, y: 4.6, w: 6.4, h: 0.35, size: 13.5, color: st.ink, bold: true });
   T(s, C.s3.story, { x: 0.85, y: 5.15, w: 6.4, h: 1.0, size: 12, color: st.soft, lead: 15 });
-  T(s, "“" + C.s3.takeaway + "”", { x: 0.85, y: 6.25, w: 6.4, h: 0.4, size: 14, color: st.accent, italic: true });
+  T(s, "“" + C.s3.takeaway + "”", { x: 0.85, y: 6.25, w: 6.4, h: 0.4, size: 14, color: st.accent });
   /* 右侧两张待补卡 */
   C.s3.pend.forEach((p, i) => {
     const y = 2.35 + i * 1.9;
-    s.addShape("rect", { x: 7.6, y, w: 5.0, h: 1.65, fill: { color: st.paper }, line: { color: st.soft, width: 1, dashType: "dash" } });
+    s.addShape("rect", { x: 7.6, y, w: 5.0, h: 1.65, fill: { color: st.paper }, line: { color: st.soft, width: 1, } });
     T(s, p[0], { x: 7.9, y: y + 0.3, w: 3, h: 0.4, size: 16, bold: true });
     T(s, p[1], { x: 7.9, y: y + 0.8, w: 4.4, h: 0.35, size: 12, color: st.soft });
   });

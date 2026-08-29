@@ -20,7 +20,7 @@ function T(s, txt, o) {
   const opt = { x: o.x, y: o.y, w: o.w, h: o.h, fontSize: o.size || 14, color: o.color || st.ink, bold: o.bold, align: o.align, valign: o.valign, margin: 0, fontFace: o.font || F, charSpacing: o.track, lineSpacing: o.lead, italic: o.italic };
   s.addText(txt, opt);
 }
-function hair(s, y, x = 1.0, w = W - 2.0, color = st.hair) { s.addShape("line", { x, y, w, h: 0, line: { color, width: 0.75 } }); }
+function hair(s, y, x = 1.0, w = W - 2.0, color = st.line) { s.addShape("line", { x, y, w, h: 0, line: { color, width: 0.75 } }); }
 function kick(s, t) { T(s, t, { x: 1.0, y: 0.55, w: 8, h: 0.3, size: 11, color: st.gold, track: 3, font: FL }); }
 function head(s, t) { T(s, t, { x: 1.0, y: 0.9, w: 11, h: 0.7, size: 33, bold: true }); hair(s, 1.95); }
 function foot(s, n) { T(s, "JIAWEI · MMXXVI", { x: 1.0, y: H - 0.5, w: 6, h: 0.3, size: 10, color: st.soft, track: 2, font: FL }); if (n > 1 && n < 10) T(s, String(n).padStart(2, "0") + " / 10", { x: W - 3.0, y: H - 0.5, w: 2, h: 0.3, size: 10, color: st.soft, align: "right", font: FL }); }
