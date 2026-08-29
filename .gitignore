@@ -5,6 +5,7 @@ ppt-variants/node_modules/
 # 截图中间产物（pptx 已内嵌）
 magazine/shots/
 swiss/shots/
+jingge-decks/*/shots/
 
 # 字体源脚本（仅根目录的构建工具）
 /fonts/

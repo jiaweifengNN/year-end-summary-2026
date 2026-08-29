@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 年终总结 · 赛博霓虹风</title>
+<style>
+/* cyber-neon theme replaced from demo_day_rgb_keyboard_html_ppt_pure_color_flow.html. */
+:root{--bg:#050614;--fg:#f7f8ff;--muted:#aeb3d3;--cyan:#00eaff;--pink:#ff2bd6;--orange:#ff9a3d;--green:#09fc3c}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02030a;color:var(--fg);font-family:Inter,'PingFang SC','Microsoft YaHei',Arial,sans-serif}body{background:radial-gradient(circle at 18% 10%,rgba(0,234,255,.22),transparent 28%),radial-gradient(circle at 88% 20%,rgba(255,43,214,.24),transparent 32%),#050614}.deck{width:100vw;height:100vh;position:relative}.slide{position:absolute;inset:0;padding:6vh 6vw;display:none;overflow:hidden;background:linear-gradient(135deg,rgba(8,10,25,.86),rgba(3,4,13,.94))}.slide.active{display:block;animation:fadeIn .55s ease both}@keyframes fadeIn{from{opacity:0;transform:translateY(8px) scale(.995)}to{opacity:1;transform:none}}.slide:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:radial-gradient(circle at center,black,transparent 76%);pointer-events:none}.slide:after{content:"";position:absolute;inset:-30%;background:conic-gradient(from 120deg,transparent,rgba(0,234,255,.12),transparent,rgba(255,43,214,.12),transparent);filter:blur(48px);opacity:.8;animation:rotate 18s linear infinite;pointer-events:none}@keyframes rotate{to{transform:rotate(360deg)}}.content{position:relative;z-index:2;height:100%}h1{margin:0;font-size:clamp(54px,7vw,108px);line-height:.95;letter-spacing:-.06em;font-weight:900}h2{margin:0 0 22px;font-size:clamp(34px,4.2vw,64px);line-height:1.02;letter-spacing:-.045em;font-weight:900}h3{margin:0 0 10px;font-size:clamp(22px,2.1vw,34px);letter-spacing:-.02em}p{color:var(--muted);font-size:clamp(17px,1.35vw,23px);line-height:1.55;margin:0}.kicker{display:inline-flex;align-items:center;gap:10px;padding:9px 16px;border:1px solid rgba(255,255,255,.18);border-radius:999px;color:#dfe6ff;background:rgba(255,255,255,.07);backdrop-filter:blur(16px);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:14px}.grad{background:linear-gradient(90deg,#00eaff 0%,#ff2bd6 33%,#ff003c 66%,#00eaff 100%);background-size:260% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gradientMoveX 7s linear infinite;filter:none;text-shadow:none}.green{background:linear-gradient(90deg,#2ea250 0%,#09fc3c 50%,#2ea250 100%);background-size:220% 100%;background-position:0% 50%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:gradientMoveX 6s linear infinite;filter:none;text-shadow:none}@keyframes gradientMoveX{0%{background-position:0% 50%}100%{background-position:260% 50%}}h1 .grad,h2 .grad,.quote .grad,h2 .green,.quote .green{filter:none;text-shadow:none}.hero-grid,.split,.demo-stage{display:grid;grid-template-columns:1fr 1.12fr;gap:4vw;align-items:center;height:100%}.split{grid-template-columns:1.05fr .95fr}.hero-img{width:100%;height:62vh;object-fit:cover;border-radius:36px;box-shadow:0 0 0 1px rgba(255,255,255,.12),0 35px 100px rgba(0,0,0,.55),0 0 70px rgba(0,234,255,.18)}.img-full{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.54}.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,5,16,.96),rgba(4,5,16,.78) 42%,rgba(4,5,16,.2));z-index:1}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}.card,.stat,.step{position:relative;padding:26px;border-radius:30px;background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 55px rgba(0,0,0,.28);backdrop-filter:blur(14px);overflow:hidden}.card:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,234,255,.16),rgba(255,43,214,.1),transparent);opacity:.8}.card>*{position:relative;z-index:1}.big-num{font-size:clamp(42px,5vw,86px);font-weight:900;line-height:.9;letter-spacing:-.06em}.pill{display:inline-block;margin-top:16px;padding:8px 13px;border-radius:999px;color:#fff;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.14);font-weight:800;font-size:15px}.feature-list{display:grid;gap:22px;margin-top:30px}.feature{display:grid;grid-template-columns:70px 1fr;gap:18px;align-items:start}.icon{width:70px;height:70px;border-radius:22px;display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,rgba(0,234,255,.24),rgba(255,43,214,.2));border:1px solid rgba(255,255,255,.16);box-shadow:0 0 30px rgba(0,234,255,.12)}.timeline{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:-22vh}.step{min-height:190px}.step b{display:block;font-size:17px;color:#fff;margin-bottom:16px}.keyboard-ui{height:45vh;border-radius:34px;background:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.16);padding:28px;box-shadow:inset 0 0 60px rgba(0,0,0,.35),0 35px 100px rgba(0,0,0,.38);transform:rotateX(8deg) rotateZ(-2deg)}.keys{display:grid;grid-template-columns:repeat(14,1fr);gap:8px;height:100%}.key{border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.15);box-shadow:0 0 14px rgba(0,234,255,.22),inset 0 -8px 18px rgba(0,0,0,.22);animation:pulse 2.2s ease-in-out infinite}.key:nth-child(3n){box-shadow:0 0 16px rgba(255,43,214,.32),inset 0 -8px 18px rgba(0,0,0,.22)}.key:nth-child(4n){box-shadow:0 0 16px rgba(9,252,60,.25),inset 0 -8px 18px rgba(0,0,0,.22)}@keyframes pulse{50%{filter:brightness(1.45);transform:translateY(-1px)}}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:38px}.stat{padding:20px}.stat strong{display:block;font-size:32px;line-height:1;margin-bottom:8px}.footer{position:absolute;left:6vw;right:6vw;bottom:3.5vh;z-index:5;display:flex;justify-content:space-between;color:rgba(255,255,255,.55);font-size:13px}.nav{position:fixed;right:30px;bottom:28px;z-index:20;display:flex;gap:10px}button{cursor:pointer;border:0;color:#fff;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(14px);font-size:22px}.dots{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:20;display:flex;gap:8px}.dot{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.28)}.dot.active{width:30px;background:linear-gradient(90deg,var(--cyan),var(--pink))}.quote{font-size:clamp(30px,3.4vw,54px);line-height:1.14;font-weight:900;letter-spacing:-.04em}.small{font-size:16px;color:rgba(255,255,255,.62)}@media(max-width:900px){.hero-grid,.split,.demo-stage{grid-template-columns:1fr}.cards,.timeline,.stats{grid-template-columns:1fr 1fr}.hero-img{height:38vh}}
+
+
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 100%; min-height: 100%; overflow: hidden; }
+button { border: 0; font: inherit; }
+.deck { position: relative; width: 100vw; height: 100vh; isolation: isolate; }
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 28px;
+  padding: clamp(34px, 5vw, 74px);
+  opacity: 0;
+  transform: translate3d(24px, 0, 0) scale(0.985);
+  pointer-events: none;
+  transition: opacity 520ms ease, transform 520ms ease;
+}
+.slide.active {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.slide::before {
+  content: "";
+  position: absolute;
+  inset: 18px;
+  z-index: -1;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 24px);
+  background: var(--glass);
+}
+h1, h2, h3, p, blockquote { margin: 0; letter-spacing: 0; }
+h1 { font-size: clamp(64px, 9vw, 128px); line-height: 0.94; font-weight: 800; }
+h2 { max-width: 1080px; font-size: clamp(36px, 5vw, 72px); line-height: 1.04; font-weight: 700; }
+h3 { font-size: clamp(22px, 2vw, 34px); line-height: 1.15; font-weight: 600; }
+.lead { max-width: 800px; color: var(--muted); font-size: clamp(20px, 2.1vw, 30px); line-height: 1.48; }
+.slide-head { display: grid; gap: 18px; align-content: start; }
+.hero-stack { display: grid; gap: 24px; place-content: center; height: 100%; }
+.hero-title { font-weight: 900; }
+.hero-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 28px; align-items: center; }
+.feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.bento-card, .metric-card, .glass-panel { padding: 28px; position: relative; overflow: hidden; }
+.bento-card small, .metric-card small { color: var(--blue); font-weight: 900; display: block; margin-bottom: 8px; }
+.bento-card h3, .metric-card h3 { margin-bottom: 10px; }
+.bento-card strong, .metric-card strong { display: block; font-size: clamp(34px, 4vw, 64px); line-height: 1; }
+.bento-card p, .metric-card span, .glass-panel p { color: var(--muted); font-size: clamp(16px, 1.45vw, 22px); line-height: 1.45; }
+.metric-card { display: grid; gap: 8px; }
+.dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.dashboard-grid.two { grid-template-columns: repeat(2, 1fr); }
+.compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.glass-panel ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
+.glass-panel li { color: var(--muted); font-size: clamp(16px, 1.45vw, 22px); line-height: 1.45; padding-left: 24px; position: relative; }
+.glass-panel li::before { content: ""; position: absolute; left: 0; top: 0.6em; width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+.glass-panel.primary { border-color: var(--blue); }
+.roadmap { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+.roadmap article { padding: 28px; position: relative; overflow: hidden; display: grid; gap: 10px; align-content: start; }
+.roadmap small { color: var(--blue); font-weight: 900; font-size: clamp(18px, 1.6vw, 26px); }
+.roadmap strong { display: block; font-size: clamp(22px, 2vw, 34px); }
+.roadmap p { color: var(--muted); font-size: clamp(16px, 1.45vw, 22px); line-height: 1.45; }
+.kicker {
+  width: fit-content;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.controls {
+  position: fixed; right: 24px; bottom: 22px; z-index: 20;
+  display: flex; align-items: center; gap: 8px; padding: 8px;
+  border-radius: 999px; backdrop-filter: blur(18px);
+}
+.controls button { width: 42px; height: 42px; border-radius: 50%; cursor: pointer; }
+.controls span { min-width: 64px; text-align: center; font-size: 13px; font-weight: 700; }
+aside.notes { display: none; }
+
+</style>
+</head>
+<body>
+<main class="deck">
+    <section class="slide active" data-title="2026 年终总结">
+      <div class="hero-stack">
+      <p class="kicker">YEAR-END REVIEW</p>
+      <h1 class="hero-title">2026 年终总结</h1>
+      <p class="lead">忙碌 · 充实 · 有收获 · 新方向。用十五分钟，聊聊这一年。</p>
+    </div>
+      <aside class="notes">各位好，我是嘉伟。2026年，用一句话概括——忙碌、充实、有不少收获，也发现了不少新方向。今天花十五分钟，跟大家聊聊这一年。</aside>
+    </section>
+    <section class="slide" data-title="三个数字，定调这一年">
+      <div class="slide-head">
+      <p class="kicker">OVERVIEW</p>
+      <h2>三个数字，定调这一年</h2>
+      
+    </div>
+    <div class="dashboard-grid">
+      <article class="metric-card"><small>项目交付</small><strong>多项目</strong><span>全程主导，从需求到上线</span></article>
+      <article class="metric-card"><small>目标达成</small><strong>稳定</strong><span>关键指标达标</span></article>
+      <article class="metric-card"><small>核心方向</small><strong>三方面</strong><span>工程交付 / AI 提效 / 算力规划</span></article>
+      <article class="metric-card"><small>年度基调</small><strong>充实</strong><span>产出对得起投入</span></article>
+    </div>
+      <aside class="notes">今年全年，我交付了多个项目，目标达成率稳定，关键指标达标。核心工作集中在三个方面。整体来看，今年的产出对得起投入，但也有一些值得复盘的地方。</aside>
+    </section>
+    <section class="slide" data-title="AI 直接改图">
+      <div class="slide-head">
+      <p class="kicker">HIGHLIGHTS</p>
+      <h2>AI 直接改图</h2>
+      <p class="lead">八月，改光源扶摇项目的主机 UI 界面。一张图片有阴影——正常流程要开会、传达给 CDIC、等返稿。我跟 AI 说了一句"有阴影要怎么改"，它直接把工程里的图片改好了。</p>
+    </div>
+    <div class="feature-grid">
+      <article class="bento-card"><small>01</small><h3>传统流程</h3><p>开会确定 → 传达 CDIC → 等待返稿 → 反复沟通</p></article>
+      <article class="bento-card"><small>02</small><h3>AI 直接改</h3><p>一句话描述需求 → AI 直接修改图片本身</p></article>
+      <article class="bento-card"><small>03</small><h3>效果</h3><p>整条 CDIC 协作链路被 AI 全替代，省时间省人力</p></article>
+    </div>
+      <aside class="notes">今年有三个亮点，先说最让我震撼的一个。AI 直接改 UI 图片。8月份改光源扶摇项目的主机UI界面，有个图片显示有阴影。正常流程是开会确定改哪里，传达给CDIC，等他们返稿——周期很长。结果我跟AI说了一句"有阴影要怎么改"，它直接把工程里的图片改好了。不是改代码，是改图片本身。整条CDIC协作链路AI全替代了。</aside>
+    </section>
+    <section class="slide" data-title="四道待解的题">
+      <div class="slide-head">
+      <p class="kicker">GAPS</p>
+      <h2>四道待解的题</h2>
+      <p class="lead">直面问题，才能走更远。能改的马上改，需要时间的列入明年计划。</p>
+    </div>
+    <div class="compare-grid">
+      <article class="glass-panel"><h3>问题分类</h3><ul><li>能力问题 — 需要持续学习</li><li>流程问题 — 需要工具固化</li><li>认知问题 — 需要转变视角</li><li>执行问题 — 需要明确节奏</li></ul></article>
+      <article class="glass-panel primary"><h3>改进方向</h3><ul><li>马上能改的，立即行动</li><li>需要时间的，列入计划</li><li>需要协调的，推动沟通</li><li>需要资源的，申请支持</li></ul></article>
+    </div>
+      <aside class="notes">直面问题，才能走更远。今年有四个不足。这四条里，有些是能力问题，有些是流程问题，有些是认知问题。能改的马上改，需要时间的列入明年计划。</aside>
+    </section>
+    <section class="slide" data-title="能力边界，往外推了一寸">
+      <div class="slide-head">
+      <p class="kicker">GROWTH</p>
+      <h2>能力边界，往外推了一寸</h2>
+      <p class="lead">今年最大的收获不是某个项目，而是能力边界扩了。</p>
+    </div>
+    <div class="dashboard-grid">
+      <article class="metric-card"><small>技能提升</small><strong>多项</strong><span>新技能点，从零到项目应用</span></article>
+      <article class="metric-card"><small>认知转变</small><strong>靠工具</strong><span>从'靠人'到'靠工具'</span></article>
+      <article class="metric-card"><small>方法论</small><strong>体系化</strong><span>问题 → 工具 → 自动化</span></article>
+      <article class="metric-card"><small>影响范围</small><strong>团队级</strong><span>个人成长带动团队提效</span></article>
+    </div>
+      <aside class="notes">今年最大的收获不是某个项目，而是能力边界扩了。技术上，新掌握了多项技能。认知上，最大的转变是从'靠人'到'靠工具'。今年加了多个新技能点，也换了一种看问题的方式。</aside>
+    </section>
+    <section class="slide" data-title="四个季度，四个里程碑">
+      <div class="slide-head">
+      <p class="kicker">JOURNEY</p>
+      <h2>四个季度，四个里程碑</h2>
+      
+    </div>
+    <div class="roadmap">
+      <article><small>01</small><strong>Q1</strong><p>项目交付 · 打基础</p></article>
+      <article><small>02</small><strong>Q2</strong><p>AI 提效 · 突破点</p></article>
+      <article><small>03</small><strong>Q3</strong><p>深度反思 · 转折点</p></article>
+      <article><small>04</small><strong>Q4</strong><p>算力规划 · 新方向</p></article>
+    </div>
+      <aside class="notes">四个季度，四个里程碑。每个季度都有一个关键词，串起来就是一条成长曲线。</aside>
+    </section>
+    <section class="slide" data-title="把格式交给工具">
+      <div class="slide-head">
+      <p class="kicker">REFLECTION</p>
+      <h2>把格式交给工具</h2>
+      <p class="lead">反思比总结更重要。文档编写——CDR、CTR 这些 Word 文档，版本号、DS 号、评审人全是手动填。人盯就会漏。</p>
+    </div>
+    <div class="compare-grid">
+      <article class="glass-panel"><h3>❌ 手动流程</h3><ul><li>打开 Word 手动填写</li><li>版本号、DS 号容易填错</li><li>格式不统一</li><li>人盯就会漏</li></ul></article>
+      <article class="glass-panel primary"><h3>✅ 自动流程</h3><ul><li>网页表单填字段</li><li>一键生成 Word</li><li>格式锁死，想错都错不了</li><li>工具代替人盯</li></ul></article>
+    </div>
+      <aside class="notes">反思比总结更重要。文档编写。我们经常写CDR、CTR这种Word文档，版本号、DS号、评审人这些信息全是手动填的，人手填就会出错。根因是格式全靠人盯，人盯就会漏。如果重来一次？做一个网页表单模板，填完一键生成格式锁死的Word文档。格式问题不该靠人盯，应该靠工具锁死。</aside>
+    </section>
+    <section class="slide" data-title="专属算力">
+      <div class="slide-head">
+      <p class="kicker">PLAN</p>
+      <h2>专属算力</h2>
+      <p class="lead">现在所有人共用一套 AI 算力——1000 张卡，所有部门混在一起。期望：给不同部门分独立的卡和模型实例。</p>
+    </div>
+    <div class="compare-grid">
+      <article class="glass-panel"><h3>现状 · 共享算力池</h3><ul><li>1000 张卡共用</li><li>所有部门混在一起</li><li>很卡 — 晚上挂白天看</li><li>记忆混杂 — 无法积累</li></ul></article>
+      <article class="glass-panel primary"><h3>期望 · 部门专属算力</h3><ul><li>按部门分独立卡</li><li>独立模型实例</li><li>动态扩缩容</li><li>知识可蒸馏成专属智能体</li></ul></article>
+    </div>
+      <aside class="notes">先说一个痛点。现在公司所有人共用一套AI算力——机房里大约1000张卡，跑着GLM、DeepSeek、Kimi等模型实例。优点是卡利用率高，但缺点也很明显：第一，很卡；第二，记忆混杂。我的期望是：在同一机房里，给不同部门分独立的卡和独立的模型实例。模型扩缩容技术上完全可行，改个参数重启就行，停机5到15分钟。底部三条行动项：调研方案、撰写论证报告、推动硬件申请。</aside>
+    </section>
+    <section class="slide" data-title="层级模型架构">
+      <div class="slide-head">
+      <p class="kicker">VISION</p>
+      <h2>层级模型架构</h2>
+      <p class="lead">终极目标：每个部门一个专属模型，最上面一个 CEO 统筹模型。改版经验不再只存在于某一个人的脑子里。</p>
+    </div>
+    <div class="roadmap">
+      <article><small>01</small><strong>部门模型</strong><p>每个部门专属模型，蒸馏部门知识</p></article>
+      <article><small>02</small><strong>CEO 统筹</strong><p>整合所有部门模型输出</p></article>
+      <article><small>03</small><strong>硬件场景</strong><p>原理图审查 · 历史踩坑预判</p></article>
+      <article><small>04</small><strong>软件场景</strong><p>陌生芯片查询 · 代码参考秒出</p></article>
+    </div>
+      <aside class="notes">终极目标是层级模型架构。类似公司的管理架构：每个部门有一个专属模型，相当于部门领导，蒸馏本部门的知识；最上面还有一个CEO统筹模型。核心理念：改版经验和踩坑教训不应该只存在于某一个人的脑子里。沉淀进模型，团队里每个人都能拥有全部知识。新人来了不用到处问人，老员工走了知识不会带走。</aside>
+    </section>
+    <section class="slide" data-title="感谢聆听">
+      <div class="hero-stack">
+      <p class="kicker">THANK YOU</p>
+      <h1 class="hero-title">感谢聆听</h1>
+      <p class="lead">让知识不再依赖个人，让团队整体变强。</p>
+    </div>
+      <aside class="notes">总结一下。今年做了多个项目，踩了几个坑，长了多个技能点。明年最想推动的是部门专属AI算力和层级模型架构——让知识不再依赖个人，让团队整体变强。感谢聆听。</aside>
+    </section>
+</main>
+<nav class="controls">
+  <button id="prevBtn">‹</button>
+  <span id="counter">1 / 10</span>
+  <button id="nextBtn">›</button>
+</nav>
+<script>
+function initDeck() {
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const counter = document.querySelector("#counter");
+  const prevBtn = document.querySelector("#prevBtn");
+  const nextBtn = document.querySelector("#nextBtn");
+  let index = 0;
+  let touchStartX = 0;
+
+  function update() {
+    counter.textContent = (index + 1) + " / " + slides.length;
+  }
+  function go(nextIndex) {
+    index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+    slides.forEach((s, i) => s.classList.toggle("active", i === index));
+    update();
+  }
+  prevBtn.addEventListener("click", () => go(index - 1));
+  nextBtn.addEventListener("click", () => go(index + 1));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(index + 1); }
+    else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(index - 1); }
+    else if (e.key === "Home") go(0);
+    else if (e.key === "End") go(slides.length - 1);
+  });
+  document.addEventListener("touchstart", (e) => { touchStartX = e.touches[0].clientX; });
+  document.addEventListener("touchend", (e) => {
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 64) go(dx < 0 ? index + 1 : index - 1);
+  });
+  update();
+}
+initDeck();
+</script>
+</body>
+</html>
