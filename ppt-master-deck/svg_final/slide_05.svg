@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141428"/>
+      <stop offset="1" stop-color="#1e1436"/>
+    </linearGradient>
+    <linearGradient id="numGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#ff6b35"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect width="1280" height="720" fill="url(#bgGrad)"/>
+    <circle cx="1150" cy="120" r="240" fill="#fbbf24" opacity="0.05"/>
+  </g>
+
+  <g id="kicker">
+    <text x="110" y="110" font-family="Microsoft YaHei" font-size="18" letter-spacing="8" fill="#22d3ee">04 · GROWTH</text>
+  </g>
+
+  <g id="title">
+    <text x="104" y="180" font-family="Microsoft YaHei" font-weight="900" font-size="52" fill="#f5f5fa">能力边界</text>
+    <text x="340" y="180" font-family="Microsoft YaHei" font-weight="900" font-size="52" fill="#fbbf24">扩了</text>
+  </g>
+
+  <g id="skills">
+    <rect x="110" y="238" rx="18" width="20" height="20" fill="#22d3ee" fill-opacity="0.12" stroke="#22d3ee" stroke-opacity="0.4"/>
+    <text x="130" y="256" font-family="Microsoft YaHei" font-size="16" fill="#22d3ee">[技能一]</text>
+    <text x="240" y="256" font-family="Microsoft YaHei" font-size="16" fill="#22d3ee">[技能二]</text>
+    <text x="350" y="256" font-family="Microsoft YaHei" font-size="16" fill="#22d3ee">[技能三]</text>
+    <text x="460" y="256" font-family="Microsoft YaHei" font-size="16" fill="#22d3ee">[技能四]</text>
+    <text x="570" y="256" font-family="Microsoft YaHei" font-size="16" fill="#22d3ee">[技能五]</text>
+  </g>
+
+  <g id="card-tech">
+    <rect x="110" y="300" rx="16" width="560" height="180" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="146" y="356" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#22d3ee">技能提升</text>
+    <text x="146" y="404" font-family="Microsoft YaHei" font-size="17" fill="#f5f5fa">[技能X] 从零开始到项目实战</text>
+    <text x="146" y="440" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">今年重点突破的技术线</text>
+  </g>
+
+  <g id="card-mind">
+    <rect x="110" y="500" rx="16" width="560" height="160" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="146" y="556" font-family="Microsoft YaHei" font-size="24" font-weight="bold" fill="#fbbf24">认知提升</text>
+    <text x="146" y="604" font-family="Microsoft YaHei" font-size="17" fill="#f5f5fa">以前 [旧认知] → 现在 [新认知]</text>
+    <text x="146" y="636" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">直接影响后面的工作方式</text>
+  </g>
+
+  <g id="big-num">
+    <text x="960" y="420" text-anchor="middle" font-family="Microsoft YaHei" font-weight="900" font-size="190" fill="url(#numGrad)">+[N]</text>
+    <text x="960" y="480" text-anchor="middle" font-family="Microsoft YaHei" font-size="20" fill="#9a9ab8">新技能点</text>
+    <text x="960" y="514" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#f5f5fa">换了一种看问题的方式</text>
+  </g>
+
+  <g id="footer">
+    <text x="110" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">嘉伟 · 2026 年终总结</text>
+    <text x="1170" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">05 / 10</text>
+  </g>
+</svg>

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141428"/>
+      <stop offset="1" stop-color="#241438"/>
+    </linearGradient>
+    <linearGradient id="thanksGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff6b35"/>
+      <stop offset="0.6" stop-color="#ff3d81"/>
+      <stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect width="1280" height="720" fill="url(#bgGrad)"/>
+    <circle cx="640" cy="330" r="380" fill="#ff6b35" opacity="0.05"/>
+    <circle cx="200" cy="120" r="180" fill="#22d3ee" opacity="0.05"/>
+  </g>
+
+  <g id="kicker">
+    <text x="640" y="200" text-anchor="middle" font-family="Microsoft YaHei" font-size="20" letter-spacing="12" fill="#22d3ee">THANK YOU</text>
+  </g>
+
+  <g id="thanks">
+    <text x="640" y="330" text-anchor="middle" font-family="Microsoft YaHei" font-weight="900" font-size="110" fill="#f5f5fa">感谢</text>
+    <text x="866" y="330" text-anchor="middle" font-family="Microsoft YaHei" font-weight="900" font-size="110" fill="url(#thanksGrad)">聆听</text>
+  </g>
+
+  <g id="sub-idea">
+    <text x="640" y="404" text-anchor="middle" font-family="Microsoft YaHei" font-size="21" fill="#f5f5fa">让知识不再依赖个人 · 让团队整体变强</text>
+  </g>
+
+  <g id="sign">
+    <rect x="540" y="460" rx="22" width="200" height="52" fill="#ff6b35" fill-opacity="0.12" stroke="#ff6b35" stroke-opacity="0.4"/>
+    <text x="640" y="494" text-anchor="middle" font-family="Microsoft YaHei" font-size="20" letter-spacing="6" fill="#fbbf24">嘉伟 · 2026</text>
+  </g>
+
+  <g id="footer">
+    <text x="110" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">2026 年终总结</text>
+    <text x="1170" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">10 / 10</text>
+  </g>
+</svg>

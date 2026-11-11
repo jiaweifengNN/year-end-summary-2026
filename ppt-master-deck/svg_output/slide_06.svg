@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141428"/>
+      <stop offset="1" stop-color="#1e1436"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect width="1280" height="720" fill="url(#bgGrad)"/>
+    <circle cx="1200" cy="600" r="240" fill="#22d3ee" opacity="0.05"/>
+  </g>
+
+  <g id="kicker">
+    <text x="110" y="100" font-family="Microsoft YaHei" font-size="18" letter-spacing="8" fill="#22d3ee">05 · JOURNEY</text>
+  </g>
+
+  <g id="title">
+    <text x="104" y="168" font-family="Microsoft YaHei" font-weight="900" font-size="50" fill="#f5f5fa">四个季度 ·</text>
+    <text x="412" y="168" font-family="Microsoft YaHei" font-weight="900" font-size="50" fill="#ff6b35">四步台阶</text>
+  </g>
+
+  <g id="q1">
+    <rect x="110" y="216" rx="14" width="1060" height="98" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="216" width="6" height="98" fill="#22d3ee"/>
+    <text x="150" y="258" font-family="Microsoft YaHei" font-size="24" font-weight="900" fill="#22d3ee">Q1</text>
+    <text x="216" y="258" font-family="Microsoft YaHei" font-size="20" font-weight="bold" fill="#f5f5fa">[里程碑]</text>
+    <text x="216" y="294" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">关键事件 + 学到了什么</text>
+  </g>
+
+  <g id="q2">
+    <rect x="110" y="330" rx="14" width="1060" height="98" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="330" width="6" height="98" fill="#fbbf24"/>
+    <text x="150" y="372" font-family="Microsoft YaHei" font-size="24" font-weight="900" fill="#fbbf24">Q2</text>
+    <text x="216" y="372" font-family="Microsoft YaHei" font-size="20" font-weight="bold" fill="#f5f5fa">[里程碑]</text>
+    <text x="216" y="408" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">关键事件 + 重心方向</text>
+  </g>
+
+  <g id="q3">
+    <rect x="110" y="444" rx="14" width="1060" height="98" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="444" width="6" height="98" fill="#ff6b35"/>
+    <text x="150" y="486" font-family="Microsoft YaHei" font-size="24" font-weight="900" fill="#ff6b35">Q3</text>
+    <text x="216" y="486" font-family="Microsoft YaHei" font-size="20" font-weight="bold" fill="#f5f5fa">[里程碑] · 转折点</text>
+    <text x="216" y="522" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">关键事件 + 为什么是转折</text>
+  </g>
+
+  <g id="q4">
+    <rect x="110" y="558" rx="14" width="1060" height="98" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="558" width="6" height="98" fill="#ff3d81"/>
+    <text x="150" y="600" font-family="Microsoft YaHei" font-size="24" font-weight="900" fill="#ff3d81">Q4</text>
+    <text x="216" y="600" font-family="Microsoft YaHei" font-size="20" font-weight="bold" fill="#f5f5fa">[里程碑]</text>
+    <text x="216" y="636" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">收尾 + 为明年铺垫</text>
+  </g>
+
+  <g id="takeaway">
+    <text x="640" y="692" text-anchor="middle" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">每个季度一个关键词，串起来就是一条成长曲线</text>
+  </g>
+
+  <g id="footer">
+    <text x="1170" y="692" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">06 / 10</text>
+  </g>
+</svg>

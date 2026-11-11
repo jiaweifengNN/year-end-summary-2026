@@ -1,0 +1,1543 @@
+{
+  "schema": "ppt-master.svg-quality-report.v1",
+  "stage": "final",
+  "target": "D:\\【Sylas】\\【zcode_personal】\\【personal】nianzhongzongjie\\year-end-summary-2026\\ppt-master-deck",
+  "source_fingerprint": {
+    "algorithm": "sha256",
+    "digest": "16100cfae7ff446a5e4c0b7fd2bb0b8998dc10d9d4bf30825d23210242d780c8",
+    "file_count": 10,
+    "files": [
+      {
+        "file": "slide_01.svg",
+        "sha256": "8650682e66718231b6b75bc4ea3eb1d86b735168b6c7c5ceeffaaf2259d7be82"
+      },
+      {
+        "file": "slide_02.svg",
+        "sha256": "815e8e8b2659f7b693b3460ac8c1628564675820c883f2cc46a079f63a7500f3"
+      },
+      {
+        "file": "slide_03.svg",
+        "sha256": "3f1139df4f455d2d1a4ca029bc525cc0493ad3eaae32e530e1b2dd031eb89035"
+      },
+      {
+        "file": "slide_04.svg",
+        "sha256": "b8c76ec2a0623b74868fa9e3ab3ff449256b88611eef169ec4fbb4e85f36ab33"
+      },
+      {
+        "file": "slide_05.svg",
+        "sha256": "1b589d686ef3bc7e408a3c9cc33a85fa301ed65316df6dc87307490e17faf956"
+      },
+      {
+        "file": "slide_06.svg",
+        "sha256": "3b344ebc17177251d1a4bdf818a1763636dab47a95cdd5d2a626900eeb1cc886"
+      },
+      {
+        "file": "slide_07.svg",
+        "sha256": "f9e33a29d2139e6a1519369f9aca759b557a283f4a5ec474c44d288849e54f3c"
+      },
+      {
+        "file": "slide_08.svg",
+        "sha256": "58b1be381cf1a55a5efe997c0a2e64fae38c9d456d039e44d57ff02da5ea4a4c"
+      },
+      {
+        "file": "slide_09.svg",
+        "sha256": "3717e0a731e1bce0d28e7e178e172956a3165f51d2067b1f7aa8655d9567eb6b"
+      },
+      {
+        "file": "slide_10.svg",
+        "sha256": "9b333dbd9e87916e260d6acbffc3cd80f716f741127c372f12c3072159a340fc"
+      }
+    ]
+  },
+  "summary": {
+    "total": 10,
+    "passed": 0,
+    "warnings": 10,
+    "errors": 0
+  },
+  "issue_types": {},
+  "categories": {
+    "blocking": {
+      "count": 0,
+      "issues": []
+    },
+    "introduced": {
+      "count": 162,
+      "issues": [
+        {
+          "file": "slide_01.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (33 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[23]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '108' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Quick roster declares no deck language: put lang=\"<BCP-47>\" (vi-VN, he-IL, ...) on the first page's root <svg>; export reads it for run proofing language, right-to-left defaults, theme script slots and docProps (advisory)"
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 8 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 2 location(s) (<circle> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: stop-color='#fbbf24' is converter-compatible in 2 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: stop-color='#ff3d81' is converter-compatible in 2 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: stop-color='#ff6b35' is converter-compatible in 2 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: stroke='#22d3ee' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 2 location(s) (<circle> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "Reference SVG: detected 7 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"hero-sun\">; <g id=\"kicker\">; +4 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_01.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (32 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[13]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '60' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 3 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: stop-color='#fbbf24' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "Reference SVG: detected 8 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +5 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_02.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (38 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '52' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 7 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 5 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 7 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#ff3d81' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 5 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: stroke='#22d3ee' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: stroke='#ff3d81' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "Reference SVG: detected 10 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +7 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_03.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (31 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '52' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 3 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#ff3d81' is converter-compatible in 4 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: fill='#ff8f5e' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FF8F5E\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "Reference SVG: detected 9 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +6 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_04.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (49 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[13]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '52' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 2 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 8 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 3 location(s) (<circle> attribute, <text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: stop-color='#fbbf24' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: stroke='#22d3ee' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 2 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "Reference SVG: detected 8 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +5 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_05.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (26 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '50' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 4 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#ff3d81' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 3 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "Reference SVG: detected 9 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +6 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_06.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (42 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '46' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 7 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 10 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 8 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#ff3d81' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 4 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: stroke='#22d3ee' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: stroke='#ff3d81' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Reference SVG: detected 9 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +6 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"panel-right\"> x=752.0, y=628.0..656.0, 2 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate."
+        },
+        {
+          "file": "slide_07.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (24 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): title:font-family None -> 'Microsoft YaHei'; title:font-size None -> '46'; title:font-weight None -> '900' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 5 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 3 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#26264a' is converter-compatible in 2 location(s) (<rect> attribute); generated SVG should prefer fill=\"#26264A\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#2a2a52' is converter-compatible in 5 location(s) (<rect> attribute); generated SVG should prefer fill=\"#2A2A52\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#ff3d81' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 8 location(s) (<text> attribute, <circle> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: stop-color='#ff3d81' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: stroke='#22d3ee' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: stroke='#fbbf24' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: stroke='#ff6b35' is converter-compatible in 3 location(s) (<circle> attribute, <rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 6 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "Reference SVG: detected 8 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +5 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_08.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (63 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[13]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '44' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#1c1c38' is converter-compatible in 8 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 7 location(s) (<text> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#9a9ab8' is converter-compatible in 9 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#ff3d81' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 3 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: fill='#ffffff' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: stop-color='#ff3d81' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: stroke='#52528a' is converter-compatible in 5 location(s) (<line> attribute); generated SVG should prefer stroke=\"#52528A\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Recommendation: stroke='#ffffff' is converter-compatible in 8 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export."
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "Reference SVG: detected 11 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +8 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_09.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (27 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[15]:font-family 'Microsoft YaHei' -> None; thanks:font-size None -> '110' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)"
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: fill='#22d3ee' is converter-compatible in 2 location(s) (<circle> attribute, <text> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: fill='#f5f5fa' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: fill='#fbbf24' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: fill='#ff6b35' is converter-compatible in 2 location(s) (<circle> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: stop-color='#fbbf24' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: stop-color='#ff3d81' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export."
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "Reference SVG: detected 6 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"thanks\">; +3 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates"
+        },
+        {
+          "file": "slide_10.svg",
+          "message": "page SVG is missing root data-pptx-page-role"
+        }
+      ]
+    },
+    "inherited": {
+      "count": 0,
+      "issues": []
+    },
+    "source-import": {
+      "count": 0,
+      "summary": {
+        "warning_count": 0,
+        "by_code": {}
+      }
+    }
+  },
+  "drift": {
+    "colors": {},
+    "fonts": {},
+    "sizes": {}
+  },
+  "carrier_receipt": {
+    "scope": "informational-not-a-quota",
+    "pages": 10,
+    "totals": {
+      "text_elements": 185,
+      "image_placements": 0,
+      "icons": 0,
+      "svg_geometry_elements": 110,
+      "preset_shapes": 0,
+      "page_frame_elements": 0,
+      "marker_uses": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 26,
+      "filter_uses": 0,
+      "text_effects": 6
+    },
+    "pages_with": {
+      "images": 0,
+      "icons": 0,
+      "presets": 0,
+      "charts": 0,
+      "tables": 0,
+      "formulas": 0,
+      "inline_emphasis_runs": 0,
+      "gradient_uses": 10,
+      "filter_uses": 0,
+      "text_effects": 4
+    },
+    "relationship_pages": null,
+    "geometry_elements": {
+      "circle": 15,
+      "ellipse": 0,
+      "line": 5,
+      "path": 0,
+      "polygon": 0,
+      "polyline": 0,
+      "rect": 90
+    },
+    "preset_names": {},
+    "native_objects": {
+      "chart": 0,
+      "formula_block": 0,
+      "formula_inline": 0,
+      "other": 0,
+      "table": 0
+    },
+    "image_page_max_frame_share_range": []
+  },
+  "project_issues": {
+    "template": [],
+    "animation": [],
+    "illustration": [],
+    "communication_trace": [],
+    "pptx_structure": []
+  },
+  "files": [
+    {
+      "file": "slide_01.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_01.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (33 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[23]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '108' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Quick roster declares no deck language: put lang=\"<BCP-47>\" (vi-VN, he-IL, ...) on the first page's root <svg>; export reads it for run proofing language, right-to-left defaults, theme script slots and docProps (advisory)",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 8 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 2 location(s) (<circle> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stop-color='#fbbf24' is converter-compatible in 2 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export.",
+        "Recommendation: stop-color='#ff3d81' is converter-compatible in 2 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export.",
+        "Recommendation: stop-color='#ff6b35' is converter-compatible in 2 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#22d3ee' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 2 location(s) (<circle> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 7 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"hero-sun\">; <g id=\"kicker\">; +4 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 9,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 3,
+            "filter_uses": 0,
+            "text_effects": 1
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 5,
+              "circle": 5,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 9,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "8650682e66718231b6b75bc4ea3eb1d86b735168b6c7c5ceeffaaf2259d7be82"
+    },
+    {
+      "file": "slide_02.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_02.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (32 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[13]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '60' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 3 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stop-color='#fbbf24' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export.",
+        "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 8 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +5 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 15,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 4,
+            "filter_uses": 0,
+            "text_effects": 3
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 5,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 15,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "815e8e8b2659f7b693b3460ac8c1628564675820c883f2cc46a079f63a7500f3"
+    },
+    {
+      "file": "slide_03.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_03.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (38 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '52' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 7 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 5 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 7 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: fill='#ff3d81' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 5 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stroke='#22d3ee' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export.",
+        "Recommendation: stroke='#ff3d81' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF3D81\". No change is required for export.",
+        "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 10 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +7 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 25,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 1,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 10,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 25,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "3f1139df4f455d2d1a4ca029bc525cc0493ad3eaae32e530e1b2dd031eb89035"
+    },
+    {
+      "file": "slide_04.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_04.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (31 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '52' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 3 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: fill='#ff3d81' is converter-compatible in 4 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export.",
+        "Recommendation: fill='#ff8f5e' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FF8F5E\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 9 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +6 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 14,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 1,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 9,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 14,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "b8c76ec2a0623b74868fa9e3ab3ff449256b88611eef169ec4fbb4e85f36ab33"
+    },
+    {
+      "file": "slide_05.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_05.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (49 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[13]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '52' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 2 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 8 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 3 location(s) (<circle> attribute, <text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stop-color='#fbbf24' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export.",
+        "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#22d3ee' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 2 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 8 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +5 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 19,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 2,
+            "filter_uses": 0,
+            "text_effects": 1
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 4,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 19,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "1b589d686ef3bc7e408a3c9cc33a85fa301ed65316df6dc87307490e17faf956"
+    },
+    {
+      "file": "slide_06.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_06.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (26 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '50' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 4 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: fill='#ff3d81' is converter-compatible in 2 location(s) (<rect> attribute, <text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 3 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 9 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +6 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 17,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 1,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 9,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 17,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "3b344ebc17177251d1a4bdf818a1763636dab47a95cdd5d2a626900eeb1cc886"
+    },
+    {
+      "file": "slide_07.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_07.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (42 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[10]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '46' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 7 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 10 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 3 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 8 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: fill='#ff3d81' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 4 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stroke='#22d3ee' is converter-compatible in 4 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export.",
+        "Recommendation: stroke='#ff3d81' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF3D81\". No change is required for export.",
+        "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 3 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 9 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +6 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "Detected 1 paragraph-like line run(s) split across sibling <text> elements (<g id=\"panel-right\"> x=752.0, y=628.0..656.0, 2 lines). If each run is one prose paragraph, combine it into one <text>: keep its first line as direct text and use direct <tspan> children with the parent x and positive relative dy values for later lines. An all-<tspan> form may start with dy=\"0\". Keep semantically independent text frames separate.",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 29,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 1,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 12,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 29,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "f9e33a29d2139e6a1519369f9aca759b557a283f4a5ec474c44d288849e54f3c"
+    },
+    {
+      "file": "slide_08.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_08.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (24 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): title:font-family None -> 'Microsoft YaHei'; title:font-size None -> '46'; title:font-weight None -> '900' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 5 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 3 location(s) (<text> attribute, <rect> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#26264a' is converter-compatible in 2 location(s) (<rect> attribute); generated SVG should prefer fill=\"#26264A\". No change is required for export.",
+        "Recommendation: fill='#2a2a52' is converter-compatible in 5 location(s) (<rect> attribute); generated SVG should prefer fill=\"#2A2A52\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 4 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: fill='#ff3d81' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 8 location(s) (<text> attribute, <circle> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stop-color='#ff3d81' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export.",
+        "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#22d3ee' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#22D3EE\". No change is required for export.",
+        "Recommendation: stroke='#fbbf24' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FBBF24\". No change is required for export.",
+        "Recommendation: stroke='#ff6b35' is converter-compatible in 3 location(s) (<circle> attribute, <rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 6 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 8 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +5 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 22,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 9,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 23,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 22,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "58b1be381cf1a55a5efe997c0a2e64fae38c9d456d039e44d57ff02da5ea4a4c"
+    },
+    {
+      "file": "slide_09.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_09.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (63 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[13]:font-family 'Microsoft YaHei' -> None; title:font-size None -> '44' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#1c1c38' is converter-compatible in 8 location(s) (<rect> attribute); generated SVG should prefer fill=\"#1C1C38\". No change is required for export.",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 7 location(s) (<text> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#9a9ab8' is converter-compatible in 9 location(s) (<text> attribute); generated SVG should prefer fill=\"#9A9AB8\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 5 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: fill='#ff3d81' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FF3D81\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 3 location(s) (<circle> attribute, <text> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: fill='#ffffff' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FFFFFF\". No change is required for export.",
+        "Recommendation: stop-color='#1e1436' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#1E1436\". No change is required for export.",
+        "Recommendation: stop-color='#ff3d81' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export.",
+        "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#52528a' is converter-compatible in 5 location(s) (<line> attribute); generated SVG should prefer stroke=\"#52528A\". No change is required for export.",
+        "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#ffffff' is converter-compatible in 8 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FFFFFF\". No change is required for export.",
+        "Reference SVG: detected 11 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"title\">; +8 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 28,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 2,
+            "filter_uses": 0,
+            "text_effects": 0
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 11,
+              "circle": 1,
+              "ellipse": 0,
+              "line": 5,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 28,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "3717e0a731e1bce0d28e7e178e172956a3165f51d2067b1f7aa8655d9567eb6b"
+    },
+    {
+      "file": "slide_10.svg",
+      "path": "..\\..\\year-end-summary-2026\\ppt-master-deck\\svg_output\\slide_10.svg",
+      "exists": true,
+      "errors": [],
+      "warnings": [
+        "Noncanonical compact authoring: Visible text requires one direct root font-family default; semantic groups and text elements keep only real overrides (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Noncanonical compact authoring: Authoring SVG contains noncanonical or redundant inherited style declarations (27 change(s)); examples (group:attr None -> value hoists the shared value onto that group; child:attr value -> None drops the copy the child now inherits): svg[1]:font-family None -> 'Microsoft YaHei'; text[15]:font-family 'Microsoft YaHei' -> None; thanks:font-size None -> '110' (advisory; normalize with `python3 scripts/compact_svg_styles.py <svg_output> --inplace`, re-stamp pages that carry Chart/Table fallbacks, and rerun the final gate, or leave the explicit form)",
+        "Recommendation: fill='#22d3ee' is converter-compatible in 2 location(s) (<circle> attribute, <text> attribute); generated SVG should prefer fill=\"#22D3EE\". No change is required for export.",
+        "Recommendation: fill='#5a5a80' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#5A5A80\". No change is required for export.",
+        "Recommendation: fill='#f5f5fa' is converter-compatible in 2 location(s) (<text> attribute); generated SVG should prefer fill=\"#F5F5FA\". No change is required for export.",
+        "Recommendation: fill='#fbbf24' is converter-compatible in 1 location(s) (<text> attribute); generated SVG should prefer fill=\"#FBBF24\". No change is required for export.",
+        "Recommendation: fill='#ff6b35' is converter-compatible in 2 location(s) (<circle> attribute, <rect> attribute); generated SVG should prefer fill=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stop-color='#fbbf24' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FBBF24\". No change is required for export.",
+        "Recommendation: stop-color='#ff3d81' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF3D81\". No change is required for export.",
+        "Recommendation: stop-color='#ff6b35' is converter-compatible in 1 location(s) (<stop> attribute); generated SVG should prefer stop-color=\"#FF6B35\". No change is required for export.",
+        "Recommendation: stroke='#ff6b35' is converter-compatible in 1 location(s) (<rect> attribute); generated SVG should prefer stroke=\"#FF6B35\". No change is required for export.",
+        "Reference SVG: detected 6 visible root-level <g> module(s) without explicit data-pptx-bounds (<g id=\"bg\">; <g id=\"kicker\">; <g id=\"thanks\">; +3 more); every final-page/template root <g> other than a compact authored-preset atom declares its root-coordinate layout subcanvas even when it also carries native coordinates",
+        "page SVG is missing root data-pptx-page-role"
+      ],
+      "info": {
+        "viewbox": "0 0 1280 720",
+        "carrier_receipt": {
+          "text_elements": 7,
+          "images": {
+            "placements": 0,
+            "files": [],
+            "max_frame_share": 0.0
+          },
+          "icons": 0,
+          "effects": {
+            "inline_emphasis_runs": 0,
+            "gradient_uses": 2,
+            "filter_uses": 0,
+            "text_effects": 1
+          },
+          "geometry": {
+            "svg_elements": {
+              "rect": 2,
+              "circle": 2,
+              "ellipse": 0,
+              "line": 0,
+              "polyline": 0,
+              "polygon": 0,
+              "path": 0
+            },
+            "preset_shapes": 0,
+            "preset_names": {},
+            "page_frame_elements": 0,
+            "marker_uses": {
+              "start": 0,
+              "mid": 0,
+              "end": 0
+            }
+          },
+          "native_objects": {
+            "chart": 0,
+            "table": 0,
+            "formula_block": 0,
+            "formula_inline": 0,
+            "other": 0
+          }
+        },
+        "fonts": [
+          "Microsoft YaHei"
+        ],
+        "text_elements": 7,
+        "tspan_elements": 0
+      },
+      "passed": true,
+      "source_sha256": "9b333dbd9e87916e260d6acbffc3cd80f716f741127c372f12c3072159a340fc"
+    }
+  ]
+}

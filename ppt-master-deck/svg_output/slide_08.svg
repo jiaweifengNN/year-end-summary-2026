@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141428"/>
+      <stop offset="1" stop-color="#1e1436"/>
+    </linearGradient>
+    <linearGradient id="hotGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff6b35"/>
+      <stop offset="1" stop-color="#ff3d81"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect width="1280" height="720" fill="url(#bgGrad)"/>
+  </g>
+
+  <g id="kicker">
+    <text x="110" y="96" font-family="Microsoft YaHei" font-size="18" letter-spacing="8" fill="#22d3ee">07 · PLAN</text>
+  </g>
+
+  <g id="title">
+    <text x="104" y="164" font-family="Microsoft YaHei" font-weight="900" font-size="46" fill="#f5f5fa">明年推动：</text>
+    <text x="352" y="164" font-family="Microsoft YaHei" font-weight="900" font-size="46" fill="#ff6b35">部门专属 AI 算力</text>
+  </g>
+
+  <g id="panel-left">
+    <rect x="110" y="200" rx="18" width="510" height="330" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="140" y="246" font-family="Microsoft YaHei" font-size="19" font-weight="bold" fill="#9a9ab8">现状 · 共享算力池（约 1000 张卡）</text>
+    <g id="rack-cold">
+      <rect x="140" y="272" rx="7" width="44" height="44" fill="#2a2a52" stroke="#ffffff" stroke-opacity="0.12"/>
+      <rect x="192" y="272" rx="7" width="44" height="44" fill="#2a2a52" stroke="#ffffff" stroke-opacity="0.12"/>
+      <rect x="244" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+      <rect x="296" y="272" rx="7" width="44" height="44" fill="#2a2a52" stroke="#ffffff" stroke-opacity="0.12"/>
+      <rect x="348" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+      <rect x="400" y="272" rx="7" width="44" height="44" fill="#2a2a52" stroke="#ffffff" stroke-opacity="0.12"/>
+      <rect x="452" y="272" rx="7" width="44" height="44" fill="#2a2a52" stroke="#ffffff" stroke-opacity="0.12"/>
+      <rect x="504" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+    </g>
+    <text x="140" y="362" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">GLM ×37 · DeepSeek ×50 · Kimi ×15 实例</text>
+    <text x="140" y="392" font-family="Microsoft YaHei" font-size="16" fill="#ff3d81" font-weight="bold">全部门混用 → 卡顿 · 记忆混杂</text>
+    <rect x="140" y="416" rx="6" width="440" height="12" fill="#26264a"/>
+    <rect x="140" y="416" rx="6" width="405" height="12" fill="#22d3ee"/>
+    <text x="140" y="452" font-family="Microsoft YaHei" font-size="14" fill="#5a5a80">卡利用率高，但排队严重 —— 晚上挂着跑，早上看结果</text>
+    <text x="140" y="506" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">优点：资源不浪费 / 缺点：慢 + 无部门记忆</text>
+  </g>
+
+  <g id="arrow-mid">
+    <circle cx="665" cy="360" r="26" fill="#ff6b35" fill-opacity="0.15" stroke="#ff6b35" stroke-opacity="0.5"/>
+    <text x="665" y="370" text-anchor="middle" font-family="Microsoft YaHei" font-size="24" font-weight="900" fill="#ff6b35">→</text>
+    <text x="665" y="416" text-anchor="middle" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">演进</text>
+  </g>
+
+  <g id="panel-right">
+    <rect x="720" y="200" rx="18" width="450" height="330" fill="#1c1c38" stroke="#ff6b35" stroke-opacity="0.45"/>
+    <text x="750" y="246" font-family="Microsoft YaHei" font-size="19" font-weight="bold" fill="#ff6b35">期望 · 部门专属算力分区</text>
+    <g id="rack-hot">
+      <rect x="750" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+      <rect x="802" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+      <rect x="854" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+      <rect x="906" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+      <rect x="958" y="272" rx="7" width="44" height="44" fill="url(#hotGrad)"/>
+    </g>
+    <text x="750" y="362" font-family="Microsoft YaHei" font-size="15" fill="#f5f5fa">软件部 5 张卡 · 行政部 2 张</text>
+    <text x="750" y="392" font-family="Microsoft YaHei" font-size="15" fill="#fbbf24" font-weight="bold">动态调配：用得多 → 扩到 10 张</text>
+    <rect x="750" y="416" rx="6" width="380" height="12" fill="#26264a"/>
+    <rect x="750" y="416" rx="6" width="300" height="12" fill="#ff6b35"/>
+    <text x="750" y="452" font-family="Microsoft YaHei" font-size="14" fill="#5a5a80">模型扩缩容 = 改参数重启，停机仅 5-15 分钟</text>
+    <text x="750" y="506" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">记忆纯净 · 知识可蒸馏成部门智能体</text>
+  </g>
+
+  <g id="actions">
+    <rect x="110" y="566" rx="12" width="330" height="56" fill="#1c1c38" stroke="#22d3ee" stroke-opacity="0.4"/>
+    <text x="275" y="601" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#22d3ee">① 调研方案</text>
+    <text x="460" y="602" fill="#ff6b35" font-size="22" font-weight="900">→</text>
+    <rect x="486" y="566" rx="12" width="330" height="56" fill="#1c1c38" stroke="#fbbf24" stroke-opacity="0.4"/>
+    <text x="651" y="601" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#fbbf24">② 撰写论证报告</text>
+    <text x="836" y="602" fill="#ff6b35" font-size="22" font-weight="900">→</text>
+    <rect x="862" y="566" rx="12" width="308" height="56" fill="#1c1c38" stroke="#ff6b35" stroke-opacity="0.5"/>
+    <text x="1016" y="601" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#ff6b35">③ 推动硬件申请</text>
+  </g>
+
+  <g id="footer">
+    <text x="110" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">嘉伟 · 2026 年终总结</text>
+    <text x="1170" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">08 / 10</text>
+  </g>
+</svg>
