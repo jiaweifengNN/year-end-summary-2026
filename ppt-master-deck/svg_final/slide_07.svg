@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141428"/>
+      <stop offset="1" stop-color="#1e1436"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect width="1280" height="720" fill="url(#bgGrad)"/>
+    <circle cx="100" cy="100" r="220" fill="#ff6b35" opacity="0.05"/>
+  </g>
+
+  <g id="kicker">
+    <text x="110" y="100" font-family="Microsoft YaHei" font-size="18" letter-spacing="8" fill="#22d3ee">06 · REFLECTION</text>
+  </g>
+
+  <g id="title">
+    <text x="104" y="170" font-family="Microsoft YaHei" font-weight="900" font-size="46" fill="#f5f5fa">格式问题不靠人盯 ·</text>
+    <text x="640" y="170" font-family="Microsoft YaHei" font-weight="900" font-size="46" fill="#22d3ee">靠工具锁死</text>
+  </g>
+
+  <g id="flow-manual">
+    <text x="110" y="240" font-family="Microsoft YaHei" font-size="17" font-weight="bold" fill="#ff3d81">❌ 手动流程 · CDR/CTR 文档</text>
+    <g font-family="Microsoft YaHei" font-size="15">
+      <rect x="110" y="262" rx="10" width="150" height="46" fill="#1c1c38" stroke="#ff3d81" stroke-opacity="0.4"/>
+      <text x="185" y="291" text-anchor="middle" fill="#9a9ab8">打开 Word</text>
+      <text x="280" y="292" fill="#ff6b35" font-size="22" font-weight="900">→</text>
+      <rect x="306" y="262" rx="10" width="220" height="46" fill="#1c1c38" stroke="#ff3d81" stroke-opacity="0.4"/>
+      <text x="416" y="291" text-anchor="middle" fill="#9a9ab8">手填版本号/DS号/评审人</text>
+      <text x="546" y="292" fill="#ff6b35" font-size="22" font-weight="900">→</text>
+      <rect x="572" y="262" rx="10" width="210" height="46" fill="#1c1c38" stroke="#ff3d81" stroke-opacity="0.4"/>
+      <text x="677" y="291" text-anchor="middle" fill="#ff3d81">格式错乱 · 填错 · 漏填</text>
+    </g>
+  </g>
+
+  <g id="flow-auto">
+    <text x="110" y="368" font-family="Microsoft YaHei" font-size="17" font-weight="bold" fill="#22d3ee">✅ 自动流程 · 如果重来一次</text>
+    <g font-family="Microsoft YaHei" font-size="15">
+      <rect x="110" y="390" rx="10" width="180" height="46" fill="#1c1c38" stroke="#22d3ee" stroke-opacity="0.5"/>
+      <text x="200" y="419" text-anchor="middle" fill="#f5f5fa">网页表单填字段</text>
+      <text x="310" y="420" fill="#22d3ee" font-size="22" font-weight="900">→</text>
+      <rect x="336" y="390" rx="10" width="130" height="46" fill="#1c1c38" stroke="#22d3ee" stroke-opacity="0.5"/>
+      <text x="401" y="419" text-anchor="middle" fill="#f5f5fa">一键生成</text>
+      <text x="486" y="420" fill="#22d3ee" font-size="22" font-weight="900">→</text>
+      <rect x="512" y="390" rx="10" width="140" height="46" fill="#22d3ee" fill-opacity="0.14" stroke="#22d3ee" stroke-opacity="0.6"/>
+      <text x="582" y="419" text-anchor="middle" fill="#22d3ee" font-weight="bold">格式锁死</text>
+    </g>
+  </g>
+
+  <g id="card-right">
+    <rect x="110" y="484" rx="14" width="542" height="100" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="140" y="524" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#fbbf24">⚠️ 踩了什么坑</text>
+    <text x="140" y="558" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">文档信息全靠手填，人盯就会漏</text>
+  </g>
+
+  <g id="card-lesson">
+    <rect x="110" y="600" rx="14" width="542" height="80" fill="#ff6b35" fill-opacity="0.1" stroke="#ff6b35" stroke-opacity="0.35"/>
+    <text x="381" y="634" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" font-weight="bold" fill="#f5f5fa">根因：格式靠人盯 · 人盯必漏</text>
+    <text x="381" y="662" text-anchor="middle" font-family="Microsoft YaHei" font-size="16" fill="#fbbf24">模板把格式限死，想错都错不了</text>
+  </g>
+
+  <g id="panel-right">
+    <rect x="716" y="240" rx="18" width="454" height="440" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="752" y="300" font-family="Microsoft YaHei" font-size="22" font-weight="900" fill="#22d3ee">网页表单 → Word 文档</text>
+    <rect x="752" y="330" rx="8" width="382" height="150" fill="#141428" stroke="#ffffff" stroke-opacity="0.08"/>
+    <text x="772" y="368" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">版本号  [ V2.3      ]</text>
+    <text x="772" y="404" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">DS 号  [ DS-2026-081 ]</text>
+    <text x="772" y="440" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">评审人 [ 嘉伟        ]</text>
+    <text x="943" y="470" text-anchor="middle" font-family="Microsoft YaHei" font-size="14" fill="#5a5a80">表单只收数据，格式由模板锁</text>
+    <rect x="752" y="506" rx="8" width="382" height="70" fill="#22d3ee" fill-opacity="0.1" stroke="#22d3ee" stroke-opacity="0.4"/>
+    <text x="943" y="548" text-anchor="middle" font-family="Microsoft YaHei" font-size="17" fill="#22d3ee">⬇ 一键生成 · 格式零出错</text>
+    <text x="752" y="628" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">人只负责填数据，模板负责正确</text>
+    <text x="752" y="656" font-family="Microsoft YaHei" font-size="15" fill="#9a9ab8">python-docx / docxtemplater 均可实现</text>
+  </g>
+
+  <g id="footer">
+    <text x="110" y="700" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">嘉伟 · 2026 年终总结</text>
+    <text x="1170" y="700" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">07 / 10</text>
+  </g>
+</svg>

@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141428"/>
+      <stop offset="1" stop-color="#1e1436"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect width="1280" height="720" fill="url(#bgGrad)"/>
+    <circle cx="120" cy="700" r="240" fill="#22d3ee" opacity="0.05"/>
+  </g>
+
+  <g id="kicker">
+    <text x="110" y="110" font-family="Microsoft YaHei" font-size="18" letter-spacing="8" fill="#22d3ee">02 · HIGHLIGHT</text>
+  </g>
+
+  <g id="title">
+    <text x="104" y="180" font-family="Microsoft YaHei" font-weight="900" font-size="52" fill="#f5f5fa">亮点：AI</text>
+    <text x="306" y="180" font-family="Microsoft YaHei" font-weight="900" font-size="52" fill="#ff6b35">直接改 UI 图</text>
+  </g>
+
+  <g id="flow-old">
+    <text x="110" y="252" font-family="Microsoft YaHei" font-size="17" fill="#ff3d81" font-weight="bold">传统流程 · 8月光源扶摇项目 · UI图片阴影</text>
+    <g font-family="Microsoft YaHei" font-size="15">
+      <rect x="110" y="274" rx="10" width="140" height="46" fill="#1c1c38" stroke="#ff3d81" stroke-opacity="0.4"/>
+      <text x="180" y="303" text-anchor="middle" fill="#9a9ab8">开会定改哪里</text>
+      <text x="270" y="304" fill="#ff6b35" font-size="22" font-weight="900">→</text>
+      <rect x="296" y="274" rx="10" width="130" height="46" fill="#1c1c38" stroke="#ff3d81" stroke-opacity="0.4"/>
+      <text x="361" y="303" text-anchor="middle" fill="#9a9ab8">传达 CDIC</text>
+      <text x="446" y="304" fill="#ff6b35" font-size="22" font-weight="900">→</text>
+      <rect x="472" y="274" rx="10" width="120" height="46" fill="#1c1c38" stroke="#ff3d81" stroke-opacity="0.4"/>
+      <text x="532" y="303" text-anchor="middle" fill="#9a9ab8">等返稿</text>
+      <text x="610" y="304" fill="#ff6b35" font-size="22" font-weight="900">→</text>
+      <rect x="636" y="274" rx="10" width="110" height="46" fill="#1c1c38" stroke="#ff3d81" stroke-opacity="0.4"/>
+      <text x="691" y="303" text-anchor="middle" fill="#ff3d81">周期长</text>
+    </g>
+  </g>
+
+  <g id="ai-replace">
+    <rect x="110" y="362" rx="14" width="636" height="150" fill="#ff6b35" fill-opacity="0.1" stroke="#ff6b35" stroke-opacity="0.4"/>
+    <text x="140" y="412" font-family="Microsoft YaHei" font-size="20" fill="#f5f5fa">跟 AI 说了一句</text>
+    <text x="320" y="414" font-family="Microsoft YaHei" font-size="24" font-weight="900" fill="#fbbf24">"有阴影怎么改"</text>
+    <text x="140" y="462" font-family="Microsoft YaHei" font-size="19" fill="#f5f5fa">它直接把工程里的图片改好了 ——</text>
+    <text x="424" y="464" font-family="Microsoft YaHei" font-size="21" font-weight="900" fill="#22d3ee">不是改代码，是改图本身</text>
+    <text x="140" y="496" font-family="Microsoft YaHei" font-size="17" fill="#9a9ab8">整条 CDIC 协作链路被 AI 全替代 · 省时间省人力</text>
+  </g>
+
+  <g id="card-1">
+    <rect x="800" y="252" rx="16" width="370" height="108" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="830" y="296" font-family="Microsoft YaHei" font-size="21" font-weight="bold" fill="#22d3ee">⚡ 省时间</text>
+    <text x="830" y="332" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">跨团队协作链路一夜清零</text>
+  </g>
+
+  <g id="card-2">
+    <rect x="800" y="380" rx="16" width="370" height="108" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="830" y="424" font-family="Microsoft YaHei" font-size="21" font-weight="bold" fill="#fbbf24">🧠 认知刷新</text>
+    <text x="830" y="460" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">AI 能力边界比想象大得多</text>
+  </g>
+
+  <g id="card-3">
+    <rect x="800" y="508" rx="16" width="370" height="108" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.09"/>
+    <text x="830" y="552" font-family="Microsoft YaHei" font-size="21" font-weight="bold" fill="#ff3d81">🎯 方法取胜</text>
+    <text x="830" y="588" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">亮点不靠堆人，靠方法提效</text>
+  </g>
+
+  <g id="takeaway">
+    <rect x="110" y="546" rx="14" width="636" height="70" fill="#22d3ee" fill-opacity="0.08" stroke="#22d3ee" stroke-opacity="0.3"/>
+    <text x="428" y="588" text-anchor="middle" font-family="Microsoft YaHei" font-size="18" fill="#f5f5fa">三个亮点的共同点：不靠堆人，靠方法和技术手段提效</text>
+  </g>
+
+  <g id="footer">
+    <text x="110" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">嘉伟 · 2026 年终总结</text>
+    <text x="1170" y="690" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">03 / 10</text>
+  </g>
+</svg>

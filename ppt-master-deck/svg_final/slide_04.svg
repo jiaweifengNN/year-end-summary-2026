@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141428"/>
+      <stop offset="1" stop-color="#1e1436"/>
+    </linearGradient>
+  </defs>
+
+  <g id="bg">
+    <rect width="1280" height="720" fill="url(#bgGrad)"/>
+    <circle cx="1160" cy="640" r="220" fill="#ff3d81" opacity="0.05"/>
+  </g>
+
+  <g id="kicker">
+    <text x="110" y="110" font-family="Microsoft YaHei" font-size="18" letter-spacing="8" fill="#22d3ee">03 · GAPS</text>
+  </g>
+
+  <g id="title">
+    <text x="104" y="180" font-family="Microsoft YaHei" font-weight="900" font-size="52" fill="#f5f5fa">直面</text>
+    <text x="236" y="180" font-family="Microsoft YaHei" font-weight="900" font-size="52" fill="#ff3d81">四个不足</text>
+  </g>
+
+  <g id="gap-1">
+    <rect x="110" y="240" rx="14" width="1060" height="88" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="240" width="6" height="88" fill="#ff3d81"/>
+    <text x="146" y="278" font-family="Microsoft YaHei" font-size="21" font-weight="bold" fill="#ff3d81">① [不足一]</text>
+    <text x="146" y="310" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">问题 + 根因 → 改进方向</text>
+  </g>
+
+  <g id="gap-2">
+    <rect x="110" y="344" rx="14" width="1060" height="88" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="344" width="6" height="88" fill="#ff8f5e"/>
+    <text x="146" y="382" font-family="Microsoft YaHei" font-size="21" font-weight="bold" fill="#ff8f5e">② [不足二]</text>
+    <text x="146" y="414" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">问题 + 根因 → 改进方向</text>
+  </g>
+
+  <g id="gap-3">
+    <rect x="110" y="448" rx="14" width="1060" height="88" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="448" width="6" height="88" fill="#fbbf24"/>
+    <text x="146" y="486" font-family="Microsoft YaHei" font-size="21" font-weight="bold" fill="#fbbf24">③ [不足三]</text>
+    <text x="146" y="518" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">问题 + 根因 → 改进方向</text>
+  </g>
+
+  <g id="gap-4">
+    <rect x="110" y="552" rx="14" width="1060" height="88" fill="#1c1c38" stroke="#ffffff" stroke-opacity="0.08"/>
+    <rect x="110" y="552" width="6" height="88" fill="#22d3ee"/>
+    <text x="146" y="590" font-family="Microsoft YaHei" font-size="21" font-weight="bold" fill="#22d3ee">④ [不足四]</text>
+    <text x="146" y="622" font-family="Microsoft YaHei" font-size="16" fill="#9a9ab8">问题 + 根因 → 改进方向</text>
+  </g>
+
+  <g id="takeaway">
+    <text x="640" y="678" text-anchor="middle" font-family="Microsoft YaHei" font-size="17" fill="#9a9ab8">能改的马上改 · 需要时间的列入明年计划</text>
+  </g>
+
+  <g id="footer">
+    <text x="110" y="700" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">嘉伟 · 2026 年终总结</text>
+    <text x="1170" y="700" font-family="Microsoft YaHei" font-size="13" fill="#5a5a80">04 / 10</text>
+  </g>
+</svg>
