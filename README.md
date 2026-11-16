@@ -38,6 +38,9 @@
 ├── STORY.md            # 叙事结构
 ├── DESIGN.md           # 设计规范
 ├── 演讲稿.md           # 演讲稿（与 PPT 同步更新）
+├── device-3d/          # 设备 3D 爆炸图实验（GLB + 离线查看器）
+├── ppt-master-deck/    # 原生动画 PPTX 路线（SVG → PPTX）
+├── animated-web/       # 网页动画版 deck
 └── README.md           # 本文件
 ```
 
@@ -57,6 +60,13 @@
 ---
 
 ## 更新日志
+
+### 2026-11-16 15:45 — 设备 3D 查看器：本地化脚本，修复「稍等片刻」卡死
+- **问题**：`device-3d/viewer.html` 依赖 `https://unpkg.com/model-viewer@2/dist/model-viewer.min.js`（包名错误 + CDN 不可达）→ `<model-viewer>` 自定义元素未注册，`load` 事件永不触发，页面一直停在加载提示
+- **修复**：从 npm 国内镜像下载 `@google/model-viewer@2.1.1`，把核心脚本放到 `device-3d/vendor/model-viewer.min.js`（838KB），viewer 改为本地脚本引用，彻底离线可用
+- **验证**：无头 Chrome 真实等待 → `registered=true / loaded=true / canvas=true`，光源主机模型正常渲染，爆炸解构控制面板出现
+- **附带**：新增 30 秒超时兜底，加载异常会显示明确原因而不再空转
+- **说明**：`model.glb`（57MB，仅用 KHR_materials_specular 扩展，无 Draco/KTX2 外部依赖）因体积过大仅本地保留，入库策略待定
 
 ### 2026-08-26 09:22 — 修复 PPTX 重复页 + 页序错乱 + 页脚过时
 - **问题**：渲染引擎守护进程停止后重启，新渲染的 10 页被追加到旧 PPTX 上 → 变成 20 页重复

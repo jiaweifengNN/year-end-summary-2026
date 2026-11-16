@@ -2,20 +2,21 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>设备爆炸图 · 3D 查看器</title>
+<title>设备 3D 查看器</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { background:#0d0d1a; color:#f5f5fa; font-family:"PingFang SC","Microsoft YaHei",sans-serif; overflow:hidden; height:100vh; }
-  #stage { position:absolute; inset:0; }
-  model-viewer { width:100%; height:100%; background:radial-gradient(1200px 700px at 70% 20%, #1a1a32, #0d0d1a); --progress-bar-color:#ff6b35; --progress-mask:transparent; }
+  model-viewer { position:absolute; inset:0; width:100%; height:100%;
+    background:radial-gradient(1200px 700px at 70% 20%, #1a1a32, #0d0d1a);
+    --progress-bar-color:#ff6b35; --progress-mask:transparent; }
 
-  .panel { position:absolute; background:rgba(21,21,40,.82); backdrop-filter:blur(14px);
+  .panel { position:absolute; background:rgba(21,21,40,.85); backdrop-filter:blur(14px);
            border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:18px 20px; }
   #title { top:20px; left:20px; }
   #title h1 { font-size:18px; font-weight:800; }
   #title p { font-size:12px; color:#9a9ab8; margin-top:4px; }
 
-  #controls { bottom:20px; left:50%; transform:translateX(-50%); width:min(560px,92vw); }
+  #controls { bottom:24px; left:50%; transform:translateX(-50%); width:min(560px,92vw); }
   #controls label { font-size:13px; color:#9a9ab8; display:flex; justify-content:space-between; margin-bottom:8px; }
   #controls label b { color:#ff6b35; font-variant-numeric:tabular-nums; }
   input[type=range] { width:100%; accent-color:#ff6b35; height:4px; cursor:pointer; }
@@ -25,31 +26,37 @@
   .btn:hover { background:#ff6b35; border-color:transparent; }
   .btn.on { background:#ff6b35; border-color:transparent; font-weight:700; }
 
-  #parts { top:20px; right:20px; width:230px; max-height:70vh; overflow:auto; }
+  #parts { top:20px; right:20px; width:220px; max-height:70vh; overflow:auto; }
   #parts h3 { font-size:13px; color:#22d3ee; margin-bottom:10px; letter-spacing:.1em; }
-  .part { display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px;
-          font-size:13px; cursor:pointer; transition:.15s; margin-bottom:4px; }
+  .part { padding:8px 10px; border-radius:10px; font-size:13px; margin-bottom:4px; cursor:pointer; transition:.15s; }
   .part:hover { background:rgba(255,255,255,.08); }
   .part.active { background:rgba(255,107,53,.18); }
-  .dot { width:10px; height:10px; border-radius:50%; flex:none; }
-  .part .vis { margin-left:auto; font-size:11px; color:#9a9ab8; }
 
-  #hint { bottom:20px; right:20px; font-size:11px; color:#5a5a80; text-align:right; line-height:1.8; }
+  #status { top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; }
+  #status .spin { width:42px; height:42px; border:3px solid rgba(255,107,53,.2); border-top-color:#ff6b35;
+                  border-radius:50%; margin:0 auto 14px; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #status p { font-size:14px; color:#9a9ab8; }
+  #status .err { color:#ff3d81; max-width:70vw; line-height:1.7; }
+  #hint { bottom:24px; right:24px; font-size:11px; color:#5a5a80; text-align:right; line-height:1.8; }
   .hidden { display:none !important; }
 </style>
 </head>
 <body>
-<div id="stage">
-  <model-viewer id="mv" src="光源主机_测试模型.glb" shadow-intensity="1" environment-image="neutral" camera-orbit="35deg 70deg auto" auto-rotate auto-rotate-delay="2500" touch-action="pan-y"></model-viewer>
-</div>
+<model-viewer id="mv" src="model.glb" shadow-intensity="1" camera-orbit="35deg 70deg auto" auto-rotate auto-rotate-delay="3000" touch-action="pan-y"></model-viewer>
 
 <div class="panel" id="title">
-  <h1 id="devName">光源主机 · 3D 模型</h1>
-  <p id="devMeta">照片生成 · PBR 材质 · 拖动旋转 / 滚轮缩放</p>
+  <h1>光源主机 · 3D 模型</h1>
+  <p>照片生成 · PBR 材质 · 拖动旋转 / 滚轮缩放</p>
+</div>
+
+<div id="status">
+  <div class="spin"></div>
+  <p id="statusText">模型加载中（59MB，稍等片刻）…</p>
 </div>
 
 <div class="panel hidden" id="parts">
-  <h3>部件列表（点击聚焦）</h3>
+  <h3>部件列表</h3>
   <div id="partList"></div>
 </div>
 
@@ -63,47 +70,76 @@
   </div>
 </div>
 
-<div id="hint">左键拖动旋转 · 右键平移 · 滚轮缩放<br>模型加载后自动出现控制面板</div>
+<div id="hint">左键拖动旋转 · 右键平移 · 滚轮缩放</div>
 
-<script type="module" src="https://unpkg.com/model-viewer@2/dist/model-viewer.min.js"></script>
-<script>
-const mv=document.getElementById('mv');
-const explode=document.getElementById('explode');
-const expVal=document.getElementById('expVal');
-const btnSpin=document.getElementById('btnSpin');
-let exploded=false, targets=[];
+<script type="module">
+  const mv=document.getElementById('mv');
+  const status=document.getElementById('status');
+  const statusText=document.getElementById('statusText');
 
-// GLB 里每个 mesh 视为一个部件，沿其包围盒中心相对模型中心的方向外推
-function computeTargets(){
-  const scene=mv.model?.transformerGraph ?? null;
-  // model-viewer 不直接暴露场景图；改用导出接口拿不到就用整体缩放方案
-  targets=[]; return targets;
-}
+  mv.addEventListener('progress',e=>{
+    if(e.detail&&e.detail.totalProgress<1)
+      statusText.textContent=`模型加载中 ${Math.round(e.detail.totalProgress*100)}%…`;
+  });
+  mv.addEventListener('load',()=>{
+    status.classList.add('hidden');
+    document.getElementById('controls').classList.remove('hidden');
+    document.getElementById('hint').style.display='none';
+    try{ buildPartList(); }catch(e){ console.warn(e); }
+  });
+  mv.addEventListener('error',()=>{
+    status.innerHTML='<p class="err">模型加载失败。<br>请用本地服务打开：在 device-3d 目录跑<br><b>python -m http.server 8130</b><br>然后访问 http://localhost:8130/viewer.html</p>';
+  });
 
-// 兜底爆炸方案：缩放整个模型（视觉上“展开”）
-function applyExplode(v){
-  const scale = 1 + v/100*1.2;
-  mv.style.setProperty('--model-scale', scale);
-  mv.setAttribute('scale', scale+' '+scale+' '+scale);
-  // 真正的部件级爆炸需要预处理 GLB（给每个部件设置命名动画），这里演示整体解构
-}
+  // 兜底：30 秒仍未加载出来时给出明确原因，避免一直停在“稍等片刻”
+  setTimeout(()=>{
+    if(status.classList.contains('hidden')) return;
+    const registered=!!customElements.get('model-viewer');
+    status.innerHTML = registered
+      ? '<p class="err">模型加载超过 30 秒仍未完成。<br>请确认 <b>model.glb</b> 与 viewer.html 同目录，<br>并通过本地服务（8130 端口）打开。</p>'
+      : '<p class="err">3D 组件脚本未加载。<br>请确认 <b>vendor/model-viewer.min.js</b> 存在，<br>并通过本地服务（8130 端口）打开，<br>不要直接双击 HTML 文件。</p>';
+  },30000);
 
-explode.addEventListener('input',e=>{
-  const v=+e.target.value; expVal.textContent=v+'%'; applyExplode(v);
-});
+  // 爆炸：整体缩放演示（多部件装配版会改为逐件外推）
+  const explode=document.getElementById('explode');
+  const expVal=document.getElementById('expVal');
+  function applyExplode(v){
+    const s=1+v/100*1.2;
+    mv.setAttribute('scale',`${s} ${s} ${s}`);
+  }
+  explode.addEventListener('input',e=>{ const v=+e.target.value; expVal.textContent=v+'%'; applyExplode(v); });
+  document.getElementById('btnAssemble').onclick=()=>{ explode.value=0; expVal.textContent='0%'; applyExplode(0); };
+  document.getElementById('btnExplode').onclick=()=>{ explode.value=100; expVal.textContent='100%'; applyExplode(100); };
 
-document.getElementById('btnAssemble').onclick=()=>{ explode.value=0; expVal.textContent='0%'; applyExplode(0); };
-document.getElementById('btnExplode').onclick=()=>{ explode.value=100; expVal.textContent='100%'; applyExplode(100); };
-btnSpin.onclick=()=>{ mv.toggleAttribute('auto-rotate',false); const on=mv.hasAttribute('auto-rotate'); btnSpin.classList.toggle('on',on); };
+  const btnSpin=document.getElementById('btnSpin');
+  btnSpin.onclick=()=>{
+    const on=mv.hasAttribute('auto-rotate');
+    if(on) mv.removeAttribute('auto-rotate'); else mv.setAttribute('auto-rotate','');
+    btnSpin.classList.toggle('on',!on);
+  };
 
-mv.addEventListener('load',()=>{
-  document.getElementById('controls').classList.remove('hidden');
-  document.getElementById('hint').style.display='none';
-  // 尝试读取部件（多部件 GLB 时显示列表）
-  try{
-    const names=mv.model.internalGraph ? null : null;
-  }catch(e){}
-});
+  // 部件列表（装配版 GLB 每个命名节点 = 一个可点选部件）
+  function buildPartList(){
+    const list=document.getElementById('partList');
+    const names=[];
+    mv.model?.internalGraph?.forEach?.(()=>{});
+    const graph=mv.model?.transformerGraph;
+    if(!graph){ document.getElementById('parts').classList.add('hidden'); return; }
+    const partNames=new Set();
+    graph.traverse(o=>{ if(o.name&&!o.name.startsWith('__')&&o.isMesh!==undefined) partNames.add(o.name); });
+    if(partNames.size<2){ document.getElementById('parts').classList.add('hidden'); return; }
+    [...partNames].forEach(n=>{
+      const d=document.createElement('div');
+      d.className='part'; d.textContent=n;
+      d.onclick=()=>{
+        document.querySelectorAll('.part').forEach(x=>x.classList.remove('active'));
+        d.classList.add('active');
+      };
+      list.appendChild(d);
+    });
+    document.getElementById('parts').classList.remove('hidden');
+  }
 </script>
+<script type="module" src="vendor/model-viewer.min.js"></script>
 </body>
 </html>
