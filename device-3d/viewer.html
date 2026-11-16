@@ -2,13 +2,15 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>设备 3D 查看器</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { background:#0d0d1a; color:#f5f5fa; font-family:"PingFang SC","Microsoft YaHei",sans-serif; overflow:hidden; height:100vh; }
   model-viewer { position:absolute; inset:0; width:100%; height:100%;
     background:radial-gradient(1200px 700px at 70% 20%, #1a1a32, #0d0d1a);
-    --progress-bar-color:#ff6b35; --progress-mask:transparent; }
+    --progress-bar-color:#ff6b35; --progress-mask:transparent; cursor:grab; }
+  model-viewer.dragging { cursor:grabbing; }
 
   .panel { position:absolute; background:rgba(21,21,40,.85); backdrop-filter:blur(14px);
            border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:18px 20px; }
@@ -43,11 +45,12 @@
 </style>
 </head>
 <body>
-<model-viewer id="mv" src="model.glb" camera-controls shadow-intensity="1" camera-orbit="30deg 75deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 95deg auto" auto-rotate auto-rotate-delay="3000" touch-action="none"></model-viewer>
+<!-- 不启用 camera-controls：相机交互全部自己接管，保证「左键转模型 / 右键平移」互不干扰 -->
+<model-viewer id="mv" src="model.glb" shadow-intensity="1" camera-orbit="30deg 75deg auto" touch-action="none"></model-viewer>
 
 <div class="panel" id="title">
   <h1>光源主机 · 3D 模型</h1>
-  <p>照片生成 · PBR 材质 · 拖动旋转 / 滚轮缩放</p>
+  <p>照片生成 · PBR 材质 · 左键转设备 / 右键平移 / 滚轮缩放</p>
 </div>
 
 <div id="status">
@@ -67,15 +70,32 @@
     <button class="btn" id="btnAssemble">▣ 组装态</button>
     <button class="btn" id="btnExplode">✦ 爆炸态</button>
     <button class="btn on" id="btnSpin">↻ 自动旋转</button>
+    <button class="btn" id="btnReset">⟲ 复位视角</button>
   </div>
 </div>
 
-<div id="hint">左键旋转 · 右键平移 · 滚轮缩放</div>
+<div id="hint">左键拖动：设备原地自转 · 右键拖动：平移设备 · 滚轮：缩放</div>
 
 <script type="module">
   const mv=document.getElementById('mv');
   const status=document.getElementById('status');
   const statusText=document.getElementById('statusText');
+
+  // ===== 交互状态 =====
+  const INIT = { yaw: 0, pitch: 0, target: {x:-0.0103, y:0.4324, z:0.0541}, theta:30, phi:75, radius:null };
+  let yaw = INIT.yaw, pitch = INIT.pitch;
+  let target = {...INIT.target};
+  let theta = INIT.theta, phi = INIT.phi, radius = INIT.radius;
+  let ready = false;
+
+  function applyOrientation(){
+    mv.setAttribute('orientation', `${pitch}deg ${yaw}deg 0deg`);
+  }
+  function applyCamera(){
+    const r = radius!=null ? radius+'m' : 'auto';
+    mv.setAttribute('camera-orbit', `${theta}deg ${phi}deg ${r}`);
+    mv.setAttribute('camera-target', `${target.x}m ${target.y}m ${target.z}m`);
+  }
 
   mv.addEventListener('progress',e=>{
     if(e.detail&&e.detail.totalProgress<1)
@@ -85,13 +105,20 @@
     status.classList.add('hidden');
     document.getElementById('controls').classList.remove('hidden');
     document.getElementById('hint').style.display='none';
+    // 记录 model-viewer 自动算出的初始中心与距离
+    const t=mv.getCameraTarget(), o=mv.getCameraOrbit();
+    target={x:t.x,y:t.y,z:t.z};
+    theta=INIT.theta; phi=INIT.phi; radius=o.radius;
+    INIT.target={...target}; INIT.radius=radius;
+    applyOrientation(); applyCamera();
+    ready=true;
     try{ buildPartList(); }catch(e){ console.warn(e); }
+    startSpin();
   });
   mv.addEventListener('error',()=>{
     status.innerHTML='<p class="err">模型加载失败。<br>请用本地服务打开：在 device-3d 目录跑<br><b>python -m http.server 8130</b><br>然后访问 http://localhost:8130/viewer.html</p>';
   });
 
-  // 兜底：30 秒仍未加载出来时给出明确原因，避免一直停在“稍等片刻”
   setTimeout(()=>{
     if(status.classList.contains('hidden')) return;
     const registered=!!customElements.get('model-viewer');
@@ -100,37 +127,79 @@
       : '<p class="err">3D 组件脚本未加载。<br>请确认 <b>vendor/model-viewer.min.js</b> 存在，<br>并通过本地服务（8130 端口）打开，<br>不要直接双击 HTML 文件。</p>';
   },30000);
 
-  // 爆炸：整体缩放演示（多部件装配版会改为逐件外推）
+  // ===== 鼠标交互：左键转模型 / 右键平移 / 滚轮缩放 =====
+  let dragBtn=-1, lastX=0, lastY=0;
+  let autoSpin=true, spinRAF=null, lastT=0;
+
+  mv.addEventListener('contextmenu', e=>e.preventDefault());
+  mv.addEventListener('pointerdown', e=>{
+    if(!ready) return;
+    dragBtn=e.button; lastX=e.clientX; lastY=e.clientY;
+    mv.classList.add('dragging');
+    mv.setPointerCapture(e.pointerId);
+    if(autoSpin) stopSpin();          // 一上手就停自动旋转
+    e.preventDefault();
+  });
+  mv.addEventListener('pointermove', e=>{
+    if(!ready||dragBtn<0) return;
+    const dx=e.clientX-lastX, dy=e.clientY-lastY;
+    lastX=e.clientX; lastY=e.clientY;
+    if(dragBtn===0){
+      // 左键：转模型本身（绕设备几何中心自转）——改 orientation，绝不动相机
+      yaw += dx*0.45;
+      pitch = Math.max(-85, Math.min(85, pitch - dy*0.35));
+      applyOrientation();
+    } else if(dragBtn===2){
+      // 右键：平移设备——移动相机注视点 target（模型位置不动，视觉上设备被拖动）
+      // 按当前距离与视角把屏幕位移换算成世界位移
+      const scale = (radius||2.4) * 0.0016;
+      const rad = theta*Math.PI/180;
+      // 屏幕水平方向 → 世界 XZ 平面（垂直于相机朝向）
+      target.x -= (Math.cos(rad)*dx) * scale;
+      target.z += (Math.sin(rad)*dx) * scale;
+      // 屏幕垂直方向 → 世界 Y
+      target.y += dy * scale;
+      applyCamera();
+    }
+    e.preventDefault();
+  });
+  const endDrag=(e)=>{ if(dragBtn<0)return; dragBtn=-1; mv.classList.remove('dragging'); try{mv.releasePointerCapture(e.pointerId);}catch(_){} };
+  mv.addEventListener('pointerup', endDrag);
+  mv.addEventListener('pointercancel', endDrag);
+
+  mv.addEventListener('wheel', e=>{
+    if(!ready) return;
+    e.preventDefault();
+    if(autoSpin) stopSpin();
+    const base = radius||2.4;
+    radius = Math.max(0.6, Math.min(12, base * (e.deltaY>0 ? 1.12 : 0.89)));
+    applyCamera();
+  }, {passive:false});
+
+  // ===== 自动旋转（程序化改 yaw，转的是模型不是相机）=====
+  function startSpin(){ if(spinRAF)return; autoSpin=true; lastT=performance.now();
+    const loop=(t)=>{ if(!autoSpin)return; const dt=t-lastT; lastT=t; yaw += dt*0.012; applyOrientation(); spinRAF=requestAnimationFrame(loop); };
+    spinRAF=requestAnimationFrame(loop);
+    btnSpin.classList.add('on');
+  }
+  function stopSpin(){ autoSpin=false; if(spinRAF){cancelAnimationFrame(spinRAF); spinRAF=null;} btnSpin.classList.remove('on'); }
+
+  // ===== 按钮 =====
   const explode=document.getElementById('explode');
   const expVal=document.getElementById('expVal');
-  function applyExplode(v){
-    const s=1+v/100*1.2;
-    mv.setAttribute('scale',`${s} ${s} ${s}`);
-  }
+  function applyExplode(v){ const s=1+v/100*1.2; mv.setAttribute('scale',`${s} ${s} ${s}`); }
   explode.addEventListener('input',e=>{ const v=+e.target.value; expVal.textContent=v+'%'; applyExplode(v); });
   document.getElementById('btnAssemble').onclick=()=>{ explode.value=0; expVal.textContent='0%'; applyExplode(0); };
   document.getElementById('btnExplode').onclick=()=>{ explode.value=100; expVal.textContent='100%'; applyExplode(100); };
-
   const btnSpin=document.getElementById('btnSpin');
-  function setSpin(on){ if(on) mv.setAttribute('auto-rotate',''); else mv.removeAttribute('auto-rotate'); btnSpin.classList.toggle('on',on); }
-  btnSpin.onclick=()=>{ setSpin(!mv.hasAttribute('auto-rotate')); };
+  btnSpin.onclick=()=>{ if(autoSpin) stopSpin(); else startSpin(); };
+  document.getElementById('btnReset').onclick=()=>{
+    yaw=INIT.yaw; pitch=INIT.pitch; target={...INIT.target}; theta=INIT.theta; radius=INIT.radius;
+    applyOrientation(); applyCamera(); startSpin();
+  };
 
-  // 关键：用户一旦开始手动拖动/缩放，就停掉自动旋转，避免视角“自己飘走”的诡异感
-  // 只在第一次接管时触发；之后仍可用下方按钮手动重新开启
-  let tookOver=false;
-  ['pointerdown','wheel','touchstart'].forEach(evt=>{
-    mv.addEventListener(evt,()=>{
-      if(tookOver) return;
-      tookOver=true;
-      if(mv.hasAttribute('auto-rotate')) setSpin(false);
-    },{passive:true});
-  });
-
-  // 部件列表（装配版 GLB 每个命名节点 = 一个可点选部件）
   function buildPartList(){
     const list=document.getElementById('partList');
-    const names=[];
-    mv.model?.internalGraph?.forEach?.(()=>{});
     const graph=mv.model?.transformerGraph;
     if(!graph){ document.getElementById('parts').classList.add('hidden'); return; }
     const partNames=new Set();
@@ -139,10 +208,7 @@
     [...partNames].forEach(n=>{
       const d=document.createElement('div');
       d.className='part'; d.textContent=n;
-      d.onclick=()=>{
-        document.querySelectorAll('.part').forEach(x=>x.classList.remove('active'));
-        d.classList.add('active');
-      };
+      d.onclick=()=>{ document.querySelectorAll('.part').forEach(x=>x.classList.remove('active')); d.classList.add('active'); };
       list.appendChild(d);
     });
     document.getElementById('parts').classList.remove('hidden');
