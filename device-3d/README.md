@@ -18,9 +18,26 @@
 - 输入：`photos/01_光源主机/` 8 张实拍（正面主图 + 顶/左前45/右后45/背/底/左/右 7 视角）
 - 产物：`model_light_source.glb`（40MB，本地保留未入库）、`preview_真实光源主机.png`
 - 查看器：`viewer_light_source.html`（基于黄金版，默认俯视 55°，四向 360°）
-- 外观验收：白色方盒机身 + 黑色前面板双圆形接口 + 顶面四凹槽/logo + 侧面散热孔，与实物一一对应 ✅
-- AI 脑补瑕疵：前面板多出蓝色数字显示（贴纸脑补），属可接受黑盒范围
 - 设备型号：益心 uSurgVision LUM220 光源机
+- AI 脑补瑕疵（v1）：前面板多出蓝色数字显示（贴纸脑补），属可接受黑盒范围
+
+#### v1 / v2 背面优化实测（2026-11-16 19:56）
+嘉伟补发更清晰的正背面照 `15668_背面清晰版.jpg`，替换原斜角背面 `15664` 重生成 v2（`model_light_source_v2.glb` 38MB，本地保留未入库）。相同相机中心渲染正/背面截图对比：
+
+| 部位 | 实拍 | v1 | v2 | 结论 |
+|---|---|---|---|---|
+| 正面面板 | 黑色高光 | ✅ 黑色 | ❌ 变白色 | v2 退步 |
+| 正面双圆接口 | 2 个 | ✅ | ✅ | 持平 |
+| 背面面板 | 深灰黑 | 纯黑墙 | 深灰 + 两处开槽 | v2 略进步 |
+| 背面蜂窝格栅 | 大格栅 | ❌ 无 | ❌ 无 | 均未还原 |
+| 背面 RS232/LAN/USB | 三接口 | ❌ 无 | ❌ 仅矩形槽轮廓 | 未还原 |
+| 背面船型开关+电源座 | 有 | ❌ 无 | ⚠️ 仅小方块轮廓 | 未还原 |
+| 顶面 4 凹槽/logo | 有 | ✅ | ✅ | 持平 |
+
+- 验收截图：`validation_v1_back.png`、`validation_v2_back.png`、`validation_v2_front.png`
+- 结论：多视图 3D 重建只能保宏观形状（白色方盒 / 顶面凹槽 / 圆接口），**保不住面板级平面细节**（格栅孔阵、接口、丝印、开关）——那些属于纹理贴图范畴，不是几何。
+- 决策：**保留 v1 为主模型**（正面是高频视角，黑面板更重要），v2 本地保留备选，`viewer_light_source.html` 仍指向 v1。
+- 下一步方向：要真正"外观一一对应"，应走**实拍照片作纹理贴图**（正面贴 15660、背面贴 15668、顶/底/侧贴对应实拍），而非靠 AI 脑补几何。
 
 ### 多视图 API 踩坑备忘（重要，SKILL.md 文档有误）
 1. `ViewType` 合法枚举只有 `[back, left, right, top, bottom, left_front, right_front]`——**没有 front / angled_front**，正面只能作主图走 `image_base64`。
@@ -64,8 +81,9 @@ device-3d/photos/
 ## 生成参数备忘
 
 - 云端子代理：WorkBuddy `buddy-multimodal-generation` skill 的 `3d` 命令。
-- 多视图格式：`--multi-view '[{"ViewType":"back","ViewImageUrl":"..."}, ...]'`
-  - `ViewType` 支持 `front/back/left/right/top/bottom` 及斜前角；本地图片先转 base64 或用 `--image-base64`。
+- 多视图格式：`--multi-view '[{"ViewType":"back","ViewImageBase64":"<纯base64>"}, ...]'`
+  - `ViewType` 合法枚举只有 `back/left/right/top/bottom/left_front/right_front`（**无 front**）；正面作主图走 `image_base64`。
+  - 字段名是 `ViewImageBase64` 不是 `ViewImageUrl`；且 `Prompt` 与图片互斥。
   - 单图分辨率 128~5000px、≤6MB。
 - PBR：`--enable-pbr`；生成一件约 4~5 分钟。
 - 策略：先跑通光源主机，确认效果再推进其余大件，避免风格不统一返工。
