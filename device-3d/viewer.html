@@ -43,7 +43,7 @@
 </style>
 </head>
 <body>
-<model-viewer id="mv" src="model.glb" camera-controls disable-pan shadow-intensity="1" camera-orbit="30deg 75deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 95deg auto" auto-rotate auto-rotate-delay="3000" touch-action="none"></model-viewer>
+<model-viewer id="mv" src="model.glb" camera-controls shadow-intensity="1" camera-orbit="30deg 75deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 95deg auto" auto-rotate auto-rotate-delay="3000" touch-action="none"></model-viewer>
 
 <div class="panel" id="title">
   <h1>光源主机 · 3D 模型</h1>
@@ -70,7 +70,7 @@
   </div>
 </div>
 
-<div id="hint">左键拖动 · 始终绕设备中心旋转 · 滚轮缩放</div>
+<div id="hint">左键旋转 · 右键平移 · 滚轮缩放</div>
 
 <script type="module">
   const mv=document.getElementById('mv');
