@@ -47,6 +47,20 @@
 - 效果：正面 45% 亮度 UI、背面三接口+蜂窝格栅+电源座、顶面四凹槽+logo 全部**像素级还原**，真正"医生看到啥 3D 里就看到啥"。
 - 交互复用黄金版：左键绕中心转 / 右键平移 / 滚轮缩放 / 四向 360°（CSS rotate 无极角夹取，比 model-viewer 更彻底）。playwright 实测方向全部符合心智模型。
 - 局限：六面是斜拍照裁切，边缘有轻微透视残留/细缝，属照片立方固有限制；此 demo 用于验证"贴图可行"，整机装配仍待各件贴图后拼装。
+- **嘉伟否决贴图版**："贴的太丑了，不是直接把图片贴上去，是要根据图片来渲染机器" → 改为程序化 3D 建模（见下）。
+
+#### 渲染版 3D 模型（2026-11-16 20:30）—— 按实拍建模，真机质感 ✅
+- 文件：`viewer_render.html`（Three.js 实时渲染，PBR 材质 + 环境反射 + 灯光 + 阴影）。零外部图片依赖，纯代码建模。
+- 建模内容（对照 8 张实拍）：
+  - 白色圆角机身（RoundedBoxGeometry）+ 金属漆面高光
+  - 黑色高光前面板 + 电源键（发光环）+ 导光束金属接口 + 深色内孔
+  - 触摸屏：Canvas 程序绘制开机 UI（45% 亮度 / 加减按钮 / 刻度条 / 光源开关 / 自动调光 / 联影 logo / LUM220 型号）
+  - 顶面 4 凹槽 + 联影 U logo；侧面蜂窝散热孔（Canvas 纹理）
+  - 背面：RS232/DB9 + LAN（金针）+ USB（蓝）+ 丝印 + 接地螺柱 + 黑底蜂窝格栅 + 船型开关 + IEC 电源座 + 220V 规格
+  - 底部 4 脚垫；地面接影
+- 交互：自写球坐标累积器（thetaUser/phiAccum 折叠），左键绕中心转 / 右键平移 / 滚轮缩放 / 四向 360°无夹取，playwright 实测方向全对。
+- 依赖：`vendor/three.module.js` + `RoundedBoxGeometry.js` + `RoomEnvironment.js`（本地化，importmap 映射，离线可用）。
+- 效果截图：`preview_渲染版3D.png`（默认）/ `_正面.png` / `_背面.png`。嘉伟认可为"根据图片渲染机器"的正确方向。
 
 ### 多视图 API 踩坑备忘（重要，SKILL.md 文档有误）
 1. `ViewType` 合法枚举只有 `[back, left, right, top, bottom, left_front, right_front]`——**没有 front / angled_front**，正面只能作主图走 `image_base64`。
