@@ -61,6 +61,15 @@
 
 ## 更新日志
 
+### 2026-11-16 17:30 — 设备 3D 查看器：四向全 360° 连续旋转
+- **需求**：所有方向都支持 360° 旋转（原先上下被夹在 8°~172°，左右无限）
+- **根因**：`model-viewer` 默认把极角 phi 夹在 [22.5°, 157.5°]（各留 22.5°），单靠放开代码里的 clamp 无效
+- **修复** (`device-3d/viewer.html`)：
+  - `<model-viewer>` 加 `min-camera-orbit="auto 0deg auto"` / `max-camera-orbit="auto 180deg auto"`，放开 phi 夹取到全范围 0~180°
+  - 引入累加真相源 `thetaUser` + `phiAccum`（永不写回折叠值，避免极点振荡）+ `foldedOrbit()`：穿过天顶/天底时用球面等价变换把 phi 折叠回 [0,180]、theta 补偿 0/180，相机世界坐标连续
+  - 左键 / 自动旋转 / 复位全部改用新累加器；黄金基准 `viewer.golden.html`（tag `viewer-golden-20261116`）保持不动作为回滚点
+- **验证**：无头 Chrome 逐帧拖动 → phi 轨迹 `175.5→180→175.5` 干净穿过天底并折返、theta 在极点正确切 180；截图确认天顶(0°)/正面(90°)/天底(180°) 三个视角画面各不相同且渲染正常；右键平移、平移后绕中心旋转、复位、自动旋转全部回归 PASS
+
 ### 2026-11-16 15:45 — 设备 3D 查看器：本地化脚本，修复「稍等片刻」卡死
 - **问题**：`device-3d/viewer.html` 依赖 `https://unpkg.com/model-viewer@2/dist/model-viewer.min.js`（包名错误 + CDN 不可达）→ `<model-viewer>` 自定义元素未注册，`load` 事件永不触发，页面一直停在加载提示
 - **修复**：从 npm 国内镜像下载 `@google/model-viewer@2.1.1`，把核心脚本放到 `device-3d/vendor/model-viewer.min.js`（838KB），viewer 改为本地脚本引用，彻底离线可用
