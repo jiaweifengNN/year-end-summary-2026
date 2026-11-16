@@ -47,7 +47,7 @@
 </head>
 <body>
 <!-- 不启用 camera-controls：相机交互自己接管，旋转中心永久锁定在设备几何中心 -->
-<model-viewer id="mv" src="model.glb" shadow-intensity="1" camera-orbit="0deg 90deg auto" touch-action="none"></model-viewer>
+<model-viewer id="mv" src="model.glb" shadow-intensity="1" camera-orbit="0deg 90deg auto" min-camera-orbit="auto 0deg auto" max-camera-orbit="auto 180deg auto" touch-action="none"></model-viewer>
 
 <div class="panel" id="title">
   <h1>光源主机 · 3D 模型</h1>
@@ -86,14 +86,24 @@
   const INIT={};
   // target 永久锁定 = 设备几何中心；左键 orbit 绕它转 = 设备原地自转
   let target={x:-0.0103,y:0.4324,z:0.0541};
-  let theta=0, phi=90, radius=null;       // 相机轨道角
+  // 左右累积角 thetaUser + 上下累积极角 phiAccum 为唯一真相源，永不写回折叠值（避免极点振荡）
+  let thetaUser=0, phiAccum=90, radius=null;
   let panX=0, panY=0;                       // 画布平移（右键）
   let ready=false;
 
+  // 把任意累积极角折叠成 model-viewer 合法的 phi∈[0,180] + theta 补偿(0/180)
+  // model-viewer 内部把 phi 夹在 [0,180]，直接喂超范围值会被截断；用球面等价变换穿过天顶/天底
+  function foldedOrbit(){
+    const n=Math.floor(phiAccum/180);
+    const rem=phiAccum-n*180;               // [0,180)
+    const odd=((n%2)+2)%2===1;              // 兼容负数
+    return { theta: thetaUser+(odd?180:0), phi: odd?180-rem:rem };
+  }
   function applyCamera(){
     const r = radius!=null ? radius+'m' : 'auto';
+    const o = foldedOrbit();
     // 关键：camera-target 每次都写死为设备中心，永不随平移改变
-    mv.setAttribute('camera-orbit', `${theta}deg ${phi}deg ${r}`);
+    mv.setAttribute('camera-orbit', `${o.theta}deg ${o.phi}deg ${r}`);
     mv.setAttribute('camera-target', `${target.x}m ${target.y}m ${target.z}m`);
   }
   function applyPan(){ mv.style.transform=`translate(${panX}px,${panY}px)`; }
@@ -146,9 +156,9 @@
     const dx=e.clientX-lastX, dy=e.clientY-lastY;
     lastX=e.clientX; lastY=e.clientY;
     if(dragBtn===0){
-      // 左键 orbit：标准映射（与 model-viewer 原生一致）
-      theta -= dx*0.3;
-      phi = Math.max(8, Math.min(172, phi - dy*0.3));
+      // 左键 orbit：标准映射（拖左往左转，拖上往上翻），四向均可连续 360°
+      thetaUser -= dx*0.3;
+      phiAccum  -= dy*0.3;
       applyCamera();
     } else if(dragBtn===2){
       // 右键：纯屏幕空间平移画布，设备视觉移动但相机逻辑不变
@@ -172,7 +182,7 @@
 
   // ===== 自动旋转：相机绕设备中心持续转（设备原地自转）=====
   function startSpin(){ if(spinRAF)return; autoSpin=true; lastT=performance.now();
-    const loop=(t)=>{ if(!autoSpin)return; const dt=t-lastT; lastT=t; theta-=dt*0.012; applyCamera(); spinRAF=requestAnimationFrame(loop); };
+    const loop=(t)=>{ if(!autoSpin)return; const dt=t-lastT; lastT=t; thetaUser-=dt*0.012; applyCamera(); spinRAF=requestAnimationFrame(loop); };
     spinRAF=requestAnimationFrame(loop); btnSpin.classList.add('on');
   }
   function stopSpin(){ autoSpin=false; if(spinRAF){cancelAnimationFrame(spinRAF); spinRAF=null;} btnSpin.classList.remove('on'); }
@@ -187,7 +197,7 @@
   const btnSpin=document.getElementById('btnSpin');
   btnSpin.onclick=()=>{ if(autoSpin) stopSpin(); else startSpin(); };
   document.getElementById('btnReset').onclick=()=>{
-    theta=0; phi=90; radius=INIT.radius; panX=0; panY=0;
+    thetaUser=0; phiAccum=90; radius=INIT.radius; panX=0; panY=0;
     applyCamera(); applyPan(); startSpin();
   };
 
