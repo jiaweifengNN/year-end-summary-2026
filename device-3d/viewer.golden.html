@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>设备 3D 查看器</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:radial-gradient(1200px 700px at 70% 20%, #1a1a32, #0d0d1a); color:#f5f5fa;
+         font-family:"PingFang SC","Microsoft YaHei",sans-serif; overflow:hidden; height:100vh; }
+  #mv { position:absolute; inset:0; width:100%; height:100%; background:transparent;
+        --progress-bar-color:#ff6b35; --progress-mask:transparent; cursor:grab;
+        will-change:transform; }
+  #mv.dragging { cursor:grabbing; }
+
+  .panel { position:absolute; background:rgba(21,21,40,.85); backdrop-filter:blur(14px);
+           border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:18px 20px; }
+  #title { top:20px; left:20px; }
+  #title h1 { font-size:18px; font-weight:800; }
+  #title p { font-size:12px; color:#9a9ab8; margin-top:4px; }
+
+  #controls { bottom:24px; left:50%; transform:translateX(-50%); width:min(560px,92vw); }
+  #controls label { font-size:13px; color:#9a9ab8; display:flex; justify-content:space-between; margin-bottom:8px; }
+  #controls label b { color:#ff6b35; font-variant-numeric:tabular-nums; }
+  input[type=range] { width:100%; accent-color:#ff6b35; height:4px; cursor:pointer; }
+  .btns { display:flex; gap:8px; margin-top:14px; justify-content:center; flex-wrap:wrap; }
+  .btn { padding:8px 16px; border-radius:10px; border:1px solid rgba(255,255,255,.15);
+         background:rgba(255,255,255,.06); color:#f5f5fa; font-size:13px; cursor:pointer; transition:.15s; }
+  .btn:hover { background:#ff6b35; border-color:transparent; }
+  .btn.on { background:#ff6b35; border-color:transparent; font-weight:700; }
+
+  #parts { top:20px; right:20px; width:220px; max-height:70vh; overflow:auto; }
+  #parts h3 { font-size:13px; color:#22d3ee; margin-bottom:10px; letter-spacing:.1em; }
+  .part { padding:8px 10px; border-radius:10px; font-size:13px; margin-bottom:4px; cursor:pointer; transition:.15s; }
+  .part:hover { background:rgba(255,255,255,.08); }
+  .part.active { background:rgba(255,107,53,.18); }
+
+  #status { top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; pointer-events:none; }
+  #status .spin { width:42px; height:42px; border:3px solid rgba(255,107,53,.2); border-top-color:#ff6b35;
+                  border-radius:50%; margin:0 auto 14px; animation:spin 1s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #status p { font-size:14px; color:#9a9ab8; }
+  #status .err { color:#ff3d81; max-width:70vw; line-height:1.7; }
+  #hint { bottom:24px; right:24px; font-size:11px; color:#5a5a80; text-align:right; line-height:1.8; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<!-- 不启用 camera-controls：相机交互自己接管，旋转中心永久锁定在设备几何中心 -->
+<model-viewer id="mv" src="model.glb" shadow-intensity="1" camera-orbit="0deg 90deg auto" touch-action="none"></model-viewer>
+
+<div class="panel" id="title">
+  <h1>光源主机 · 3D 模型</h1>
+  <p>照片生成 · PBR 材质 · 左键转设备 / 右键平移 / 滚轮缩放</p>
+</div>
+
+<div id="status">
+  <div class="spin"></div>
+  <p id="statusText">模型加载中（59MB，稍等片刻）…</p>
+</div>
+
+<div class="panel hidden" id="parts">
+  <h3>部件列表</h3>
+  <div id="partList"></div>
+</div>
+
+<div class="panel hidden" id="controls">
+  <label>爆炸解构 <b id="expVal">0%</b></label>
+  <input type="range" id="explode" min="0" max="100" value="0">
+  <div class="btns">
+    <button class="btn" id="btnAssemble">▣ 组装态</button>
+    <button class="btn" id="btnExplode">✦ 爆炸态</button>
+    <button class="btn on" id="btnSpin">↻ 自动旋转</button>
+    <button class="btn" id="btnReset">⟲ 复位视角</button>
+  </div>
+</div>
+
+<div id="hint">左键：设备原地自转 · 右键：平移设备 · 滚轮：缩放</div>
+
+<script type="module">
+  const mv=document.getElementById('mv');
+  const status=document.getElementById('status');
+  const statusText=document.getElementById('statusText');
+
+  // ===== 状态 =====
+  const INIT={};
+  // target 永久锁定 = 设备几何中心；左键 orbit 绕它转 = 设备原地自转
+  let target={x:-0.0103,y:0.4324,z:0.0541};
+  let theta=0, phi=90, radius=null;       // 相机轨道角
+  let panX=0, panY=0;                       // 画布平移（右键）
+  let ready=false;
+
+  function applyCamera(){
+    const r = radius!=null ? radius+'m' : 'auto';
+    // 关键：camera-target 每次都写死为设备中心，永不随平移改变
+    mv.setAttribute('camera-orbit', `${theta}deg ${phi}deg ${r}`);
+    mv.setAttribute('camera-target', `${target.x}m ${target.y}m ${target.z}m`);
+  }
+  function applyPan(){ mv.style.transform=`translate(${panX}px,${panY}px)`; }
+
+  mv.addEventListener('progress',e=>{
+    if(e.detail&&e.detail.totalProgress<1)
+      statusText.textContent=`模型加载中 ${Math.round(e.detail.totalProgress*100)}%…`;
+  });
+  mv.addEventListener('load',()=>{
+    status.classList.add('hidden');
+    document.getElementById('controls').classList.remove('hidden');
+    document.getElementById('hint').style.display='none';
+    const t=mv.getCameraTarget(), o=mv.getCameraOrbit();
+    target={x:t.x,y:t.y,z:t.z}; radius=o.radius;   // 用 model-viewer 自动算的中心与距离
+    INIT.target={...target}; INIT.radius=radius;
+    applyCamera();
+    ready=true;
+    try{ buildPartList(); }catch(e){ console.warn(e); }
+    startSpin();
+  });
+  mv.addEventListener('error',()=>{
+    status.innerHTML='<p class="err">模型加载失败。<br>请用本地服务打开：在 device-3d 目录跑<br><b>python -m http.server 8130</b><br>然后访问 http://localhost:8130/viewer.html</p>';
+  });
+
+  setTimeout(()=>{
+    if(status.classList.contains('hidden')) return;
+    const registered=!!customElements.get('model-viewer');
+    status.innerHTML = registered
+      ? '<p class="err">模型加载超过 30 秒仍未完成。<br>请确认 <b>model.glb</b> 与 viewer.html 同目录，<br>并通过本地服务（8130 端口）打开。</p>'
+      : '<p class="err">3D 组件脚本未加载。<br>请确认 <b>vendor/model-viewer.min.js</b> 存在，<br>并通过本地服务（8130 端口）打开，<br>不要直接双击 HTML 文件。</p>';
+  },30000);
+
+  // ===== 鼠标交互 =====
+  // 左键：相机绕设备中心 orbit（标准方向：拖左往左转，拖上往上翻）
+  // 右键：CSS 平移画布（视觉挪动设备，完全不动相机/target）
+  let dragBtn=-1, lastX=0, lastY=0;
+  let autoSpin=true, spinRAF=null, lastT=0;
+
+  mv.addEventListener('contextmenu', e=>e.preventDefault());
+  mv.addEventListener('pointerdown', e=>{
+    if(!ready) return;
+    dragBtn=e.button; lastX=e.clientX; lastY=e.clientY;
+    mv.classList.add('dragging');
+    mv.setPointerCapture(e.pointerId);
+    if(autoSpin) stopSpin();
+    e.preventDefault();
+  });
+  mv.addEventListener('pointermove', e=>{
+    if(!ready||dragBtn<0) return;
+    const dx=e.clientX-lastX, dy=e.clientY-lastY;
+    lastX=e.clientX; lastY=e.clientY;
+    if(dragBtn===0){
+      // 左键 orbit：标准映射（与 model-viewer 原生一致）
+      theta -= dx*0.3;
+      phi = Math.max(8, Math.min(172, phi - dy*0.3));
+      applyCamera();
+    } else if(dragBtn===2){
+      // 右键：纯屏幕空间平移画布，设备视觉移动但相机逻辑不变
+      panX += dx; panY += dy;
+      applyPan();
+    }
+    e.preventDefault();
+  });
+  const endDrag=(e)=>{ if(dragBtn<0)return; dragBtn=-1; mv.classList.remove('dragging'); try{mv.releasePointerCapture(e.pointerId);}catch(_){} };
+  mv.addEventListener('pointerup', endDrag);
+  mv.addEventListener('pointercancel', endDrag);
+
+  mv.addEventListener('wheel', e=>{
+    if(!ready) return;
+    e.preventDefault();
+    if(autoSpin) stopSpin();
+    const base=radius||2.4;
+    radius=Math.max(0.6, Math.min(12, base*(e.deltaY>0?1.1:0.9)));
+    applyCamera();
+  }, {passive:false});
+
+  // ===== 自动旋转：相机绕设备中心持续转（设备原地自转）=====
+  function startSpin(){ if(spinRAF)return; autoSpin=true; lastT=performance.now();
+    const loop=(t)=>{ if(!autoSpin)return; const dt=t-lastT; lastT=t; theta-=dt*0.012; applyCamera(); spinRAF=requestAnimationFrame(loop); };
+    spinRAF=requestAnimationFrame(loop); btnSpin.classList.add('on');
+  }
+  function stopSpin(){ autoSpin=false; if(spinRAF){cancelAnimationFrame(spinRAF); spinRAF=null;} btnSpin.classList.remove('on'); }
+
+  // ===== 按钮 =====
+  const explode=document.getElementById('explode');
+  const expVal=document.getElementById('expVal');
+  function applyExplode(v){ const s=1+v/100*1.2; mv.setAttribute('scale',`${s} ${s} ${s}`); }
+  explode.addEventListener('input',e=>{ const v=+e.target.value; expVal.textContent=v+'%'; applyExplode(v); });
+  document.getElementById('btnAssemble').onclick=()=>{ explode.value=0; expVal.textContent='0%'; applyExplode(0); };
+  document.getElementById('btnExplode').onclick=()=>{ explode.value=100; expVal.textContent='100%'; applyExplode(100); };
+  const btnSpin=document.getElementById('btnSpin');
+  btnSpin.onclick=()=>{ if(autoSpin) stopSpin(); else startSpin(); };
+  document.getElementById('btnReset').onclick=()=>{
+    theta=0; phi=90; radius=INIT.radius; panX=0; panY=0;
+    applyCamera(); applyPan(); startSpin();
+  };
+
+  function buildPartList(){
+    const list=document.getElementById('partList');
+    const graph=mv.model?.transformerGraph;
+    if(!graph){ document.getElementById('parts').classList.add('hidden'); return; }
+    const partNames=new Set();
+    graph.traverse(o=>{ if(o.name&&!o.name.startsWith('__')&&o.isMesh!==undefined) partNames.add(o.name); });
+    if(partNames.size<2){ document.getElementById('parts').classList.add('hidden'); return; }
+    [...partNames].forEach(n=>{
+      const d=document.createElement('div');
+      d.className='part'; d.textContent=n;
+      d.onclick=()=>{ document.querySelectorAll('.part').forEach(x=>x.classList.remove('active')); d.classList.add('active'); };
+      list.appendChild(d);
+    });
+    document.getElementById('parts').classList.remove('hidden');
+  }
+</script>
+<script type="module" src="vendor/model-viewer.min.js"></script>
+</body>
+</html>
