@@ -43,7 +43,7 @@
 </style>
 </head>
 <body>
-<model-viewer id="mv" src="model.glb" camera-controls shadow-intensity="1" camera-orbit="35deg 70deg auto" auto-rotate auto-rotate-delay="3000" touch-action="none"></model-viewer>
+<model-viewer id="mv" src="model.glb" camera-controls shadow-intensity="1" camera-orbit="30deg 75deg auto" min-camera-orbit="auto 25deg auto" max-camera-orbit="auto 95deg auto" auto-rotate auto-rotate-delay="3000" touch-action="none"></model-viewer>
 
 <div class="panel" id="title">
   <h1>光源主机 · 3D 模型</h1>
@@ -112,11 +112,19 @@
   document.getElementById('btnExplode').onclick=()=>{ explode.value=100; expVal.textContent='100%'; applyExplode(100); };
 
   const btnSpin=document.getElementById('btnSpin');
-  btnSpin.onclick=()=>{
-    const on=mv.hasAttribute('auto-rotate');
-    if(on) mv.removeAttribute('auto-rotate'); else mv.setAttribute('auto-rotate','');
-    btnSpin.classList.toggle('on',!on);
-  };
+  function setSpin(on){ if(on) mv.setAttribute('auto-rotate',''); else mv.removeAttribute('auto-rotate'); btnSpin.classList.toggle('on',on); }
+  btnSpin.onclick=()=>{ setSpin(!mv.hasAttribute('auto-rotate')); };
+
+  // 关键：用户一旦开始手动拖动/缩放，就停掉自动旋转，避免视角“自己飘走”的诡异感
+  // 只在第一次接管时触发；之后仍可用下方按钮手动重新开启
+  let tookOver=false;
+  ['pointerdown','wheel','touchstart'].forEach(evt=>{
+    mv.addEventListener(evt,()=>{
+      if(tookOver) return;
+      tookOver=true;
+      if(mv.hasAttribute('auto-rotate')) setSpin(false);
+    },{passive:true});
+  });
 
   // 部件列表（装配版 GLB 每个命名节点 = 一个可点选部件）
   function buildPartList(){
