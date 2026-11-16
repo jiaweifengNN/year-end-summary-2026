@@ -10,3 +10,10 @@ more-decks/*/shots/
 
 # 字体源脚本（仅根目录的构建工具）
 /fonts/
+
+# 3D 模型大文件（57MB，仅本地保留；入库策略待定：Git LFS / 外部存储 / 减面后入库）
+device-3d/model.glb
+
+# 临时验证产物
+device-3d/_test_*.png
+device-3d/_dom_dump.html
