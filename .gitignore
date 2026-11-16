@@ -14,6 +14,8 @@ more-decks/*/shots/
 # 3D 模型大文件（仅本地保留；入库策略待定：Git LFS / 外部存储 / 减面后入库）
 device-3d/model.glb
 device-3d/model_light_source.glb
+device-3d/model_light_source_v1_backup.glb
+device-3d/model_light_source_v2.glb
 
 # 临时验证产物
 device-3d/_test_*.png
