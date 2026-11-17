@@ -157,32 +157,33 @@ function makePowerSymbol(){
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 const power = new THREE.Group();
-const pBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,0.05,48),
+// 电源键：实物直径约占面板高 34%（面板高≈1.01）→ 半径 0.17，取 0.18
+const pBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,0.05,48),
   new THREE.MeshPhysicalMaterial({color:0x0c1018,metalness:0.4,roughness:0.2,clearcoat:1}));
 pBase.rotation.x=Math.PI/2;
-const pGlow = new THREE.Mesh(new THREE.TorusGeometry(0.20,0.012,8,48),
+const pGlow = new THREE.Mesh(new THREE.TorusGeometry(0.145,0.010,8,48),
   new THREE.MeshBasicMaterial({color:0x5ab4ff}));
-const pSym = new THREE.Mesh(new THREE.PlaneGeometry(0.30,0.30),
+const pSym = new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.22),
   new THREE.MeshBasicMaterial({map:makePowerSymbol(),transparent:true}));
 pSym.position.z=0.03;
 power.add(pBase,pGlow,pSym);
-power.position.set(-W/2+0.40, 0.0, panelZ+0.05); device.add(power);
+power.position.set(-W/2+0.36, 0.0, panelZ+0.05); device.add(power);
 
-// 导光束插槽（大黑色圆盘 + 中心金属螺纹孔，比电源键明显大）
+// 导光束插槽：实物外径约占面板高 43%（面板高≈1.01）→ 半径≈0.22；仅略大于电源键(1.27×)
 const port = new THREE.Group();
-const portOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.10,56),
+const portOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.10,56),
   new THREE.MeshPhysicalMaterial({color:0x111319,metalness:0.25,roughness:0.45,clearcoat:0.5}));
 portOuter.rotation.x=Math.PI/2;
-const portRing = new THREE.Mesh(new THREE.TorusGeometry(0.41,0.012,8,56), metalMat);
-const portThread = new THREE.Mesh(new THREE.TorusGeometry(0.13,0.035,10,40), metalMat);
+const portRing = new THREE.Mesh(new THREE.TorusGeometry(0.213,0.010,8,56), metalMat);
+const portThread = new THREE.Mesh(new THREE.TorusGeometry(0.075,0.022,10,40), metalMat);
 portThread.position.z=0.05;
-const pHole = new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.095,0.12,32),
+const pHole = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.12,32),
   new THREE.MeshStandardMaterial({color:0x04060a,metalness:0.3,roughness:0.6}));
 pHole.rotation.x=Math.PI/2; pHole.position.z=0.02;
 port.add(portOuter,portRing,portThread,pHole);
-port.position.set(-W/2+1.32, 0.0, panelZ+0.05); device.add(port);
+port.position.set(-W/2+1.28, 0.0, panelZ+0.05); device.add(port);
 
-// 插槽旁心形/灯泡小图标
+// 插槽旁心形/灯泡小图标（实物为图标+灯泡两个小标记，紧跟插槽右侧）
 function makeMiniIcons(){
   const c=document.createElement('canvas'); c.width=100; c.height=200;
   const x=c.getContext('2d'); x.clearRect(0,0,100,200);
@@ -192,9 +193,9 @@ function makeMiniIcons(){
   x.beginPath(); x.arc(50,180,16,0,Math.PI*2); x.fill();
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-const miniIcons=new THREE.Mesh(new THREE.PlaneGeometry(0.20,0.40),
+const miniIcons=new THREE.Mesh(new THREE.PlaneGeometry(0.13,0.26),
   new THREE.MeshBasicMaterial({map:makeMiniIcons(),transparent:true}));
-miniIcons.position.set(-W/2+1.90, 0.0, panelZ+0.01); device.add(miniIcons);
+miniIcons.position.set(-W/2+1.56, 0.0, panelZ+0.01); device.add(miniIcons);
 
 // ---------- 触摸屏（Canvas 绘制开机 UI） ----------
 function roundRect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fill();}
