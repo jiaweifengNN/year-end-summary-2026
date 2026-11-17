@@ -273,20 +273,21 @@ const brandBottom=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.22),
   new THREE.MeshBasicMaterial({map:makeBrandBottom(),transparent:true}));
 brandBottom.position.set(0.74,-0.40,panelZ+0.02); device.add(brandBottom);
 
-// ---------- 侧面蜂窝散热孔（Canvas 纹理） ----------
+// ---------- 侧面蜂窝散热孔（Canvas 纹理）----------
+// 实物(15666/15667)：格栅占侧面深度 ~42%(深3.1→1.30)、高度 ~30%(高1.15→0.35)，垂直略偏上
 function makeVent(){
-  const c=document.createElement('canvas'); c.width=512; c.height=160;
-  const x=c.getContext('2d'); x.fillStyle='#eef1f4'; x.fillRect(0,0,512,160);
+  const c=document.createElement('canvas'); c.width=512; c.height=140;  // 比例 3.66 ≈ 平面 1.30/0.35
+  const x=c.getContext('2d'); x.fillStyle='#eef1f4'; x.fillRect(0,0,512,140);
   x.fillStyle='#3a4149';
   for(let row=0;row<7;row++) for(let col=0;col<42;col++){
-    const ox=(row%2)*6; x.beginPath(); x.arc(14+col*12+ox, 18+row*21, 4, 0, Math.PI*2); x.fill();
+    const ox=(row%2)*6; x.beginPath(); x.arc(14+col*12+ox, 16+row*18, 3.1, 0, Math.PI*2); x.fill();
   }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 const ventMat = new THREE.MeshStandardMaterial({ map:makeVent(), metalness:0.2, roughness:0.6 });
 [1,-1].forEach(s=>{
-  const v=new THREE.Mesh(new THREE.PlaneGeometry(1.9,0.6), ventMat);
-  v.rotation.y = s*Math.PI/2; v.position.set(s*(W/2+0.006),0,0); device.add(v);
+  const v=new THREE.Mesh(new THREE.PlaneGeometry(1.30,0.35), ventMat);
+  v.rotation.y = s*Math.PI/2; v.position.set(s*(W/2+0.006),0.06,0); device.add(v);  // y+0.06 略偏上
 });
 
 // ---------- 背面 ----------
