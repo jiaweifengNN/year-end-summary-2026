@@ -295,19 +295,19 @@ const backZ = -D/2 - 0.006;
 const backPanel = new THREE.Mesh(new RoundedBoxGeometry(W-0.2,H-0.18,0.04,4,0.05),
   new THREE.MeshPhysicalMaterial({color:0x181c26,metalness:0.5,roughness:0.25,clearcoat:0.6}));
 backPanel.position.set(0,0,backZ); device.add(backPanel);
-// 背面蜂窝格栅（深色底 + 孔），单独生成
+// 背面蜂窝格栅（深色底 + 清晰圆孔）——实物 15668：密集蜂窝大孔，居中略偏右
 function makeBackGrille(){
   const c=document.createElement('canvas'); c.width=640; c.height=200;
   const x=c.getContext('2d'); x.fillStyle='#0e1118'; x.fillRect(0,0,640,200);
-  x.fillStyle='#000000';
-  for(let row=0;row<9;row++) for(let col=0;col<52;col++){
-    const ox=(row%2)*6; x.beginPath(); x.arc(10+col*12+ox, 10+row*22, 4.6, 0, Math.PI*2); x.fill();
+  x.fillStyle='#020306';
+  for(let row=0;row<8;row++) for(let col=0;col<32;col++){
+    const ox=(row%2)*9.5; x.beginPath(); x.arc(14+col*19+ox, 16+row*24, 7, 0, Math.PI*2); x.fill();
   }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-const grille = new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.64),
+const grille = new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.7),
   new THREE.MeshStandardMaterial({map:makeBackGrille(),metalness:0.2,roughness:0.7}));
-grille.rotation.y=Math.PI; grille.position.set(0.2,0,backZ-0.03); device.add(grille);
+grille.rotation.y=Math.PI; grille.position.set(-0.25,0,backZ-0.03); device.add(grille);
 
 // 文字丝印（canvas）
 function makeLabel(lines,w=256,h=128){
@@ -316,39 +316,40 @@ function makeLabel(lines,w=256,h=128){
   lines.forEach((t,i)=>x.fillText(t,w/2,40+i*38));
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-// 接口面板底座
+// ===== 背面元素 x 取反：背面朝 -Z，从背后看 +X 在屏幕左。取反后接口在左、电源在右，与实物一致 =====
+// 接口面板底座（实物最左）
 const ioBase=new THREE.Mesh(new THREE.BoxGeometry(1.0,0.5,0.03),darkMetal);
-ioBase.position.set(-1.35,0,backZ-0.035); device.add(ioBase);
+ioBase.position.set(1.35,0,backZ-0.035); device.add(ioBase);
 // DB9 串口（金属梯形+针）
 const db9=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.2,0.08),metalMat);
-db9.position.set(-1.6,0.03,backZ-0.09); device.add(db9);
+db9.position.set(1.6,0.03,backZ-0.09); device.add(db9);
 // LAN 网口（金属盒+针脚）
 const lan=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.22,0.08),metalMat);
-lan.position.set(-1.3,0.03,backZ-0.09); device.add(lan);
+lan.position.set(1.3,0.03,backZ-0.09); device.add(lan);
 const lanPin=new THREE.Mesh(new THREE.BoxGeometry(0.18,0.1,0.02),new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.8,roughness:0.3}));
-lanPin.position.set(-1.3,0.05,backZ-0.14); device.add(lanPin);
+lanPin.position.set(1.3,0.05,backZ-0.14); device.add(lanPin);
 // USB（蓝色）
 const usb=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.09,0.08),new THREE.MeshStandardMaterial({color:0x1a6fd4,metalness:0.4,roughness:0.4}));
-usb.position.set(-1.02,0.03,backZ-0.09); device.add(usb);
-// 丝印文字
-const ioLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.18),new THREE.MeshBasicMaterial({map:makeLabel(['RS232   COM LINK   LAN   USB'],512,80),transparent:true}));
-ioLabel.rotation.y=Math.PI; ioLabel.position.set(-1.35,0.32,backZ-0.04); device.add(ioLabel);
-// 接地螺柱
+usb.position.set(1.02,0.03,backZ-0.09); device.add(usb);
+// 丝印文字（实物：COM LINK 在上，RS232/LAN/USB 在下）
+const ioLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.18),new THREE.MeshBasicMaterial({map:makeLabel(['COM LINK  RS232  LAN  USB'],512,80),transparent:true}));
+ioLabel.rotation.y=Math.PI; ioLabel.position.set(1.35,0.32,backZ-0.04); device.add(ioLabel);
+// 接地螺柱（接口右侧）
 const groundScrew=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.1,6),metalMat);
-groundScrew.rotation.x=Math.PI/2; groundScrew.position.set(-0.72,0.0,backZ-0.08); device.add(groundScrew);
-// 船型开关（带 I/O 标记）
+groundScrew.rotation.x=Math.PI/2; groundScrew.position.set(0.72,0.0,backZ-0.08); device.add(groundScrew);
+// 船型开关（带 I/O 标记）——实物最右
 const sw=new THREE.Mesh(new THREE.BoxGeometry(0.26,0.24,0.12),darkMetal);
-sw.position.set(1.62,0.16,backZ-0.09); device.add(sw);
+sw.position.set(-1.62,0.16,backZ-0.09); device.add(sw);
 const swOn=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.06,0.02),new THREE.MeshBasicMaterial({color:0xffffff}));
-swOn.position.set(1.62,0.22,backZ-0.16); device.add(swOn);
+swOn.position.set(-1.62,0.22,backZ-0.16); device.add(swOn);
 // IEC 电源座（凹进黑色 + 三孔）
 const iec=new THREE.Mesh(new THREE.BoxGeometry(0.46,0.44,0.1),new THREE.MeshStandardMaterial({color:0x0a0c12,roughness:0.8}));
-iec.position.set(1.62,-0.22,backZ-0.08); device.add(iec);
+iec.position.set(-1.62,-0.22,backZ-0.08); device.add(iec);
 const iecFrame=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.48,0.04),metalMat);
-iecFrame.position.set(1.62,-0.22,backZ-0.05); device.add(iecFrame);
+iecFrame.position.set(-1.62,-0.22,backZ-0.05); device.add(iecFrame);
 // 电源规格丝印
-const pwrLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.3),new THREE.MeshBasicMaterial({map:makeLabel(['~220V 50Hz','TI0AH250V'],256,128),transparent:true}));
-pwrLabel.rotation.y=Math.PI; pwrLabel.position.set(1.62,0.42,backZ-0.04); device.add(pwrLabel);
+const pwrLabel=new THREE.Mesh(new THREE.PlaneGeometry(0.7,0.3),new THREE.MeshBasicMaterial({map:makeLabel(['~220V 50Hz','T10AH250V'],256,128),transparent:true}));
+pwrLabel.rotation.y=Math.PI; pwrLabel.position.set(-1.62,0.42,backZ-0.04); device.add(pwrLabel);
 
 // ---------- 底部脚垫 ----------
 const footGeo=new THREE.CylinderGeometry(0.14,0.16,0.08,24);
