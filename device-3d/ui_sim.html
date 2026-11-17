@@ -361,8 +361,13 @@ function drawWidget(w,map,ox,oy){
 function drawTop(){
  const bar=S.page==='home';
  if(!bar)img('navigation_bar',0,0,1280,82);
- if(bar){img('setting',36,20,40,40);statusBox(1012,22,106,T('fiber'),S.fiberIn);statusBox(1126,22,138,T('host'),S.hostConnected);}
- else{img('back',16,20,40,40);
+ if(bar){
+  ctx.fillStyle='rgba(105,216,198,.10)';rr(22,8,152,66,10);ctx.fill();
+  img('setting',30,14,52,52);
+  ctx.fillStyle='#69D8C6';ctx.font='500 26px "Source Han Sans CN","Microsoft YaHei",sans-serif';
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(T('settings'),92,42);
+  statusBox(1012,22,106,T('fiber'),S.fiberIn);statusBox(1126,22,138,T('host'),S.hostConnected);}
+ else{img('back',24,14,52,52);
   ctx.fillStyle='#69D8C6';ctx.font='500 24px "Source Han Sans CN",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText(({settings:T('settings'),advanced:T('advanced'),upgrade:T('upgrade')})[S.page],72,42);
   statusBox(1012,22,106,T('fiber'),S.fiberIn);statusBox(1126,22,138,T('host'),S.hostConnected);}
@@ -403,7 +408,7 @@ function buildHot(){
    }
    hot.push({id:w.id,click:w.click,x:ax+layer.ox,y,w:w.w,h:w.h});});
  });
- hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:16,y:10,w:70,h:64});
+ hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:16,y:8,w:170,h:70});
 }
 function hit(px,py){for(let i=hot.length-1;i>=0;i--){const h=hot[i];if(px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h)return h;}return null;}
 // ============ 交互 ============
