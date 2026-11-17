@@ -117,16 +117,22 @@ const gx = W/2-0.42, gz = D/2-0.42;
   ring.rotation.x = Math.PI/2; ring.position.set(x,H/2+0.012,z); device.add(ring);
 });
 // 顶面 logo（联影 U 标识，用 canvas 贴片）
+// 联影真实标识：左侧上下两个矩形块 + 右侧半圆，整体像一个方形"D"/拼接的"U"
 function makeLogo(){
   const c=document.createElement('canvas'); c.width=c.height=256;
   const x=c.getContext('2d'); x.clearRect(0,0,256,256);
-  x.fillStyle='#97a0aa'; x.font='bold 150px Arial'; x.textAlign='center'; x.textBaseline='middle';
-  x.fillText('U',128,120);
-  x.font='bold 26px Arial'; x.fillText('UNITED IMAGING',128,210);
+  x.fillStyle='#98a2ad';
+  // 左侧上下两个圆角矩形
+  roundRectX(x, 44, 78, 74, 46, 5); x.fill();
+  roundRectX(x, 44, 132, 74, 46, 5); x.fill();
+  // 右侧：上小 Semicircle + 下大 Semicircle，构成右侧开口的 D 形组合
+  x.beginPath(); x.moveTo(126,78); x.lineTo(126,124); x.arc(126,101,46,-Math.PI/2,Math.PI/2,false); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(126,132); x.lineTo(126,178); x.arc(126,155,46,-Math.PI/2,Math.PI/2,false); x.closePath(); x.fill();
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.9),
-  new THREE.MeshBasicMaterial({ map:makeLogo(), transparent:true }));
+function roundRectX(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
+const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.72),
+  new THREE.MeshBasicMaterial({ map:makeLogo(), transparent:true, depthWrite:false }));
 logo.rotation.x=-Math.PI/2; logo.position.set(0,H/2+0.02,0); device.add(logo);
 
 // ---------- 前面板（黑色高光） ----------
@@ -134,73 +140,145 @@ const panelZ = D/2 + 0.005;
 const panel = new THREE.Mesh(new RoundedBoxGeometry(W-0.12, H-0.14, 0.05, 4, 0.06), blackPanel);
 panel.position.set(0, 0, panelZ); panel.castShadow=true; device.add(panel);
 
-// 电源按钮（左侧圆形，带发光环）
+// 电源按钮（左侧圆形，黑色底座 + 白色电源符号 + 蓝色发光环）
+function makePowerSymbol(){
+  const c=document.createElement('canvas'); c.width=c.height=128;
+  const x=c.getContext('2d'); x.clearRect(0,0,128,128);
+  x.strokeStyle='#f2f6ff'; x.lineWidth=11; x.lineCap='round';
+  x.beginPath(); x.arc(64,66,30,Math.PI*0.78,Math.PI*2.22); x.stroke();
+  x.beginPath(); x.moveTo(64,14); x.lineTo(64,60); x.stroke();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
 const power = new THREE.Group();
-const pRing = new THREE.Mesh(new THREE.TorusGeometry(0.19,0.025,12,40), metalMat);
-const pCap = new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.17,0.04,40), darkMetal);
-pCap.rotation.x=Math.PI/2;
-const pGlow = new THREE.Mesh(new THREE.TorusGeometry(0.13,0.012,8,40),
-  new THREE.MeshBasicMaterial({color:0x4aa8ff}));
-power.add(pCap,pRing,pGlow);
-power.position.set(-W/2+0.42, 0.0, panelZ+0.04); device.add(power);
+const pBase = new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,0.05,48),
+  new THREE.MeshPhysicalMaterial({color:0x0c1018,metalness:0.4,roughness:0.2,clearcoat:1}));
+pBase.rotation.x=Math.PI/2;
+const pGlow = new THREE.Mesh(new THREE.TorusGeometry(0.20,0.012,8,48),
+  new THREE.MeshBasicMaterial({color:0x5ab4ff}));
+const pSym = new THREE.Mesh(new THREE.PlaneGeometry(0.30,0.30),
+  new THREE.MeshBasicMaterial({map:makePowerSymbol(),transparent:true}));
+pSym.position.z=0.03;
+power.add(pBase,pGlow,pSym);
+power.position.set(-W/2+0.40, 0.0, panelZ+0.05); device.add(power);
 
-// 导光束接口（大金属圆盘 + 中心孔）
+// 电源键上方手写标签贴纸（白底红框）
+function makeSticker(){
+  const c=document.createElement('canvas'); c.width=256; c.height=150;
+  const x=c.getContext('2d'); x.fillStyle='#f4f1e8'; x.fillRect(0,0,256,150);
+  x.strokeStyle='#c0392b'; x.lineWidth=5; x.strokeRect(10,10,236,130);
+  x.fillStyle='#1a1a1a'; x.font='italic 30px "KaiTi","SimKai",serif'; x.textAlign='center';
+  x.fillText('双荧光 03号',128,58);
+  x.font='italic 24px "KaiTi","SimKai",serif'; x.fillText('660470',128,100);
+  x.font='italic 18px "KaiTi","SimKai",serif'; x.fillText('9.27.509',128,128);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const sticker=new THREE.Mesh(new THREE.PlaneGeometry(0.58,0.32),
+  new THREE.MeshBasicMaterial({map:makeSticker()}));
+sticker.position.set(-W/2+0.92, 0.30, panelZ+0.05); device.add(sticker);
+
+// 导光束插槽（大黑色圆盘 + 中心金属螺纹孔，比电源键明显大）
 const port = new THREE.Group();
-const pOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,0.12,48), metalMat);
-pOuter.rotation.x=Math.PI/2;
-const pFace = new THREE.Mesh(new THREE.CylinderGeometry(0.27,0.27,0.13,48), darkMetal);
-pFace.rotation.x=Math.PI/2;
-const pHole = new THREE.Mesh(new THREE.CylinderGeometry(0.10,0.10,0.14,32),
-  new THREE.MeshStandardMaterial({color:0x05070c,metalness:0.4,roughness:0.5}));
-pHole.rotation.x=Math.PI/2;
-port.add(pOuter,pFace,pHole);
-port.position.set(-W/2+1.25, 0.0, panelZ+0.06); device.add(port);
+const portOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.42,0.10,56),
+  new THREE.MeshPhysicalMaterial({color:0x111319,metalness:0.25,roughness:0.45,clearcoat:0.5}));
+portOuter.rotation.x=Math.PI/2;
+const portRing = new THREE.Mesh(new THREE.TorusGeometry(0.41,0.012,8,56), metalMat);
+const portThread = new THREE.Mesh(new THREE.TorusGeometry(0.13,0.035,10,40), metalMat);
+portThread.position.z=0.05;
+const pHole = new THREE.Mesh(new THREE.CylinderGeometry(0.095,0.095,0.12,32),
+  new THREE.MeshStandardMaterial({color:0x04060a,metalness:0.3,roughness:0.6}));
+pHole.rotation.x=Math.PI/2; pHole.position.z=0.02;
+port.add(portOuter,portRing,portThread,pHole);
+port.position.set(-W/2+1.32, 0.0, panelZ+0.05); device.add(port);
+
+// 插槽旁心形/灯泡小图标
+function makeMiniIcons(){
+  const c=document.createElement('canvas'); c.width=100; c.height=200;
+  const x=c.getContext('2d'); x.clearRect(0,0,100,200);
+  x.fillStyle='#9aa6b8'; x.font='40px Arial'; x.textAlign='center';
+  x.fillText('♥',50,60); x.fillText('♢',50,150);
+  // 灯泡
+  x.beginPath(); x.arc(50,180,16,0,Math.PI*2); x.fill();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const miniIcons=new THREE.Mesh(new THREE.PlaneGeometry(0.20,0.40),
+  new THREE.MeshBasicMaterial({map:makeMiniIcons(),transparent:true}));
+miniIcons.position.set(-W/2+1.90, 0.0, panelZ+0.01); device.add(miniIcons);
 
 // ---------- 触摸屏（Canvas 绘制开机 UI） ----------
+function roundRect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fill();}
+function circle(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);}
 function makeScreen(){
-  const c=document.createElement('canvas'); c.width=1024; c.height=420;
+  const c=document.createElement('canvas'); c.width=1100; c.height=430;
   const x=c.getContext('2d');
-  // 背景
-  const g=x.createLinearGradient(0,0,0,420); g.addColorStop(0,'#0d1b3a'); g.addColorStop(1,'#081228');
-  x.fillStyle=g; x.fillRect(0,0,1024,420);
-  // 顶栏按钮
-  x.fillStyle='#1d3a6b'; x.font='bold 22px Arial'; x.textAlign='center';
-  ['40W 氙灯','导光束','亮度提醒'].forEach((t,i)=>{
-    roundRect(x, 30+i*130, 24, 120, 40, 8); x.fill(); x.fillStyle='#cfe0ff'; x.fillText(t,90+i*130,50); x.fillStyle='#1d3a6b';
+  const g=x.createLinearGradient(0,0,0,430); g.addColorStop(0,'#101d3f'); g.addColorStop(1,'#08122a');
+  x.fillStyle=g; x.fillRect(0,0,1100,430);
+
+  // 左上角六边形设置图标
+  x.strokeStyle='#8fa9d6'; x.lineWidth=4; x.beginPath();
+  for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6;const px=40+16*Math.cos(a),py=34+16*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();x.stroke();
+  circle(x,40,34,5); x.fillStyle='#8fa9d6'; x.fill();
+
+  // 顶栏三个状态按钮（带感叹号），靠右上
+  const tabs=[['49h',700],['光源亮度',820],['图像处理',965]];
+  x.font='bold 19px Arial'; x.textAlign='center';
+  tabs.forEach(([t,tx])=>{
+    const w=t==='光源亮度'?140:96;
+    x.fillStyle='#1b3768'; roundRect(x,tx-w/2,16,w,40,12); x.fill();
+    x.fillStyle='#cfe0ff'; x.fillText('⚠',tx-w/2+16,43);
+    x.fillText(t,tx+8,43);
   });
-  x.fillStyle='#22d3ee'; x.font='bold 20px Arial'; x.textAlign='right'; x.fillText('UNITED IMAGING  联影',1000,52);
-  // 标题
-  x.fillStyle='#8fb6ff'; x.textAlign='left'; x.font='24px Arial'; x.fillText('光源亮度',40,120);
-  // 45%
-  x.fillStyle='#ffffff'; x.font='bold 150px Arial'; x.textAlign='center'; x.fillText('45',430,270);
-  x.font='bold 60px Arial'; x.fillText('%',560,265);
-  // 加减按钮
-  x.fillStyle='#1d3a6b';
-  circle(x,300,235,38); x.fill(); circle(x,620,235,38); x.fill();
-  x.fillStyle='#fff'; x.font='bold 46px Arial'; x.fillText('−',300,252); x.fillText('+',620,252);
-  // 刻度条
-  const bx=300, bw=380, by=330;
-  x.fillStyle='#1a2c50'; roundRect(x,bx,by,bw,22,10); x.fill();
-  for(let i=0;i<26;i++){ x.fillStyle= i<11?'#22d3ee':'#2a3c60'; x.fillRect(bx+8+i*14,by+5,8,12); }
-  x.fillStyle='#22d3ee'; x.beginPath(); x.moveTo(bx+11*14+4,by-6); x.lineTo(bx+11*14+16,by-6); x.lineTo(bx+11*14+10,by); x.fill();
-  x.fillStyle='#8fb6ff'; x.font='20px Arial'; x.textAlign='left'; x.fillText('5%',bx,by+42); x.textAlign='right'; x.fillText('100%',bx+bw,by+42);
-  // 右侧按钮
-  x.textAlign='center';
-  x.fillStyle='#16294d'; roundRect(x,760,110,220,60,10); x.fill();
-  x.fillStyle='#cfe0ff'; x.font='24px Arial'; x.fillText('◈  光源开关',870,148);
-  x.fillStyle='#16294d'; roundRect(x,760,190,220,90,10); x.fill();
-  x.fillStyle='#cfe0ff'; x.font='22px Arial'; x.fillText('AUTO',870,228); x.fillText('自动调光',870,258);
-  // 型号
-  x.textAlign='right'; x.fillStyle='#9fb4d8'; x.font='20px Arial'; x.fillText('uSurgVision LUM220',1000,400);
+
+  // 标题「光源亮度」
+  x.fillStyle='#9db8e8'; x.textAlign='left'; x.font='25px Arial'; x.fillText('光源亮度',34,96);
+
+  // 45% 与加减圆钮
+  x.fillStyle='#ffffff'; x.font='300 150px Arial'; x.textAlign='center'; x.fillText('45',470,238);
+  x.font='300 66px Arial'; x.fillText('%',600,232);
+  x.fillStyle='rgba(120,150,210,.28)'; circle(x,330,205,42); x.fill(); circle(x,660,205,42); x.fill();
+  x.fillStyle='#dbe8ff'; x.font='300 48px Arial'; x.fillText('−',330,222); x.fillText('+',660,222);
+
+  // 刻度条 5%~100%
+  const bx=300, bw=400, by=300;
+  x.fillStyle='#16284c'; roundRect(x,bx,by,bw,14,7); x.fill();
+  for(let i=0;i<28;i++){ x.fillStyle= i<12?'#3fd0e6':'#2b3f68'; x.fillRect(bx+10+i*13,by+1,7,12); }
+  x.fillStyle='#3fd0e6'; x.beginPath(); x.moveTo(bx+10+12*13+2,by-8); x.lineTo(bx+10+12*13+14,by-8); x.lineTo(bx+10+12*13+8,by); x.fill();
+  x.fillStyle='#9db8e8'; x.font='20px Arial'; x.textAlign='left'; x.fillText('5%',bx,by+36); x.textAlign='right'; x.fillText('100%',bx+bw,by+36);
+
+  // 右侧两个控制按钮
+  x.fillStyle='rgba(28,52,96,.55)'; roundRect(x,800,120,270,72,12); x.fill();
+  roundRect(x,800,205,270,92,12); x.fill();
+  x.fillStyle='#cfe0ff'; x.font='23px Arial'; x.textAlign='left';
+  x.fillText('◈',820,163); x.fillText('光源开关',862,163);
+  x.font='20px Arial'; x.fillText('AUTO',820,255); x.fillText('自动调光',890,255);
+
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
 }
-function roundRect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.fill();}
-function circle(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);}
-const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.35,0.96),
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.24,0.74),
   new THREE.MeshBasicMaterial({ map:makeScreen() }));
-screen.position.set(0.72, 0.0, panelZ+0.03); device.add(screen);
-// 屏幕微光
-const screenGlow = new THREE.PointLight(0x2a6cff, 0.5, 3); screenGlow.position.set(0.72,0,panelZ+0.5); device.add(screenGlow);
+screen.position.set(0.74, -0.02, panelZ+0.03); device.add(screen);
+const screenGlow = new THREE.PointLight(0x2a6cff, 0.5, 3); screenGlow.position.set(0.74,0,panelZ+0.5); device.add(screenGlow);
+
+// 屏幕上方黑面板丝印：联影 logo（右上）
+function makeBrandTop(){
+  const c=document.createElement('canvas'); c.width=440; c.height=80;
+  const x=c.getContext('2d'); x.clearRect(0,0,440,80);
+  x.fillStyle='#e8edf5'; x.textAlign='right'; x.font='bold 30px Arial'; x.fillText('UNITED IMAGING',430,34);
+  x.font='22px Arial'; x.fillText('联影',430,68);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const brandTop=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.31),
+  new THREE.MeshBasicMaterial({map:makeBrandTop(),transparent:true}));
+brandTop.position.set(0.74,0.42,panelZ+0.02); device.add(brandTop);
+// 屏幕下方黑面板丝印：型号
+function makeBrandBottom(){
+  const c=document.createElement('canvas'); c.width=440; c.height=56;
+  const x=c.getContext('2d'); x.clearRect(0,0,440,56);
+  x.fillStyle='#b9c6da'; x.textAlign='right'; x.font='24px Arial'; x.fillText('uSurgVision LUM220',430,40);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const brandBottom=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.22),
+  new THREE.MeshBasicMaterial({map:makeBrandBottom(),transparent:true}));
+brandBottom.position.set(0.74,-0.40,panelZ+0.02); device.add(brandBottom);
 
 // ---------- 侧面蜂窝散热孔（Canvas 纹理） ----------
 function makeVent(){
