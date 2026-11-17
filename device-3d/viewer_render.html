@@ -305,9 +305,9 @@ function makeBackGrille(){
   }
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
 }
-const grille = new THREE.Mesh(new THREE.PlaneGeometry(2.2,0.7),
+const grille = new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.72),
   new THREE.MeshStandardMaterial({map:makeBackGrille(),metalness:0.2,roughness:0.7}));
-grille.rotation.y=Math.PI; grille.position.set(-0.25,0,backZ-0.03); device.add(grille);
+grille.rotation.y=Math.PI; grille.position.set(-0.35,0,backZ-0.03); device.add(grille);
 
 // 文字丝印（canvas）
 function makeLabel(lines,w=256,h=128){
@@ -417,7 +417,7 @@ function makeIOPanelTex(){
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=16; return t;
 }
 // 3D 底板（厚度）+ 高清面板（最外层）
-const ioCx=1.0, ioW=1.82, ioH=0.56;
+const ioCx=1.45, ioW=1.05, ioH=0.323;
 const ioPlate=new THREE.Mesh(new RoundedBoxGeometry(ioW,ioH,0.05,4,0.02),
   new THREE.MeshStandardMaterial({color:0x2b323d,metalness:0.5,roughness:0.55}));
 ioPlate.position.set(ioCx,0,backZ-0.012); device.add(ioPlate);
@@ -426,10 +426,10 @@ const ioPanel=new THREE.Mesh(new THREE.PlaneGeometry(ioW,ioH),
 ioPanel.rotation.y=Math.PI; ioPanel.position.set(ioCx,0,backZ-0.046); device.add(ioPanel);
 // 接地螺柱（接口左侧，六角螺母 + 黄铜接针）
 const groundScrew=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.09,6),metalMat);
-groundScrew.rotation.x=Math.PI/2; groundScrew.position.set(0.02,0.0,backZ-0.09); device.add(groundScrew);
+groundScrew.rotation.x=Math.PI/2; groundScrew.position.set(0.78,0.0,backZ-0.09); device.add(groundScrew);
 const groundPin=new THREE.Mesh(new THREE.CylinderGeometry(0.032,0.042,0.09,16),
   new THREE.MeshStandardMaterial({color:0xb98d3f,metalness:0.9,roughness:0.3}));
-groundPin.rotation.x=Math.PI/2; groundPin.position.set(0.02,0.0,backZ-0.15); device.add(groundPin);
+groundPin.rotation.x=Math.PI/2; groundPin.position.set(0.78,0.0,backZ-0.15); device.add(groundPin);
 function makeGroundMark(){
   const c=document.createElement('canvas'); c.width=80; c.height=100;
   const x=c.getContext('2d'); x.clearRect(0,0,80,100);
@@ -440,7 +440,7 @@ function makeGroundMark(){
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
 const gMark=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.20),new THREE.MeshBasicMaterial({map:makeGroundMark(),transparent:true}));
-gMark.rotation.y=Math.PI; gMark.position.set(0.02,0.30,backZ-0.04); device.add(gMark);
+gMark.rotation.y=Math.PI; gMark.position.set(0.78,0.30,backZ-0.04); device.add(gMark);
 
 // ---- 电源区：规格丝印 + 船型开关 + 保险丝座 + IEC C14 品字插座（高清 Canvas）----
 function makePowerPanelTex(){
@@ -495,13 +495,13 @@ function makePowerPanelTex(){
   hole(64,44,-0.45,46,110);
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=16; return t;
 }
-const powerW=0.58,powerH=1.10;
+const powerW=0.50,powerH=0.95;
 const powerBase=new THREE.Mesh(new RoundedBoxGeometry(powerW,powerH,0.05,3,0.02),
   new THREE.MeshStandardMaterial({color:0x0a0d12,roughness:0.8}));
-powerBase.position.set(-1.62,0,backZ-0.012); device.add(powerBase);
+powerBase.position.set(-1.70,0,backZ-0.012); device.add(powerBase);
 const powerPanel=new THREE.Mesh(new THREE.PlaneGeometry(powerW,powerH),
   new THREE.MeshBasicMaterial({map:makePowerPanelTex()}));
-powerPanel.rotation.y=Math.PI; powerPanel.position.set(-1.62,0,backZ-0.046); device.add(powerPanel);
+powerPanel.rotation.y=Math.PI; powerPanel.position.set(-1.70,0,backZ-0.046); device.add(powerPanel);
 
 
 // ---------- 底部脚垫 ----------
