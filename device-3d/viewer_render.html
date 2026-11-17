@@ -298,10 +298,10 @@ const HOME=[
  F('lightBkg',16,2,980,300,{bg:'#1E2229',border:'#3D434D',radius:8}),
  F('powerBkg',1012,2,252,142,{bg:'#1E2229',border:'#3D434D',radius:8}),
  F('autoBkg',1012,160,252,142,{bg:'#1E2229',border:'#3D434D',radius:8}),
- B('powerBtn',1012,2,252,142,{click:'power'}),
+ B('powerBtn',1000,0,280,146,{click:'power'}),
  L('powerIcon',1036,24,98,98,'',{img:()=>S.ledStatus?'light_on':'light_off',op:()=>S.powerDisable?.4:1}),
  L('powerName',1142,55,116,36,T('onoff'),{color:()=>S.ledStatus?'#fff':'rgba(156,164,179,.5)',size:23,align:'left'}),
- B('autoBtn',1012,160,252,142,{click:'auto'}),
+ B('autoBtn',1000,158,280,146,{click:'auto'}),
  L('autoIcon',1036,182,98,98,'',{img:()=>S.autoLight?'auto_dimming':'manual_dimming',op:.6}),
  L('autoName',1142,213,118,36,T('auto'),{color:'rgba(196,204,218,.78)',size:23,align:'left'}),
  L('sldName',40,26,200,35,T('bright'),NAME),
@@ -531,12 +531,12 @@ function drawTop(){
  const bar=S.page==='home';
  if(!bar)img('navigation_bar',0,0,1280,82);
  if(bar){
-  ctx.fillStyle='rgba(105,216,198,.10)';rr(22,8,152,66,10);ctx.fill();
-  img('setting',30,14,52,52);
+  ctx.fillStyle='rgba(105,216,198,.10)';rr(30,14,160,70,10);ctx.fill();
+  img('setting',38,20,52,52);
   ctx.fillStyle='#69D8C6';ctx.font='500 26px "Source Han Sans CN","Microsoft YaHei",sans-serif';
-  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(T('settings'),92,42);
+  ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(T('settings'),100,48);
   statusBox(1012,22,106,T('fiber'),S.fiberIn);statusBox(1126,22,138,T('host'),S.hostConnected);}
- else{img('back',24,14,52,52);
+ else{img('back',32,20,52,52);
   ctx.fillStyle='#69D8C6';ctx.font='500 24px "Source Han Sans CN",sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillText(({settings:T('settings'),advanced:T('advanced'),upgrade:T('upgrade')})[S.page],72,42);
   statusBox(1012,22,106,T('fiber'),S.fiberIn);statusBox(1126,22,138,T('host'),S.hostConnected);}
@@ -578,7 +578,7 @@ function buildHot(){
    }
    hot.push({id:w.id,click:w.click,x:ax+layer.ox,y,w:w.w,h:w.h});});
  });
- hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:16,y:8,w:170,h:70});
+ hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:0,y:0,w:230,h:96});
 }
 function hit(px,py){for(let i=hot.length-1;i>=0;i--){const h=hot[i];if(px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h)return h;}return null;}
 // ============ 交互 ============
@@ -662,6 +662,11 @@ function makeScreen(){
 const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.24,0.74),
   new THREE.MeshBasicMaterial({ map:makeScreen() }));
 screen.position.set(0.74, -0.02, panelZ+0.03); device.add(screen);
+// 命中面比可见屏幕大一圈：斜视角点击边缘控件时，允许落在屏幕外 1~2 像素
+const HIT_SCALE_X=1.18, HIT_SCALE_Y=1.30;
+const screenHit = new THREE.Mesh(new THREE.PlaneGeometry(2.24*HIT_SCALE_X,0.74*HIT_SCALE_Y),
+  new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
+screenHit.position.copy(screen.position); device.add(screenHit);
 const screenGlow = new THREE.PointLight(0x2a6cff, 0.5, 3); screenGlow.position.set(0.74,0,panelZ+0.5); device.add(screenGlow);
 
 // 屏幕上方黑面板丝印：联影 logo（右上）
@@ -949,9 +954,17 @@ function screenUV(e){
   ndc.y=-(((e.clientY-r.top)/r.height)*2-1);
   scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
   raycaster.setFromCamera(ndc,camera);
-  const hits=raycaster.intersectObject(screen,false);
-  if(!hits.length||!hits[0].uv)return null;
-  return [hits[0].uv.x*1280,(1-hits[0].uv.y)*400];
+  const hits=raycaster.intersectObjects([screen,screenHit],false);
+  if(!hits.length)return null;
+  let px,py;
+  if(hits[0].object===screen&&hits[0].uv){
+    px=hits[0].uv.x*1280; py=(1-hits[0].uv.y)*400;
+  }else{
+    const l=screenHit.worldToLocal(hits[0].point.clone());
+    px=(l.x/(2.24*HIT_SCALE_X)+0.5)*1280;
+    py=(0.5-l.y/(0.74*HIT_SCALE_Y))*400;
+  }
+  return [Math.max(0,Math.min(1279,px)),Math.max(0,Math.min(399,py))];
 }
 let dragging=false, btn=0, lx=0, ly=0, clickCand=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
@@ -1005,6 +1018,7 @@ window.__fx=()=>({beam:beamMat.opacity,light:portLight.intensity,led:UI.S.ledSta
 window.__probeUV=(x,y)=>screenUV({clientX:x,clientY:y});
 window.__probeWheel=(d)=>UI.wheel(d);
 window.__uiHit=(x,y)=>{const h=UI.hit(x,y);return h?h.id+':'+h.click:null;};
+window.__texVersion=()=>screenTexture?screenTexture.version:-1;
 
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
