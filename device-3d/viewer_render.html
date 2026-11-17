@@ -117,24 +117,30 @@ const gx = W/2-0.42, gz = D/2-0.42;
   ring.rotation.x = Math.PI/2; ring.position.set(x,H/2+0.012,z); device.add(ring);
 });
 // 顶面 logo（联影 U 标识，用 canvas 贴片）
-// 联影 logo（按 15678 参考图）：整体圆角U形，左侧一整条(底圆弧)+右侧上下两块(下块底圆弧)，中间竖缝
-function makeLogo(){
-  const c=document.createElement('canvas'); c.width=c.height=256;
-  const x=c.getContext('2d'); x.clearRect(0,0,256,256);
-  x.fillStyle='#98a2ad';
-  // 左条：顶部平，底部半圆
-  x.beginPath(); x.moveTo(52,46); x.lineTo(118,46); x.lineTo(118,158);
-  x.arc(85,158,33,0,Math.PI,false); x.lineTo(52,46); x.closePath(); x.fill();
-  // 右上块：矩形
-  x.fillRect(134,46,66,68);
-  // 右下块：顶部平，底部半圆
-  x.beginPath(); x.moveTo(134,126); x.lineTo(200,126); x.lineTo(200,158);
-  x.arc(167,158,33,0,Math.PI,false); x.lineTo(134,158); x.closePath(); x.fill();
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
-}
-const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.72),
-  new THREE.MeshBasicMaterial({ map:makeLogo(), transparent:true, depthWrite:false }));
+// 联影 logo：直接用 15678 参考图提取形状（深青底→透明，白 logo→灰），1:1 还原像素形状
+const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.70),
+  new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, depthWrite:false }));
 logo.rotation.x=-Math.PI/2; logo.position.set(0,H/2+0.02,0); device.add(logo);
+const logoImg = new Image();
+logoImg.onload = () => {
+  const c=document.createElement('canvas'); c.width=152; c.height=172;
+  const x=c.getContext('2d');
+  x.drawImage(logoImg, 39,38,152,172, 0,0,152,172);
+  const d=x.getImageData(0,0,152,172);
+  // 深青底(16,72,91)变透明、白logo染成灰(152,162,173)，边缘按亮度平滑过渡
+  for(let i=0;i<d.data.length;i+=4){
+    const r=d.data[i],g=d.data[i+1],b=d.data[i+2];
+    const lum=(r+g+b)/3;
+    const a=Math.max(0,Math.min(1,(lum-55)/170));  // 青底~50→0，白~250→1
+    d.data[i]=152; d.data[i+1]=162; d.data[i+2]=173;
+    d.data[i+3]=a*255;
+  }
+  x.putImageData(d,0,0);
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+  tex.anisotropy=8;
+  logo.material.map=tex; logo.material.needsUpdate=true;
+};
+logoImg.src='photos/01_光源主机/15678_logo参考.png?v='+Date.now();
 
 // ---------- 前面板（黑色高光） ----------
 const panelZ = D/2 + 0.005;
@@ -161,21 +167,6 @@ const pSym = new THREE.Mesh(new THREE.PlaneGeometry(0.30,0.30),
 pSym.position.z=0.03;
 power.add(pBase,pGlow,pSym);
 power.position.set(-W/2+0.40, 0.0, panelZ+0.05); device.add(power);
-
-// 电源键上方手写标签贴纸（白底红框）
-function makeSticker(){
-  const c=document.createElement('canvas'); c.width=256; c.height=150;
-  const x=c.getContext('2d'); x.fillStyle='#f4f1e8'; x.fillRect(0,0,256,150);
-  x.strokeStyle='#c0392b'; x.lineWidth=5; x.strokeRect(10,10,236,130);
-  x.fillStyle='#1a1a1a'; x.font='italic 30px "KaiTi","SimKai",serif'; x.textAlign='center';
-  x.fillText('双荧光 03号',128,58);
-  x.font='italic 24px "KaiTi","SimKai",serif'; x.fillText('660470',128,100);
-  x.font='italic 18px "KaiTi","SimKai",serif'; x.fillText('9.27.509',128,128);
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
-}
-const sticker=new THREE.Mesh(new THREE.PlaneGeometry(0.58,0.32),
-  new THREE.MeshBasicMaterial({map:makeSticker()}));
-sticker.position.set(-W/2+0.92, 0.30, panelZ+0.05); device.add(sticker);
 
 // 导光束插槽（大黑色圆盘 + 中心金属螺纹孔，比电源键明显大）
 const port = new THREE.Group();
