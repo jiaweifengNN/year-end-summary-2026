@@ -72,6 +72,7 @@
   - **品牌丝印**：UNITED IMAGING 联影移到屏幕上方黑面板、uSurgVision LUM220 移到屏幕下方黑面板（此前误画进屏幕内）。
   - **三者排布**：电源键→导光束插槽→屏幕，从左到右，间距按实拍校准。
 - 截图已更新覆盖 `preview_渲染版3D*.png`。
+- logo 二次校正（2026-11-17 09:35，嘉伟发 `15678_logo参考.png`）：之前画的"左两矩形+右D形"左右反了。更正为联影真实标识——**左侧一整条（顶部平、底部圆弧）+ 右侧上下两块（上矩形、下块底部圆弧）、中间竖缝**，灰色 logo 印在白色顶面。
 
 ### 多视图 API 踩坑备忘（重要，SKILL.md 文档有误）
 1. `ViewType` 合法枚举只有 `[back, left, right, top, bottom, left_front, right_front]`——**没有 front / angled_front**，正面只能作主图走 `image_base64`。

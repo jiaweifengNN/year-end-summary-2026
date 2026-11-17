@@ -117,20 +117,21 @@ const gx = W/2-0.42, gz = D/2-0.42;
   ring.rotation.x = Math.PI/2; ring.position.set(x,H/2+0.012,z); device.add(ring);
 });
 // 顶面 logo（联影 U 标识，用 canvas 贴片）
-// 联影真实标识：左侧上下两个矩形块 + 右侧半圆，整体像一个方形"D"/拼接的"U"
+// 联影 logo（按 15678 参考图）：整体圆角U形，左侧一整条(底圆弧)+右侧上下两块(下块底圆弧)，中间竖缝
 function makeLogo(){
   const c=document.createElement('canvas'); c.width=c.height=256;
   const x=c.getContext('2d'); x.clearRect(0,0,256,256);
   x.fillStyle='#98a2ad';
-  // 左侧上下两个圆角矩形
-  roundRectX(x, 44, 78, 74, 46, 5); x.fill();
-  roundRectX(x, 44, 132, 74, 46, 5); x.fill();
-  // 右侧：上小 Semicircle + 下大 Semicircle，构成右侧开口的 D 形组合
-  x.beginPath(); x.moveTo(126,78); x.lineTo(126,124); x.arc(126,101,46,-Math.PI/2,Math.PI/2,false); x.closePath(); x.fill();
-  x.beginPath(); x.moveTo(126,132); x.lineTo(126,178); x.arc(126,155,46,-Math.PI/2,Math.PI/2,false); x.closePath(); x.fill();
+  // 左条：顶部平，底部半圆
+  x.beginPath(); x.moveTo(52,46); x.lineTo(118,46); x.lineTo(118,158);
+  x.arc(85,158,33,0,Math.PI,false); x.lineTo(52,46); x.closePath(); x.fill();
+  // 右上块：矩形
+  x.fillRect(134,46,66,68);
+  // 右下块：顶部平，底部半圆
+  x.beginPath(); x.moveTo(134,126); x.lineTo(200,126); x.lineTo(200,158);
+  x.arc(167,158,33,0,Math.PI,false); x.lineTo(134,158); x.closePath(); x.fill();
   const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
 }
-function roundRectX(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();}
 const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.72,0.72),
   new THREE.MeshBasicMaterial({ map:makeLogo(), transparent:true, depthWrite:false }));
 logo.rotation.x=-Math.PI/2; logo.position.set(0,H/2+0.02,0); device.add(logo);
