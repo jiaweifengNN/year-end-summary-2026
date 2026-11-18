@@ -61,6 +61,17 @@
 
 ## 更新日志
 
+### 2026-11-18 16:10 — 修复 `file://` 双击打开黑屏（新增单文件版）
+- **现象**：Edge 里双击 `viewer_render.html` 画面全黑，HTML 外壳和标题面板正常显示
+- **根因**：不是代码 bug。页面用 ES module + importmap 加载 `vendor/three.module.js`，而**浏览器禁止 `file://` 协议加载 ES module**（origin 为 `null`），报 `blocked by CORS policy: Cross origin requests are only supported for protocol schemes: http, data, chrome-extension, https`。结果 `THREE` 是 `undefined`，整个渲染逻辑从未启动
+- **三种解法**（按省事程度排）：
+  1. **`viewer_render.standalone.html`（新增，推荐）**：1.41MB 单文件，Three.js（670KB）+ 两个 addon + 图标内联包（683KB）+ 业务代码全部塞进一个 HTML，零跨文件请求，`file://` 双击直接跑
+  2. `启动本地预览.bat` / `python serve.py`：起 8777 端口并自动开浏览器
+  3. `python -m http.server 8777` 手工起服务
+- **打包脚本 `build_standalone.py`**：把 `three.module.js` 结尾的 `export{a as B,...}` 改写成 `return{B:a,...}` 并用 IIFE 包起来；两个 addon 的 `import {...} from 'three'` 改成从参数取、`export {X}` 改 `return {X}`；再拼上业务代码
+- **防误开**：新增 `file-warning.js`，检测到 `file://` 直接弹说明页（含三条解法），不再让人对着黑屏猜。打包时会自动剔除它，否则单文件版自己也会误弹
+- **验证**：`file://` 下单文件版 `ready=true / texVer=56 / 0 报错`；`file://` 下多文件版正确弹提示；`http://` 下多文件版正常渲染。6 个页面零 404，`verify_3dui` 179 fillText、`verify_ui` 全绿
+
 ### 2026-11-18 15:30 — 图片统一收拢到 `device-3d/images/`
 - **动因**：`device-3d/` 根目录混着 84 张图片（渲染截图、验证截图、参考图）和代码，翻起来费劲
 - **新结构**：`images/ui/`（53 图标）、`images/photos/`（15 实拍）、`images/preview/`（12 渲染输出）、`images/validate/`（3 验证）、`images/reference/`（1 早期参考图）。全部用 `git mv` 搬迁，**保留历史**

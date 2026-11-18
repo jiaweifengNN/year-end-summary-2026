@@ -87,6 +87,30 @@
 - 医生围着设备转一圈看到的外观 = 3D 图里拖动旋转看到的外观，外观一一对应即可；内部结构（电路板/齿轮级）是黑盒，无需精细。
 - 光源主机的导光束若单独存在，内部结构不用展示，知道外部是橡胶质感即可。
 
+## 怎么打开（重要）
+
+`viewer_render.html` 用 ES module + importmap 加载 `vendor/three.module.js`。
+**浏览器禁止 `file://` 协议加载 ES module**（origin 为 `null`），双击打开必定黑屏，控制台报：
+
+```
+Access to script at 'file:///.../vendor/three.module.js' from origin 'null'
+has been blocked by CORS policy: Cross origin requests are only supported
+for protocol schemes: http, data, chrome-extension, https.
+```
+
+三种正确打开方式，任选其一：
+
+| 方式 | 操作 | 说明 |
+|---|---|---|
+| **单文件版（最省事）** | 双击 `viewer_render.standalone.html` | 1.4MB，Three.js / addon / 图标包 / 业务代码全内联，零跨文件请求，`file://` 下直接跑 |
+| **本地服务** | 双击 `启动本地预览.bat`，或 `python serve.py` | 起 8777 端口并自动开浏览器。开发时改完刷新即可 |
+| **手工起服务** | `python -m http.server 8777` 后访问 `http://127.0.0.1:8777/viewer_render.html` | 等价于上面那条 |
+
+`viewer_render.html` 里挂了 `file-warning.js`：一旦检测到 `file://` 协议会直接弹提示页，不再让人对着黑屏猜。
+
+**改完 `viewer_render.html` 记得重新生成单文件版**：`python build_standalone.py`
+（单文件版是生成物，不要手改；`build_standalone.py` 会自动剔除 `file-warning.js`，否则单文件版自己也会误弹提示）
+
 ## 图片目录（2026-11-18 统一整理）
 
 所有图片集中到 `device-3d/images/`，代码文件（html/js/py/glb）与图片分开：
@@ -103,6 +127,10 @@ device-3d/
 │   └── reference/    1 张  # 早期 AI 生成的产品参考图
 ├── ui_assets_embed.js      # 由 images/ui/ 生成的内联资源包（代码产物，留在根目录）
 ├── build_assets.py         # 生成上面那个文件
+├── build_standalone.py     # 生成单文件版 viewer_render.standalone.html
+├── serve.py                # 本地预览服务（起服务 + 自动开浏览器）
+├── 启动本地预览.bat         # serve.py 的 Windows 双击壳
+├── file-warning.js         # file:// 协议误开时的提示页
 ├── vendor/                 # Three.js 本地化
 ├── *.html                  # 7 个查看器 / 验证页
 └── *.glb                   # 4 个模型（v2 未入库）
