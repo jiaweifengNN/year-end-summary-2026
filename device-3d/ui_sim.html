@@ -75,12 +75,14 @@ const S={
        volt:'24.1V/1.8A', devUsed:1580, peak:'85%/40%'}
 };
 const ZH={
- bright:'光源亮度',auto:'自动调光',onoff:'光源开关',host:'主机',fiber:'导光束',system:'系统',
+ // 严格对照 board/inc/gui_language.h 的 vLanguage* 表
+ bright:'光源亮度',auto:'自动调光',onoff:'光源开关',host:'图像处理器',fiber:'导光束',system:'系统',
  general:'通用设置',about:'关于本机',engineer:'工程模式',
  softVer:'软件版本',sysInfo:'设备信息',devStatus:'设备状态',timeSet:'时间设置',
  language:'语言设置',screenBright:'屏幕亮度',autoLightCtrl:'自动调光',sysReset:'系统重置',
  ch:'简体中文',en:'English',defOn:'默认开启',defOff:'默认关闭',reset:'重置',
- fullVer:'设备完整版本',releaseVer:'设备发布版本',qtVer:'QT 版本',qtWeb:'QT官方网址',qtInfo:'本软件使用以下 LGPL v3 协议下的 Qt 动态库',
+ fullVer:'设备完整版本',releaseVer:'设备发布版本',qtVer:'QT 版本',qtWeb:'QT官方网址',
+ qtInfo:'本软件使用以下 LGPL v3 协议\n下的 Qt 动态库',
  swName:'软件明细',curVer:'当前版本',tgtVer:'目标版本',desc:'版本说明',bigPkg:'软件大包',
  upgrade:'升级',restart:'升级后设备将自动重启',upgrading:'升级中...',
  mcuFw:'主机微控制器固件',app:'主机应用程序',os:'主机操作系统',screenFw:'触摸屏固件',patch:'补丁版本',
@@ -91,26 +93,29 @@ const ZH={
  bootMode:'台车集中控制',logExport:'设备日志导出',connectUSB:'插入FAT32存储设备',
  ld1Cal:'LD1标定',autoTrans:'白光LD1传输值',autoCfg:'白光LD1配置值',
  year:'年',month:'月',day:'日',hour:'时',minute:'分',second:'秒',finish:'更新',confirm:'确定',
- settings:'设置',advanced:'高级设置',back:'返回'
+ settings:'设置',advanced:'高级设置',back:'返回',illum:'光源实时亮度'
 };
 const EN={
- bright:'Light Brightness',auto:'Auto Dimming',onoff:'Light On/Off',host:'Host',fiber:'Fiber',system:'System',
+ bright:'Brightness',auto:'Auto Light',onoff:'On-Off',host:'EP',fiber:'LG',system:'System',
  general:'General',about:'About',engineer:'Engineer',
- softVer:'Software Version',sysInfo:'Device Info',devStatus:'Device Status',timeSet:'Time Setting',
- language:'Language',screenBright:'Screen Brightness',autoLightCtrl:'Auto Light',sysReset:'Reset',
+ softVer:'Software\nVersion',sysInfo:'Device\nInfo',devStatus:'Device Status',timeSet:'Time Setting',
+ language:'Language',screenBright:'Screen\nBrightness',autoLightCtrl:'Auto\nLight',sysReset:'Reset',
  ch:'简体中文',en:'English',defOn:'Default On',defOff:'Default Off',reset:'Reset',
- fullVer:'Device Version',releaseVer:'Device Release',qtVer:'QT Version',qtWeb:'QT Website',qtInfo:'This software uses Qt libraries under LGPL v3',
+ fullVer:'Device Version',releaseVer:'Device Release Version',qtVer:'QT Version',qtWeb:'QT Official Website',
+ qtInfo:'This software uses the following\n Qt dynamic libraries with\n LGPL v3 protocol',
  swName:'SW Name',curVer:'Current Version',tgtVer:'Upgrade Version',desc:'Description',bigPkg:'SW Big Package',
  upgrade:'Upgrade',restart:'Restart after upgrade',upgrading:'Upgrading...',
  mcuFw:'MCU Firmware',app:'Application',os:'Operating System',screenFw:'Touchscreen Firmware',patch:'Patch Version',
- productType:'Device Model',moduleType:'Illum. Unit Model',ip:'IP Address',hostSn:'Device Serial No.',moduleSn:'Illum. Unit Serial No.',
+ productType:'Device Model No.',moduleType:'Illum. Unit Model No.',ip:'IP Address',
+ hostSn:'Device Serial No.',moduleSn:'Illum. Unit Serial No.',
  ledTemp:'LED Temperature',ledPowerP:'LED Power',ledWork:'LED Operated',ledRemain:'LED Remaining',
  ld1Temp:'LD1 Temperature',ld1PowerP:'LD1 Power',ld1Work:'LD1 Operated',ld1Remain:'LD1 Remaining',
- boardVC:'Board Voltage/Current',devUsed:'Usage Duration',peakLow:'LED Peak/Low-power',lowPower:'Low Power Mode',
- bootMode:'Centralized Control',logExport:'Log Export',connectUSB:'Connect FAT32 Storage',
+ boardVC:'Board Voltage/Current',devUsed:'Usage Duration',peakLow:'LED Peak/Low-power Factor',
+ lowPower:'Low Power Mode',bootMode:'Centralized Control',logExport:'Log Export',
+ connectUSB:'Connect FAT32 USB Storage Device',
  ld1Cal:'LD1 Calibration',autoTrans:'LED/LD1 Transfer',autoCfg:'LED/LD1 Config',
  year:'Y',month:'M',day:'D',hour:'h',minute:'m',second:'s',finish:'Update',confirm:'Confirm',
- settings:'Settings',advanced:'Advanced',back:'Back'
+ settings:'Settings',advanced:'Advanced',back:'Back',illum:'Illum.'
 };
 const T=k=>(S.language?EN:ZH)[k]||k;
 
@@ -131,11 +136,11 @@ const HOME=[
  F('autoBkg',1012,160,252,142,{bg:'#1E2229',border:'#3D434D',radius:8}),
  B('powerBtn',1000,0,280,146,{click:'power'}),
  L('powerIcon',1036,24,98,98,'',{img:()=>S.ledStatus?'light_on':'light_off',op:()=>S.powerDisable?.4:1}),
- L('powerName',1142,55,116,36,T('onoff'),{color:()=>S.ledStatus?'#fff':'rgba(156,164,179,.5)',size:23,align:'left'}),
+ L('powerName',1142,55,116,36,()=>T('onoff'),{color:()=>S.ledStatus?'#fff':'rgba(156,164,179,.5)',size:23,align:'left'}),
  B('autoBtn',1000,158,280,146,{click:'auto'}),
  L('autoIcon',1036,182,98,98,'',{img:()=>S.autoLight?'auto_dimming':'manual_dimming',op:.6}),
- L('autoName',1142,213,118,36,T('auto'),{color:'rgba(196,204,218,.78)',size:23,align:'left'}),
- L('sldName',40,26,200,35,T('bright'),NAME),
+ L('autoName',1142,213,118,36,()=>T('auto'),{color:'rgba(196,204,218,.78)',size:23,align:'left'}),
+ L('sldName',40,26,200,35,()=>T('bright'),NAME),
  L('sldValue',396,25,158,159,()=>String(S.ledPowerLevel*5),{color:'#fff',size:110,align:'right'}),
  L('sldPercent',554,87,51,81,'%',{color:'#fff',size:56,align:'center'}),
  L('sldMin',82,222,49,47,'5%',{color:'#797B86',size:32,align:'right'}),
@@ -154,36 +159,37 @@ const SETTINGS_FRAME=[
  B('tabGeneral',16,16,144,95,{click:'setTab0'}),
  B('tabAbout',16,111,144,96,{click:'setTab1'}),
  B('tabEngineer',16,207,144,95,{click:'setTab2'}),
- L('lGeneral',40,46,96,35,T('general'),{color:()=>S.sub.settings===0?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
- L('lAbout',40,142,96,35,T('about'),{color:()=>S.sub.settings===1?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
- L('lEngineer',40,237,110,35,T('engineer'),{color:()=>S.sub.settings===2?'#69D8C6':'#9CA4B3',size:24,align:'left'})
+ L('lGeneral',40,46,96,35,()=>T('general'),{color:()=>S.sub.settings===0?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
+ L('lAbout',40,142,96,35,()=>T('about'),{color:()=>S.sub.settings===1?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
+ L('lEngineer',40,237,110,35,()=>T('engineer'),{color:()=>S.sub.settings===2?'#69D8C6':'#9CA4B3',size:24,align:'left'})
 ];
 // 设置子页（基准 x+160）—— 通用设置 GuiSystemGeneral
 const SET_GENERAL=[
  F('gBg',0,0,1100,376,{bg:'#13151A'}),
- L('langLab',25,57,112,35,T('language'),NAME,{align:'left'}),
- B('chBtn',144,45,299,58,{img:'language_select',text:T('ch'),color:'#fff',size:24,click:'langZh'}),
- B('enBtn',459,45,299,58,{img:()=>S.language?'language_select':'language_unselect',text:T('en'),color:()=>S.language?'#fff':'#BAC1CD',size:24,click:'langEn'}),
- L('brightLab',25,141,112,35,T('screenBright'),NAME,{align:'left'}),
+ L('langLab',25,57,112,35,()=>T('language'),NAME,{align:'left'}),
+ // 选中态严格按 EnSelectButtonSlot / ChSelectButtonSlot：一个 select、另一个必然 unselect
+ B('chBtn',144,45,299,58,{img:()=>S.language?'language_unselect':'language_select',text:()=>T('ch'),color:()=>S.language?'#BAC1CD':'#FFFFFF',size:24,click:'langZh'}),
+ B('enBtn',459,45,299,58,{img:()=>S.language?'language_select':'language_unselect',text:()=>T('en'),color:()=>S.language?'#FFFFFF':'#BAC1CD',size:24,click:'langEn'}),
+ L('brightLab',25,()=>S.language?119:141,()=>S.language?120:112,()=>S.language?70:35,()=>T('screenBright'),NAME,{align:'left'}),
  F('brightBar',144,119,476,76,{bg:'#1E2229',border:'#3D434D',radius:8}),
  L('brightBarTxt',144,119,476,76,()=>S.ledPowerLevel*5+'%',{color:'#69D8C6',size:40,align:'center'}),
- L('autoLab',25,227,112,35,T('autoLightCtrl'),NAME,{align:'left'}),
- B('autoOn',144,215,299,58,{img:()=>S.autoLight?'language_select':'language_unselect',text:T('defOn'),color:'#fff',size:24,click:'autoOn'}),
- B('autoOff',459,215,299,58,{img:()=>S.autoLight?'language_unselect':'language_select',text:T('defOff'),color:'#fff',size:24,click:'autoOff'}),
- L('resetLab',25,321,112,35,T('sysReset'),NAME,{align:'left'}),
- B('resetBtn',144,309,299,58,{bg:'#04856F',color:'#fff',size:24,text:T('reset'),click:'reset'})
+ L('autoLab',25,()=>S.language?205:227,112,()=>S.language?70:35,()=>T('autoLightCtrl'),NAME,{align:'left'}),
+ B('autoOn',144,215,299,58,{img:()=>S.autoLight?'language_select':'language_unselect',text:()=>T('defOn'),color:()=>S.autoLight?'#FFFFFF':'#BAC1CD',size:24,click:'autoOn'}),
+ B('autoOff',459,215,299,58,{img:()=>S.autoLight?'language_unselect':'language_select',text:()=>T('defOff'),color:()=>S.autoLight?'#BAC1CD':'#FFFFFF',size:24,click:'autoOff'}),
+ L('resetLab',25,321,112,35,()=>T('sysReset'),NAME,{align:'left'}),
+ B('resetBtn',144,309,299,58,{bg:'#04856F',color:'#fff',size:24,text:()=>T('reset'),click:'reset'})
 ];
 // 关于本机 GuiSystemAbout
 const SET_ABOUT=[
- L('fullVN',32,64,300,35,T('fullVer'),NAME,{align:'top'}),
+ L('fullVN',32,64,300,35,()=>T('fullVer'),NAME,{align:'top'}),
  L('fullVV',32,99,300,35,'V2.3.6.8',VAL,{align:'top'}),
- L('relVN',32,169,300,35,T('releaseVer'),NAME,{align:'top'}),
+ L('relVN',32,169,300,35,()=>T('releaseVer'),NAME,{align:'top'}),
  L('relVV',32,204,300,35,'V2.3.6',VAL,{align:'top'}),
- L('qtVN',383,64,250,35,T('qtVer'),NAME,{align:'top'}),
+ L('qtVN',383,64,250,35,()=>T('qtVer'),NAME,{align:'top'}),
  L('qtVV',383,99,250,35,'Qt 5.12.12',VAL,{align:'top'}),
- L('qtWN',383,169,250,35,T('qtWeb'),NAME,{align:'top'}),
+ L('qtWN',383,169,250,35,()=>T('qtWeb'),NAME,{align:'top'}),
  L('qtWV',383,204,250,35,'https://www.qt.io/',VAL,{align:'top'}),
- L('qtIN',722,64,460,80,T('qtInfo'),NAME,{align:'top'}),
+ L('qtIN',722,64,460,80,()=>T('qtInfo'),NAME,{align:'top'}),
  L('qtV1',722,144,460,35,'1. Qt Core',VAL),L('qtV2',722,187,460,35,'2. Qt GUI',VAL),L('qtV3',722,230,460,35,'3. Qt Widgets',VAL)
 ];
 // 工程登录 GuiLoginSettings（6位密码键盘）
@@ -200,7 +206,7 @@ const SET_LOGIN=[
  B('k9',666,210,139,76,{img:'key_normal',text:'9',color:'#fff',size:30,click:'pin9'}),
  B('k0',808,210,139,76,{img:'key_normal',text:'0',color:'#fff',size:30,click:'pin0'}),
  B('kDel',949,131,139,76,{img:'key_normal',click:'pinDel'}),
- B('kOk',949,210,139,76,{bg:'#04856F',color:'#fff',size:30,text:T('confirm'),click:'pinOk'})
+ B('kOk',949,210,139,76,{bg:'#04856F',color:'#fff',size:30,text:()=>T('confirm'),click:'pinOk'})
 ];
 
 // ---- 高级设置框架 GuiAdvancedSettings ----
@@ -211,64 +217,65 @@ const ADV_FRAME=[
  B('tabInfo',6,87,164,72,{click:'advTab1'}),
  B('tabDev',6,159,164,72,{click:'advTab2'}),
  B('tabTime',6,231,164,72,{click:'advTab3'}),
- L('lSoft',28,33,164,35,T('softVer'),{color:()=>S.sub.advanced===0?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
- L('lInfo',28,105,164,35,T('sysInfo'),{color:()=>S.sub.advanced===1?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
- L('lDev',28,177,164,35,T('devStatus'),{color:()=>S.sub.advanced===2?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
- L('lTime',28,249,164,35,T('timeSet'),{color:()=>S.sub.advanced===3?'#69D8C6':'#9CA4B3',size:24,align:'left'})
+ // 对照 AdvanceEntryLabelUpdate()：中文 (40,y,164,35) 24px；英文 (28,y-8,164,52) 20px
+ L('lSoft',()=>S.language?28:40,()=>S.language?25:33,164,()=>S.language?52:35,()=>T('softVer'),{color:()=>S.sub.advanced===0?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lInfo',()=>S.language?28:40,()=>S.language?97:105,164,()=>S.language?52:35,()=>T('sysInfo'),{color:()=>S.sub.advanced===1?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lDev',()=>S.language?28:40,()=>S.language?169:177,164,()=>S.language?52:35,()=>T('devStatus'),{color:()=>S.sub.advanced===2?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lTime',()=>S.language?28:40,()=>S.language?241:249,164,()=>S.language?52:35,()=>T('timeSet'),{color:()=>S.sub.advanced===3?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'})
 ];
 // 软件版本 GuiAdvancedSoftVersion（本机型 LUM220，无 STM32）
 const ADV_SOFT=[
- L('patchN',24,32,700,35,T('patch'),NAME,{align:'left'}), L('patchV',24,68,700,35,'V2.3.6.8',VAL,{align:'left'}),
+ L('patchN',24,32,700,35,()=>T('patch'),NAME,{align:'left'}), L('patchV',24,68,700,35,'V2.3.6.8',VAL,{align:'left'}),
  F('line1',24,119,1056,1,{bg:'#303640'}),
- L('mcuN',24,136,700,35,T('mcuFw'),NAME,{align:'left'}), L('mcuV',24,171,700,35,'V1.8.2 (E70)',VAL,{align:'left'}),
+ L('mcuN',24,136,700,35,()=>T('mcuFw'),NAME,{align:'left'}), L('mcuV',24,171,700,35,'V1.8.2 (E70)',VAL,{align:'left'}),
  F('line2',24,222,1056,1,{bg:'#303640'}),
- L('appN',24,239,700,35,T('app'),NAME,{align:'left'}), L('appV',24,274,700,35,'V2.3.6.8',VAL,{align:'left'}),
+ L('appN',24,239,700,35,()=>T('app'),NAME,{align:'left'}), L('appV',24,274,700,35,'V2.3.6.8',VAL,{align:'left'}),
  F('line3',24,325,1056,1,{bg:'#303640'}),
- L('osN',24,342,700,35,T('os'),NAME,{align:'left'}), L('osV',24,377,700,35,'ThreadX 6.1',VAL,{align:'left'}),
- L('scrN',24,445,700,35,T('screenFw'),NAME,{align:'left'}), L('scrV',24,480,700,35,'V1.2.0',VAL,{align:'left'}),
- B('upAll',880,32,200,70,{bg:'#04856F',color:'#fff',size:30,text:T('upgrade'),click:'upgradeAll'}),
- B('upApp',880,239,200,70,{bg:'#04856F',color:'#fff',size:30,text:T('upgrade'),click:'upgradeApp'}),
- B('upMcu',880,136,200,70,{bg:'#04856F',color:'#fff',size:30,text:T('upgrade'),click:'upgradeMcu'})
+ L('osN',24,342,700,35,()=>T('os'),NAME,{align:'left'}), L('osV',24,377,700,35,'ThreadX 6.1',VAL,{align:'left'}),
+ L('scrN',24,445,700,35,()=>T('screenFw'),NAME,{align:'left'}), L('scrV',24,480,700,35,'V1.2.0',VAL,{align:'left'}),
+ B('upAll',880,32,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeAll'}),
+ B('upApp',880,239,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeApp'}),
+ B('upMcu',880,136,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeMcu'})
 ];
 // 设备信息 GuiAdvancedSystemInfo
 const ADV_INFO=[
- L('ptN',48,37,300,35,T('productType'),NAME,{align:'top'}), L('ptV',48,72,300,35,'uSurgVision LUM 220',VAL),
- L('mtN',48,123,300,35,T('moduleType'),NAME,{align:'top'}), L('mtV',48,158,300,35,'LCDB-200',VAL),
- L('ipN',48,209,300,35,T('ip'),NAME,{align:'top'}), L('ipV',48,244,300,35,'192.168.1.100',VAL),
+ L('ptN',48,37,300,35,()=>T('productType'),NAME,{align:'top'}), L('ptV',48,72,300,35,'uSurgVision LUM 220',VAL),
+ L('mtN',48,123,300,35,()=>T('moduleType'),NAME,{align:'top'}), L('mtV',48,158,300,35,'LCDB-200',VAL),
+ L('ipN',48,209,300,35,()=>T('ip'),NAME,{align:'top'}), L('ipV',48,244,300,35,'192.168.1.100',VAL),
  F('vline',551,23,1,272,{img:'line'}),
- L('snN',600,37,300,35,T('hostSn'),NAME,{align:'top'}), L('snV',600,72,300,35,'LUM220-20261117-001',VAL),
- L('msnN',600,123,300,35,T('moduleSn'),NAME,{align:'top'}), L('msnV',600,158,300,35,'LCDB-20261117-0088',VAL)
+ L('snN',600,37,300,35,()=>T('hostSn'),NAME,{align:'top'}), L('snV',600,72,300,35,'LUM220-20261117-001',VAL),
+ L('msnN',600,123,300,35,()=>T('moduleSn'),NAME,{align:'top'}), L('msnV',600,158,300,35,'LCDB-20261117-0088',VAL)
 ];
 // 设备状态 GuiAdvancedDeviceStatus（PRODUCT_220）
 const st=(k)=>()=>String(S.dev[k]);
 const ADV_DEV=[
- L('ledTN',48,37,200,35,T('ledTemp'),NAME), L('ledTV',48,72,200,35,st('ledTemp'),VAL),
- L('ledPN',292,37,220,35,T('ledPowerP'),NAME), L('ledPV',292,72,220,35,()=>S.dev.ledPower+'%',VAL),
- L('ledUN',580,37,230,35,T('ledWork'),NAME), L('ledUV',580,72,230,35,()=>S.dev.ledUsed+' h',VAL),
- L('ledRN',858,37,170,35,T('ledRemain'),NAME), L('ledRV',858,72,170,35,()=>S.dev.ledRemain+' h',VAL),
- L('ld1TN',48,123,200,35,T('ld1Temp'),NAME), L('ld1TV',48,158,200,35,st('ld1Temp'),VAL),
- L('ld1PN',292,123,291,35,T('ld1PowerP'),NAME), L('ld1PV',292,158,150,35,()=>S.dev.ld1Power+'%',VAL),
- L('ld1UN',580,123,250,35,T('ld1Work'),NAME), L('ld1UV',580,158,250,35,()=>S.dev.ld1Used+' h',VAL),
- L('ld1RN',858,123,170,35,T('ld1Remain'),NAME), L('ld1RV',858,158,170,35,()=>S.dev.ld1Remain+' h',VAL),
- L('vcN',48,209,240,35,T('boardVC'),NAME), L('vcV',48,244,200,35,()=>S.dev.volt,VAL),
- L('duN',292,209,291,35,T('devUsed'),NAME), L('duV',292,244,291,35,()=>S.dev.devUsed+' h',VAL),
- L('plN',580,209,260,35,T('peakLow'),NAME), L('plV',580,244,200,35,()=>S.dev.peak,VAL),
- L('lpN',858,209,291,35,T('lowPower'),NAME),
+ L('ledTN',48,37,200,35,()=>T('ledTemp'),NAME), L('ledTV',48,72,200,35,st('ledTemp'),VAL),
+ L('ledPN',292,37,220,35,()=>T('ledPowerP'),NAME), L('ledPV',292,72,220,35,()=>S.dev.ledPower+'%',VAL),
+ L('ledUN',580,37,230,35,()=>T('ledWork'),NAME), L('ledUV',580,72,230,35,()=>S.dev.ledUsed+' h',VAL),
+ L('ledRN',858,37,170,35,()=>T('ledRemain'),NAME), L('ledRV',858,72,170,35,()=>S.dev.ledRemain+' h',VAL),
+ L('ld1TN',48,123,200,35,()=>T('ld1Temp'),NAME), L('ld1TV',48,158,200,35,st('ld1Temp'),VAL),
+ L('ld1PN',292,123,291,35,()=>T('ld1PowerP'),NAME), L('ld1PV',292,158,150,35,()=>S.dev.ld1Power+'%',VAL),
+ L('ld1UN',580,123,250,35,()=>T('ld1Work'),NAME), L('ld1UV',580,158,250,35,()=>S.dev.ld1Used+' h',VAL),
+ L('ld1RN',858,123,170,35,()=>T('ld1Remain'),NAME), L('ld1RV',858,158,170,35,()=>S.dev.ld1Remain+' h',VAL),
+ L('vcN',48,209,240,35,()=>T('boardVC'),NAME), L('vcV',48,244,200,35,()=>S.dev.volt,VAL),
+ L('duN',292,209,291,35,()=>T('devUsed'),NAME), L('duV',292,244,291,35,()=>S.dev.devUsed+' h',VAL),
+ L('plN',580,209,260,35,()=>T('peakLow'),NAME), L('plV',580,244,200,35,()=>S.dev.peak,VAL),
+ L('lpN',858,209,291,35,()=>T('lowPower'),NAME),
  B('lpBtn',858,254,67,32,{img:()=>S.lowPower?'radio_btn_on':'radio_btn_off',click:'lowPower'}),
- L('logExp',48,295,364,48,T('logExport'),NAME,{align:'left'}),
- B('logBtn',48,330,364,48,{bg:'rgba(4,133,111,.4)',color:'rgba(255,255,255,.4)',size:24,text:T('connectUSB')}),
- L('bmN',858,295,291,35,T('bootMode'),NAME),
+ L('logExp',48,295,364,48,()=>T('logExport'),NAME,{align:'left'}),
+ B('logBtn',48,330,364,48,{bg:'rgba(4,133,111,.4)',color:'rgba(255,255,255,.4)',size:24,text:()=>T('connectUSB')}),
+ L('bmN',858,295,291,35,()=>T('bootMode'),NAME),
  B('bmBtn',858,340,67,32,{img:()=>S.bootMode?'radio_btn_on':'radio_btn_off',click:'bootMode'}),
- L('calN',48,394,200,35,T('ld1Cal'),NAME), L('calV',48,429,200,35,'85 / 120 / 0',VAL),
- L('trN',580,394,271,35,T('autoTrans'),NAME), L('trV',580,429,271,35,'1250 / 980',VAL),
- L('cfgN',858,394,250,35,T('autoCfg'),NAME), L('cfgV',858,429,250,35,'1200 / 950',VAL)
+ L('calN',48,394,200,35,()=>T('ld1Cal'),NAME), L('calV',48,429,200,35,'85 / 120 / 0',VAL),
+ L('trN',580,394,271,35,()=>T('autoTrans'),NAME), L('trV',580,429,271,35,'1250 / 980',VAL),
+ L('cfgN',858,394,250,35,()=>T('autoCfg'),NAME), L('cfgV',858,429,250,35,'1200 / 950',VAL)
 ];
 // 时间设置 GuiAdvancedTime
 const ADV_TIME=[
  ...[0,1,2,3,4,5].map(i=>F('tf'+i,16+i*177,55,133,208,{img:'time_frame'})),
  B('confirm',1004,16,100,48,{img:'time_confirm',click:'timeConfirm'}),
- L('confirmL',1004,22,100,35,T('finish'),NAME,{align:'center'}),
- ...[T('year'),T('month'),T('day'),T('hour'),T('minute'),T('second')].map((lbl,i)=>
+ L('confirmL',1004,22,100,35,()=>T('finish'),NAME,{align:'center'}),
+ ...[()=>T('year'),()=>T('month'),()=>T('day'),()=>T('hour'),()=>T('minute'),()=>T('second')].map((lbl,i)=>
     L('unit'+i,157+i*177,142,24,35,lbl,{color:'#9CA4B3',size:24,align:'center'})),
  ...['2026','11','17','14','27','10'].map((v,i)=>L('tv'+i,16+i*177,90,133,60,v,{color:'#fff',size:44,align:'center'}))
 ];
@@ -276,19 +283,19 @@ const ADV_TIME=[
 // ---- 升级页 GuiAdvancedPackageUpgrade ----
 const UPGRADE=[
  F('bg',16,16,1248,302,FRAME),
- L('h1',40,32,320,35,T('swName'),NAME), L('h2',360,32,360,35,T('curVer'),NAME),
- L('h3',720,32,380,35,T('tgtVer'),NAME), L('h4',1100,32,300,35,T('desc'),NAME),
+ L('h1',40,32,320,35,()=>T('swName'),NAME), L('h2',360,32,360,35,()=>T('curVer'),NAME),
+ L('h3',720,32,380,35,()=>T('tgtVer'),NAME), L('h4',1100,32,300,35,()=>T('desc'),NAME),
  F('l1',40,83,1200,1,{bg:'#303640'}),
- L('p1n',40,100,320,35,T('bigPkg'),VAL), L('p1c',360,100,360,35,'V2.3.6.8',VAL),
+ L('p1n',40,100,320,35,()=>T('bigPkg'),VAL), L('p1c',360,100,360,35,'V2.3.6.8',VAL),
  L('p1t',720,100,380,35,'V2.4.0',HI), L('p1d',1100,100,300,35,'性能优化',VAL),
  F('l2',40,151,1200,1,{bg:'#303640'}),
- L('p2n',40,168,320,35,T('app'),VAL), L('p2c',360,168,360,35,'V2.3.6.8',VAL),
+ L('p2n',40,168,320,35,()=>T('app'),VAL), L('p2c',360,168,360,35,'V2.3.6.8',VAL),
  L('p2t',720,168,380,35,'V2.4.0',HI),
  F('l3',40,219,1200,1,{bg:'#303640'}),
- L('p3n',40,236,320,35,T('mcuFw'),VAL), L('p3c',360,236,360,35,'V1.8.2',VAL),
+ L('p3n',40,236,320,35,()=>T('mcuFw'),VAL), L('p3c',360,236,360,35,'V1.8.2',VAL),
  L('p3t',720,236,380,35,'V1.9.0',HI),
- L('notice',736,296,340,35,T('restart'),NAME,{align:'left'}),
- B('upBtn',1056,287,160,48,{bg:'#04856F',color:'#fff',size:26,text:T('upgrade'),click:'upgradeAll'})
+ L('notice',736,296,340,35,()=>T('restart'),NAME,{align:'left'}),
+ B('upBtn',1056,287,160,48,{bg:'#04856F',color:'#fff',size:26,text:()=>T('upgrade'),click:'upgradeAll'})
 ];
 
 // ============ 页面图层（ox/oy = 整体偏移；子内容 x+160） ============
@@ -300,9 +307,10 @@ const LAYERS={
               {ox:160,oy:98,scroll:'advanced',sub:()=>S.sub.advanced,ws:()=>[ADV_SOFT,ADV_INFO,ADV_DEV,ADV_TIME][S.sub.advanced]}],
   upgrade:   [{ox:0,oy:82,ws:UPGRADE}]
 };
+// 用函数而不是常量：切语言后必须重新求值
 const TABS={
-  settings:[T('general'),T('about'),T('engineer')],
-  advanced:[T('softVer'),T('sysInfo'),T('devStatus'),T('timeSet')]
+  settings:()=>[T('general'),T('about'),T('engineer')],
+  advanced:()=>[T('softVer'),T('sysInfo'),T('devStatus'),T('timeSet')]
 };
 // 子页对应真机 QScrollArea(0,16,1120,286)，内容帧可高于视口，靠滚动查看
 const SCROLL_VIEW={x:160,y:98,w:1120,h:286};
@@ -312,13 +320,13 @@ function layerScroll(layer){
   const i=typeof layer.sub==='function'?layer.sub():0;
   return S.scroll[layer.scroll][i]||0;
 }
-function maxScroll(ws){return Math.max(0,ws.reduce((m,w)=>Math.max(m,w.y+w.h),0)-SCROLL_VIEW.h);}
+function maxScroll(ws){return Math.max(0,ws.reduce((m,w)=>Math.max(m,R(w.y)+R(w.h)),0)-SCROLL_VIEW.h);}
 
 // ============ 绘制引擎 ============
 const canvas=document.getElementById('screen'),ctx=canvas.getContext('2d');
 function rr(x,y,w,h,r){r=r||0;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
-function absXY(w,map){let x=w.x,y=w.y,p=w.p;while(p){const pw=map[p];if(!pw)break;x+=pw.x;y+=pw.y;p=pw.p;}return[x,y];}
+function absXY(w,map){let x=R(w.x),y=R(w.y),p=w.p;while(p){const pw=map[p];if(!pw)break;x+=R(pw.x);y+=R(pw.y);p=pw.p;}return[x,y];}
 function drawTicks(ox,oy){
  const bx=139+ox,by=220+oy,bw=680,bh=42,cy=by+bh/2;
  ctx.save();ctx.fillStyle='#1E2229';rr(bx,by,bw,bh,6);ctx.fill();
@@ -329,7 +337,7 @@ function drawTicks(ox,oy){
  ctx.moveTo(px-9,by-2);ctx.lineTo(px+9,by-2);ctx.lineTo(px,by+12);ctx.closePath();ctx.fill();ctx.restore();
 }
 function drawWidget(w,map,ox,oy){
- const [ax,ay]=absXY(w,map),x=ax+ox,y=ay+oy,cw=w.w,ch=w.h;
+ const [ax,ay]=absXY(w,map),x=ax+ox,y=ay+oy,cw=R(w.w),ch=R(w.h);
  if(w.t==='frame'){
    if(w.bg){ctx.fillStyle=R(w.bg);rr(x,y,cw,ch,w.radius||0);ctx.fill();}
    if(w.border){ctx.strokeStyle=R(w.border);ctx.lineWidth=.5;rr(x,y,cw,ch,w.radius||0);ctx.stroke();}
@@ -338,13 +346,16 @@ function drawWidget(w,map,ox,oy){
    if(w.bg){ctx.fillStyle=R(w.bg);rr(x,y,cw,ch,w.radius||6);ctx.fill();}
    if(w.border){ctx.strokeStyle=R(w.border);ctx.lineWidth=.5;rr(x,y,cw,ch,w.radius||6);ctx.stroke();}
    if(w.img){const n=R(w.img);if(n){ctx.save();if(w.op!==undefined)ctx.globalAlpha=R(w.op);img(n,x,y,cw,ch);ctx.restore();}}
-   if(w.text){const tx=R(w.text);ctx.fillStyle=R(w.color)||'#fff';ctx.font=`500 ${w.size||24}px "Source Han Sans CN","Microsoft YaHei",sans-serif`;
-     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(tx),x+cw/2,y+ch/2+1);}
+   if(w.text){const tx=R(w.text);ctx.fillStyle=R(w.color)||'#fff';
+     const sz=R(w.size)||24;ctx.font=`500 ${sz}px "Source Han Sans CN","Microsoft YaHei",sans-serif`;
+     ctx.textAlign='center';ctx.textBaseline='middle';
+     const bl=String(tx).split('\n'),blh=sz*1.15;
+     bl.forEach((ln,i)=>ctx.fillText(ln,x+cw/2,y+ch/2+(i-(bl.length-1)/2)*blh+1));}
  } else if(w.t==='label'){
    if(w.img){const n=R(w.img);if(n){ctx.save();if(w.op!==undefined)ctx.globalAlpha=R(w.op);img(n,x,y,cw,ch);ctx.restore();}}
    const tx=R(w.text);
    if(tx!==undefined&&tx!==''){
-     const lines=String(tx).split('\n'),sz=w.size||24;
+     const lines=String(tx).split('\n'),sz=R(w.size)||24;
      ctx.fillStyle=R(w.color)||'#fff';ctx.font=`400 ${sz}px "Source Han Sans CN","Microsoft YaHei",sans-serif`;
      ctx.textBaseline=w.align==='top'?'top':'middle';
      const lh=sz*1.15;
@@ -404,9 +415,9 @@ function buildHot(){
    let y=ay+layer.oy;
    if(layer.scroll){
      y-=layerScroll(layer);
-     if(y+w.h<=SCROLL_VIEW.y||y>=SCROLL_VIEW.y+SCROLL_VIEW.h)return;
+     if(y+R(w.h)<=SCROLL_VIEW.y||y>=SCROLL_VIEW.y+SCROLL_VIEW.h)return;
    }
-   hot.push({id:w.id,click:w.click,x:ax+layer.ox,y,w:w.w,h:w.h});});
+   hot.push({id:w.id,click:w.click,x:ax+layer.ox,y,w:R(w.w),h:R(w.h)});});
  });
  hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:0,y:0,w:230,h:96});
 }
@@ -428,10 +439,10 @@ function act(c){
   case 'goHome':S.page='home';log('HomeBtnClicked → 主界面');break;
   case 'setTab0':case 'setTab1':case 'setTab2':
    S.sub.settings=+c.slice(-1);S.scroll.settings[S.sub.settings]=0;
-   log(`设置页 tab → ${TABS.settings[S.sub.settings]}`);break;
+   log(`设置页 tab → ${TABS.settings()[S.sub.settings]}`);break;
   case 'advTab0':case 'advTab1':case 'advTab2':case 'advTab3':
    S.sub.advanced=+c.slice(-1);S.scroll.advanced[S.sub.advanced]=0;
-   log(`高级设置 tab → ${TABS.advanced[S.sub.advanced]}`);break;
+   log(`高级设置 tab → ${TABS.advanced()[S.sub.advanced]}`);break;
   case 'langZh':S.language=0;log('语言 → 简体中文');syncUI();break;
   case 'langEn':S.language=1;log('Language → English');syncUI();break;
   case 'reset':log('系统重置（演示）','warn');break;
@@ -465,7 +476,7 @@ function updateStat(){
 function updateNav(){
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===S.page));
  const g=document.getElementById('subGrp');g.innerHTML='<span class="lab">子页</span>';
- if(TABS[S.page])TABS[S.page].forEach((t,i)=>{
+ if(TABS[S.page])TABS[S.page]().forEach((t,i)=>{
   const b=document.createElement('button');b.className='btn'+(S.sub[S.page]===i?' active':'');
   b.textContent=t.replace('\n','');b.onclick=()=>{S.sub[S.page]=i;S.scroll[S.page][i]=0;draw();updateNav();log(`切换到 ${t.replace('\n','')}`);};g.appendChild(b);
  });

@@ -61,6 +61,19 @@
 
 ## 更新日志
 
+### 2026-11-18 10:10 — 语言切换按 IMX 源码重做（按钮互斥 / 中英文布局）
+- **Bug**：点 English 后「简体中文」和「English」两个都高亮
+- **根因**：`chBtn` 的选中底图写死成 `language_select`，永远高亮。源码 `EnSelectButtonSlot()` 是两个按钮各设一次：一个 SELECT、另一个必然 UNSELECT
+- **更严重的问题**：控件数组里的 `T('xxx')` 在模块加载时就求值完成，切语言后标签文字根本不刷新。现已全部改为 `()=>T('xxx')` 动态求值（72 处），`TABS` 也改成函数
+- **按源码补齐的细节**：
+  - 选中/未选中文字色 `#FFFFFF` / `#BAC1CD`（原来写死 `#fff`）
+  - `UpdateLanguage()` 会重排 label：英文 `Screen\nBrightness` 用 `(25,119,120,70)`，中文用 `(25,141,112,35)`
+  - `AdvanceEntryLabelUpdate()`：工程模式 tab 中文 `(40,y,164,35)` 24px，英文 `(28,y-8,164,52)` 20px
+  - 按钮文字支持换行（`Software\nVersion` 这类 tab）
+  - 控件几何值支持函数，`maxScroll` / `buildHot` 同步走 `R()` 求值
+- **语言表按 `board/inc/gui_language.h` 全面校对**：`导光束→LG`、`主机→EP`、`QT官方网址→QT Official Website`、`设备发布版本→Device Release Version`、`LED峰值/低功耗系数→LED Peak/Low-power Factor` 等
+- **验证**：`verify_3dui` 177 fillText 零异常、全交互 PASS；`verify_ui` 180 控件 / 1986 fillText / anomalies 为空
+
 ### 2026-11-18 09:52 — 真凶：跨域图片污染 canvas（根治屏幕不刷新）
 - **报错**：`Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The canvas has been tainted by cross-origin data.`
 - **根因**：UI 图标以 `./ui_assets/*.png` 加载后被 `drawImage` 到 2D canvas，canvas 随即被标记 **tainted**。此后 `getImageData()` 与 WebGL `texImage2D()` 全部被安全策略拒绝 —— 屏幕纹理从图标加载完成那一刻起就再也没法更新，画面永远冻在旧页
