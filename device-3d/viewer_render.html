@@ -680,6 +680,8 @@ function makeScreen(){
   UI.init(c,()=>{
     screenDirty=true;
     screenTexture.needsUpdate=true;
+    // 保底：材质贴图若因任何原因脱钩，这里重新绑一次
+    try{if(screen&&screen.material&&screen.material.map!==screenTexture){screen.material.map=screenTexture;screen.material.needsUpdate=true;}}catch(_){}
     // 主动渲染一帧：预览面板被遮挡/后台时 rAF 会被浏览器节流甚至暂停，
     // 只靠 requestAnimationFrame 循环会导致纹理改了却没人上传，屏幕停在旧页面
     try{renderer.render(scene,camera);}catch(_){}
