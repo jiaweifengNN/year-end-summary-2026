@@ -68,17 +68,17 @@ const HW = W/2, HD = D/2, HH = H/2;
 // ---------- 六个面配置：照片 + 裁切区域(源图百分比, 用于去掉背景) ----------
 // crop: [left%, top%, width%, height%]；先按此区域裁出设备面，再铺满该面
 const FACES = [
-  { key:'front',  img:'photos/01_光源主机/15669_正面开机显示.jpg', crop:[0, 34, 93, 35],
+  { key:'front',  img:'images/photos/01_光源主机/15669_正面开机显示.jpg', crop:[0, 34, 93, 35],
     w:W, h:H, tf:`rotateY(0deg) translateZ(${HD}px)` },
-  { key:'back',   img:'photos/01_光源主机/15668_背面清晰版.jpg',   crop:[0, 28, 100, 38],
+  { key:'back',   img:'images/photos/01_光源主机/15668_背面清晰版.jpg',   crop:[0, 28, 100, 38],
     w:W, h:H, tf:`rotateY(180deg) translateZ(${HD}px)` },
-  { key:'right',  img:'photos/01_光源主机/15667_侧面B.jpg',        crop:[4, 33, 94, 34],
+  { key:'right',  img:'images/photos/01_光源主机/15667_侧面B.jpg',        crop:[4, 33, 94, 34],
     w:D, h:H, tf:`rotateY(90deg) translateZ(${HW}px)` },
-  { key:'left',   img:'photos/01_光源主机/15666_侧面A.jpg',        crop:[4, 33, 94, 34],
+  { key:'left',   img:'images/photos/01_光源主机/15666_侧面A.jpg',        crop:[4, 33, 94, 34],
     w:D, h:H, tf:`rotateY(-90deg) translateZ(${HW}px)` },
-  { key:'top',    img:'photos/01_光源主机/15661_顶部.jpg',         crop:[15, 2, 74, 94],
+  { key:'top',    img:'images/photos/01_光源主机/15661_顶部.jpg',         crop:[15, 2, 74, 94],
     w:W, h:D, tf:`rotateX(90deg) translateZ(${HH}px)` },
-  { key:'bottom', img:'photos/01_光源主机/15665_底部.jpg',         crop:[12, 3, 76, 94],
+  { key:'bottom', img:'images/photos/01_光源主机/15665_底部.jpg',         crop:[12, 3, 76, 94],
     w:W, h:D, tf:`rotateX(-90deg) translateZ(${HH}px)` },
 ];
 

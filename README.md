@@ -61,6 +61,17 @@
 
 ## 更新日志
 
+### 2026-11-18 15:30 — 图片统一收拢到 `device-3d/images/`
+- **动因**：`device-3d/` 根目录混着 84 张图片（渲染截图、验证截图、参考图）和代码，翻起来费劲
+- **新结构**：`images/ui/`（53 图标）、`images/photos/`（15 实拍）、`images/preview/`（12 渲染输出）、`images/validate/`（3 验证）、`images/reference/`（1 早期参考图）。全部用 `git mv` 搬迁，**保留历史**
+- **同步改掉的代码引用**（改漏一处页面就白屏）：
+  - `build_assets.py`：`ASSETS = ROOT / "images" / "ui"`
+  - `viewer_render.html`、`ui_sim.html` 及两个 `.golden` 副本：`const ASSET='./images/ui/';`
+  - `viewer_tex.html`：6 处 `photos/01_光源主机/...` → `images/photos/01_光源主机/...`
+  - `device-3d/README.md`：目录树与全部路径描述
+- **`ui_assets_embed.js` 留在根目录**：它是代码产物不是图片。重跑 `build_assets.py` 输出 **53 张图 / 683512 字节 / md5 完全不变**，证明搬迁没丢图
+- **验证**：6 个页面逐个加载，零 404（只剩浏览器自动请求的 `favicon.ico`）；53 张图标 + 6 张实拍全部 200；`verify_3dui` 179 fillText 零异常、`verify_ui` missingImages 空
+
 ### 2026-11-18 14:40 — 定稿黄金版（tag `viewer-render-golden-20261118`）
 - **存档**：`device-3d/viewer_render.golden.html`、`device-3d/ui_sim.golden.html`，与 `viewer_render.html` 内容完全一致（md5 已核对）。改崩了直接 `cp *.golden.html` 覆盖回对应文件即可
 - **本版包含**：光源主机 PBR 程序化渲染（按 8 张实物照片校准）＋ IMX 上位机界面 1:1 复刻（4 顶层页 / 3 设置子页 / 4 高级子页）＋ 3D 屏幕可点击交互与出光联动
@@ -112,11 +123,11 @@
 
 ### 2026-11-18 09:52 — 真凶：跨域图片污染 canvas（根治屏幕不刷新）
 - **报错**：`Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The canvas has been tainted by cross-origin data.`
-- **根因**：UI 图标以 `./ui_assets/*.png` 加载后被 `drawImage` 到 2D canvas，canvas 随即被标记 **tainted**。此后 `getImageData()` 与 WebGL `texImage2D()` 全部被安全策略拒绝 —— 屏幕纹理从图标加载完成那一刻起就再也没法更新，画面永远冻在旧页
+- **根因**：UI 图标以 `./ui_assets/*.png`（现为 `./images/ui/*.png`）加载后被 `drawImage` 到 2D canvas，canvas 随即被标记 **tainted**。此后 `getImageData()` 与 WebGL `texImage2D()` 全部被安全策略拒绝 —— 屏幕纹理从图标加载完成那一刻起就再也没法更新，画面永远冻在旧页
 - 这解释了之前所有无效尝试：改 `needsUpdate`、关 mipmap、强制渲染、校验 `map` 绑定，全部作用在「上传之后」的环节，而上传本身已经被拒绝
 - **修复**：新增 `build_assets.py`，把 53 张图标内联成 `ui_assets_embed.js`（data URL，683KB）。data URL 永远不会污染 canvas
 - 图片加载改成优先取 `window.UI_ASSETS[n]`，取不到才回退网络路径
-- 后续更新图标：把 PNG 放进 `ui_assets/`，执行 `python build_assets.py` 重新生成
+- 后续更新图标：把 PNG 放进 `images/ui/`（原 `ui_assets/`，2026-11-18 15:30 已搬迁），执行 `python build_assets.py` 重新生成
 
 ### 2026-11-18 09:45 — 屏幕纹理改走 CPU 通道（DataTexture）
 - **现象**：右下角画布镜像已是设置页、HUD 显示 `page settings / tex 递增 / map:ok`，但 3D 屏幕画面仍停在主界面

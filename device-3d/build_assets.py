@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 ui_assets/*.png 内联成 ui_assets_embed.js（data URL）。
+"""把 images/ui/*.png 内联成 ui_assets_embed.js（data URL）。
 
 为什么要内联：
     跨域图片一旦被 drawImage 到 2D canvas，该 canvas 就被标记为 tainted，
@@ -14,7 +14,7 @@ import base64
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent
-ASSETS = ROOT / "ui_assets"
+ASSETS = ROOT / "images" / "ui"
 OUT = ROOT / "ui_assets_embed.js"
 
 def main():
