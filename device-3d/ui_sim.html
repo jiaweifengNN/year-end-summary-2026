@@ -285,13 +285,15 @@ const ADV_DEV=[
  L('lpN',858,209,291,35,()=>T('lowPower'),NAME),
  // 真机分两层：底槽 radio_btn.png(67x32) + 圆点 radio_btn_on/off.png(24x24)
  L('lpTrack',858,254,67,32,'',{img:'radio_btn'}),
- L('lpDot',862,258,24,24,'',{img:()=>S.lowPower?'radio_btn_on':'radio_btn_off'}),
+ // 真机 McuLowPowerModeSlot：ON → radio_btn_on.png 且 setGeometry(897, y)；OFF → 862
+ L('lpDot',()=>S.lowPower?897:862,258,24,24,'',{img:()=>S.lowPower?'radio_btn_on':'radio_btn_off'}),
  B('lpBtn',858,254,67,32,{click:'lowPower'}),
  L('logExp',48,295,364,48,()=>T('logExport'),NAME,{align:'left'}),
  B('logBtn',48,330,364,48,{bg:'rgba(4,133,111,.4)',color:'rgba(255,255,255,.4)',size:24,text:()=>T('connectUSB')}),
  L('bmN',858,295,291,35,()=>T('bootMode'),NAME),
  L('bmTrack',858,340,67,32,'',{img:'radio_btn'}),
- L('bmDot',862,344,24,24,'',{img:()=>S.bootMode?'radio_btn_on':'radio_btn_off'}),
+ // 真机 McuBootModeSlot：ON → x=897；OFF → x=862
+ L('bmDot',()=>S.bootMode?897:862,344,24,24,'',{img:()=>S.bootMode?'radio_btn_on':'radio_btn_off'}),
  B('bmBtn',858,340,67,32,{click:'bootMode'}),
  L('calN',48,394,200,35,()=>T('ld1Cal'),NAME), L('calV',48,429,200,35,'85 / 120 / 0',VAL),
  L('trN',580,394,271,35,()=>T('autoTrans'),NAME), L('trV',580,429,271,35,'1250 / 980',VAL),
