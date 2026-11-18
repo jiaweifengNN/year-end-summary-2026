@@ -40,6 +40,8 @@
             pointer-events:none; }
   #mirror.hide { display:none; }
 </style>
+<!-- 界面图标内联为 data URL：跨域图片会污染 2D canvas，导致纹理无法读取 -->
+<script src="./ui_assets_embed.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -239,7 +241,15 @@ const IMG_LIST=['auto_bkg','navigation_bar','bottom_bkg_normal','light_on','ligh
  'setting','back','lamp_life_warning','tab1','tab2','tab3','advance_tab1','advance_tab2','advance_tab3',
  'advance_tab4','line','time_frame','time_confirm','language_select','language_unselect',
  'password_input_right','password_cancel','key_normal','key_press','radio_btn_on','radio_btn_off','radio_btn'];
-IMG_LIST.forEach(n=>{const im=new Image();im.onload=()=>draw();im.src=ASSET+n+'.png';IMG[n]=im;});
+IMG_LIST.forEach(n=>{
+  const im=new Image();
+  im.onload=()=>draw();
+  // 优先用内联 data URL：跨域图片会污染 2D canvas，一旦污染，
+  // getImageData / texImage2D 会被安全策略拒绝，屏幕纹理就再也刷不动了
+  const inl=window.UI_ASSETS&&window.UI_ASSETS[n];
+  im.src=inl||(ASSET+n+'.png');
+  IMG[n]=im;
+});
 function img(n,x,y,w,h){const im=IMG[n];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w||im.width,h||im.height);}
 const R=(v)=>typeof v==='function'?v():v;
 

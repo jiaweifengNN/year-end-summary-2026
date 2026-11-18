@@ -61,6 +61,14 @@
 
 ## 更新日志
 
+### 2026-11-18 09:52 — 真凶：跨域图片污染 canvas（根治屏幕不刷新）
+- **报错**：`Failed to execute 'getImageData' on 'CanvasRenderingContext2D': The canvas has been tainted by cross-origin data.`
+- **根因**：UI 图标以 `./ui_assets/*.png` 加载后被 `drawImage` 到 2D canvas，canvas 随即被标记 **tainted**。此后 `getImageData()` 与 WebGL `texImage2D()` 全部被安全策略拒绝 —— 屏幕纹理从图标加载完成那一刻起就再也没法更新，画面永远冻在旧页
+- 这解释了之前所有无效尝试：改 `needsUpdate`、关 mipmap、强制渲染、校验 `map` 绑定，全部作用在「上传之后」的环节，而上传本身已经被拒绝
+- **修复**：新增 `build_assets.py`，把 53 张图标内联成 `ui_assets_embed.js`（data URL，683KB）。data URL 永远不会污染 canvas
+- 图片加载改成优先取 `window.UI_ASSETS[n]`，取不到才回退网络路径
+- 后续更新图标：把 PNG 放进 `ui_assets/`，执行 `python build_assets.py` 重新生成
+
 ### 2026-11-18 09:45 — 屏幕纹理改走 CPU 通道（DataTexture）
 - **现象**：右下角画布镜像已是设置页、HUD 显示 `page settings / tex 递增 / map:ok`，但 3D 屏幕画面仍停在主界面
 - **判断**：`draw()` 与材质绑定都正常，卡在 canvas→GPU 的纹理上传环节；本地（swiftshader 与真实 GPU）均无法复现，属真实浏览器硬件加速 canvas 环境特有
