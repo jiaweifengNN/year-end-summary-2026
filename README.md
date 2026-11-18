@@ -61,6 +61,13 @@
 
 ## 更新日志
 
+### 2026-11-18 09:45 — 屏幕纹理改走 CPU 通道（DataTexture）
+- **现象**：右下角画布镜像已是设置页、HUD 显示 `page settings / tex 递增 / map:ok`，但 3D 屏幕画面仍停在主界面
+- **判断**：`draw()` 与材质绑定都正常，卡在 canvas→GPU 的纹理上传环节；本地（swiftshader 与真实 GPU）均无法复现，属真实浏览器硬件加速 canvas 环境特有
+- **修复**：`CanvasTexture` → `DataTexture`。每帧 `ctx.getImageData()` 读出像素、手动翻转行序写入缓冲区再上传，完全绕开驱动对 canvas 的读取缓存
+- 配套：`willReadFrequently:true` 强制 2D canvas 走 CPU 路径；`generateMipmaps=false` + `LinearFilter`（1280×400 非 2 的幂，动态纹理不该建 mipmap）
+- 新增右下角画布镜像窗 + 状态 HUD（`page / tex 版本 / 帧号 / map 绑定`），按 **H** 隐藏，用于快速区分「画布画错」与「渲染没跟上」
+
 ### 2026-11-18 09:35 — 屏幕纹理不刷新根治（toast 弹了但界面不跳转）
 - **现象**：点左上角设置，toast 已显示 `MenuBtnClicked → 设置页`，但屏幕画面仍停在主界面
 - **根因**：`S.page` 已切换、`texture.needsUpdate` 已置位，但**依赖 rAF 的渲染循环被浏览器节流/暂停**（预览面板被遮挡或后台时常见），纹理改完没人提交给 GPU，画面就冻在旧页
