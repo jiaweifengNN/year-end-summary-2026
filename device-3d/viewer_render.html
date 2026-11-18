@@ -31,6 +31,10 @@
              opacity:0; transition:opacity .18s; pointer-events:none; white-space:nowrap; z-index:10; }
   #uiToast.show { opacity:1; }
   #uiToast.warn { background:rgba(227,103,50,.94); }
+  #hud { position:absolute; bottom:12px; right:12px; z-index:12; font:12px/1.5 Consolas,monospace;
+         color:#9fe3d3; background:rgba(0,0,0,.55); border:1px solid rgba(105,216,198,.35);
+         border-radius:6px; padding:6px 10px; pointer-events:none; white-space:pre; }
+  #hud.hide { display:none; }
 </style>
 <script type="importmap">
 {
@@ -54,6 +58,7 @@
   </div>
   <div id="hint">左键拖动：绕中心旋转（四向360°）<br>右键拖动：平移　·　滚轮：缩放<br>屏幕可点击：光源/亮度/设置　·　屏幕内滚轮：翻子页</div>
   <div id="uiToast"></div>
+  <div id="hud">UI —</div>
   <div id="status">模型渲染中…</div>
 
 <script type="module">
@@ -547,6 +552,7 @@ function statusBox(x,y,w,label,ok){
  ctx.fillText(label,x+16,y+21);img(ok?'success':'warning',x+w-28,y+10,20,20);
 }
 function draw(){
+ try{
  ctx.clearRect(0,0,1280,400);
  if(IMG.auto_bkg&&IMG.auto_bkg.complete)img('auto_bkg',0,0,1280,400);
  else{ctx.fillStyle='#13151A';ctx.fillRect(0,0,1280,400);}
@@ -562,6 +568,11 @@ function draw(){
    }
  });
  updateStat();
+ }catch(err){
+   // 单个控件出错不能拖累整页刷新，否则画面会停在旧页
+   try{onLog('绘制异常 '+(err&&err.message||err),'warn');}catch(_){}
+ }
+ // 无论成败都要通知纹理刷新，保证屏幕与状态机一致
  onChange();
 }
 // ============ 命中 ============
@@ -615,7 +626,17 @@ function act(c){
  if(/^pin[0-9]$/.test(c)&&S.pin.length<6)S.pin+=c.slice(-1);
  draw();buildHot();updateNav();
 }
-function click(px,py){const h=hit(px,py);if(h){log(`点击 ${h.id} @(${px|0},${py|0})`);act(h.click);return true;}return false;}
+let navLockAt=0, navLockAct='';
+function click(px,py){
+ const h=hit(px,py);if(!h)return false;
+ const now=performance.now();
+ // 导航类点击防抖：避免一次点击被派发成两下，进设置后又被立刻弹回主界面
+ if(h.click==='goSettings'||h.click==='goHome'){
+  if(h.click===navLockAct&&now-navLockAt<400)return true;
+  navLockAct=h.click;navLockAt=now;
+ }
+ log(`点击 ${h.id} @(${px|0},${py|0})`);act(h.click);return true;
+}
 function wheel(delta){
  const layer=LAYERS[S.page].find(l=>l.scroll);if(!layer)return false;
  const ws=resolvedWs(layer),i=typeof layer.sub==='function'?layer.sub():0,arr=S.scroll[layer.scroll];
@@ -651,12 +672,18 @@ function toast(msg,cls){const el=document.getElementById('uiToast');if(!el)retur
 // ---------- 触摸屏（Canvas 绘制开机 UI） ----------
 function roundRect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fill();}
 function circle(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);}
-let screenTexture=null;
+let screenTexture=null, screenDirty=false;
 function makeScreen(){
   const c=document.createElement('canvas'); c.width=1280; c.height=400;
   screenTexture=new THREE.CanvasTexture(c);
   screenTexture.colorSpace=THREE.SRGBColorSpace; screenTexture.anisotropy=8;
-  UI.init(c,()=>{screenTexture.needsUpdate=true;},toast);
+  UI.init(c,()=>{
+    screenDirty=true;
+    screenTexture.needsUpdate=true;
+    // 主动渲染一帧：预览面板被遮挡/后台时 rAF 会被浏览器节流甚至暂停，
+    // 只靠 requestAnimationFrame 循环会导致纹理改了却没人上传，屏幕停在旧页面
+    try{renderer.render(scene,camera);}catch(_){}
+  },toast);
   return screenTexture;
 }
 const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.24,0.74),
@@ -942,6 +969,7 @@ function applyCam(){
                       t.y+radius*Math.cos(ph),
                       t.z+radius*Math.sin(ph)*Math.cos(th));
   camera.lookAt(t);
+  renderNow();
 }
 // 初始斜俯视
 thetaUser=28; phiAccum=62; applyCam();
@@ -999,7 +1027,23 @@ document.getElementById('btnSpin').onclick=e=>{spin=!spin;e.target.classList.tog
   if(spin){const loop=()=>{if(!spin)return;thetaUser+=0.4;applyCam();raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);}else cancelAnimationFrame(raf);};
 
 // 渲染循环
-function tick(){ renderer.render(scene,camera); requestAnimationFrame(tick); }
+function renderNow(){
+  const t=performance.now(), last=renderNow._last||0;
+  if(t-last<12)return;
+  renderNow._last=t;
+  try{renderer.render(scene,camera);}catch(_){}
+}
+let frameNo=0, hudT=0;
+const hudEl=document.getElementById('hud');
+function tick(){
+  frameNo++;
+  // 脏标记兜底：确保上一帧画布改动一定在本帧渲染前提交给 GPU
+  if(screenDirty&&screenTexture){screenTexture.needsUpdate=true;screenDirty=false;}
+  renderer.render(scene,camera);
+  renderNow._last=performance.now();
+  if(hudEl&&(frameNo%10===0)){hudEl.textContent=`page ${UI.S.page}  tex v${screenTexture?screenTexture.version:-1}  f${frameNo}`;}
+  requestAnimationFrame(tick); }
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')hudEl&&hudEl.classList.toggle('hide');});
 syncLightFX();
 tick();
 document.getElementById('status').style.display='none';
@@ -1010,7 +1054,7 @@ window.__reset=()=>{thetaUser=0;phiAccum=90;radius=9.5;target.set(0,0,0);applyCa
 window.__focus=(x,y,z,th,ph,r)=>{target.set(x,y,z);thetaUser=th;phiAccum=ph;if(r)radius=r;applyCam();};
 window.__uiState=()=>JSON.parse(JSON.stringify(UI.S));
 window.__uiDraw=()=>UI.draw();
-window.__screenPoint=(u,v)=>{screen.updateMatrixWorld(true);camera.updateMatrixWorld(true);const p=new THREE.Vector3((u-0.5)*2.24,(v-0.5)*0.74,0);screen.localToWorld(p);p.project(camera);const r=cv.getBoundingClientRect();return{x:r.left+(p.x+1)/2*r.width,y:r.top+(1-p.y)/2*r.height};};
+window.__screenPoint=(u,v)=>{scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const p=new THREE.Vector3((u-0.5)*2.24,(v-0.5)*0.74,0);screen.localToWorld(p);p.project(camera);const r=cv.getBoundingClientRect();return{x:r.left+(p.x+1)/2*r.width,y:r.top+(1-p.y)/2*r.height};};
 window.__screenClick=(px,py)=>{UI.click(px,py);syncLightFX();};
 window.__uiGoto=(page,sub)=>{UI.S.page=page;if(page==='settings'&&sub!==undefined)UI.S.sub.settings=sub;
   if(page==='advanced'&&sub!==undefined)UI.S.sub.advanced=sub;UI.draw();UI.buildHot();};
