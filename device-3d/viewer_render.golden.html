@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
 <title>光源主机 · 3D 渲染模型</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -25,7 +26,22 @@
   .btn:hover { background:#ff6b35; border-color:transparent; }
   .btn.on { background:#ff6b35; border-color:transparent; font-weight:700; }
   #status { top:50%; left:50%; transform:translate(-50%,-50%); font-size:13px; color:#9a9ab8; }
+  #uiToast { position:absolute; top:22px; left:50%; transform:translateX(-50%); padding:10px 18px;
+             background:rgba(4,133,111,.92); color:#fff; border-radius:10px; font-size:13px;
+             opacity:0; transition:opacity .18s; pointer-events:none; white-space:nowrap; z-index:10; }
+  #uiToast.show { opacity:1; }
+  #uiToast.warn { background:rgba(227,103,50,.94); }
+  #hud { position:absolute; bottom:12px; right:12px; z-index:12; font:12px/1.5 Consolas,monospace;
+         color:#9fe3d3; background:rgba(0,0,0,.55); border:1px solid rgba(105,216,198,.35);
+         border-radius:6px; padding:6px 10px; pointer-events:none; white-space:pre; }
+  #hud.hide { display:none; }
+  #mirror { position:absolute; bottom:44px; right:12px; width:400px; height:125px; z-index:12;
+            border:1px solid rgba(105,216,198,.35); border-radius:6px; background:#000;
+            pointer-events:none; }
+  #mirror.hide { display:none; }
 </style>
+<!-- 界面图标内联为 data URL：跨域图片会污染 2D canvas，导致纹理无法读取 -->
+<script src="./ui_assets_embed.js"></script>
 <script type="importmap">
 {
   "imports": {
@@ -46,7 +62,10 @@
     <button class="btn" id="btnSpin">自动旋转</button>
     <button class="btn" id="btnReset">复位</button>
   </div>
-  <div id="hint">左键拖动：绕中心旋转（四向360°）<br>右键拖动：平移　·　滚轮：缩放</div>
+  <div id="hint">左键拖动：绕中心旋转（四向360°）<br>右键拖动：平移　·　滚轮：缩放<br>屏幕可点击：光源/亮度/设置　·　屏幕内滚轮：翻子页</div>
+  <div id="uiToast"></div>
+  <div id="hud">UI —</div>
+  <canvas id="mirror" width="800" height="250"></canvas>
   <div id="status">模型渲染中…</div>
 
 <script type="module">
@@ -182,6 +201,37 @@ const pHole = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.12,32),
 pHole.rotation.x=Math.PI/2; pHole.position.z=0.02;
 port.add(portOuter,portRing,portThread,pHole);
 port.position.set(-W/2+1.28, 0.0, panelZ+0.05); device.add(port);
+// 导光束出光特效（由屏幕光源开关状态驱动）
+const beamMat=new THREE.MeshBasicMaterial({color:0xffddaa,transparent:true,opacity:0,
+  blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const beam=new THREE.Mesh(new THREE.ConeGeometry(0.085,1.5,32,1,true),beamMat);
+beam.rotation.x=Math.PI/2; beam.position.set(port.position.x,port.position.y,panelZ+0.05+0.75); device.add(beam);
+const portLight=new THREE.PointLight(0xffd6a0,0,2.2);
+portLight.position.set(port.position.x,port.position.y,panelZ+0.22); device.add(portLight);
+// 出光强弱跟随光源亮度档位：ledPowerLevel 1~20 档 = 5%~100%（DevMcuLedPowerSet）
+// 人眼对亮度的感知是次线性的，功率线性映射到光强会让低档位显得几乎不发光，
+// 所以取 0.75 次幂做轻微提亮，保证 5% 时能看到微光、100% 时明显变亮
+function ledLevelT(){
+  const lv=Math.max(0,Math.min(20,Number(UI.S.ledPowerLevel)||0));
+  return Math.pow(lv/20,0.75);
+}
+function syncLightFX(){
+  const on=!!(UI.S.ledStatus&&(UI.S.whiteOn||UI.S.laser785));
+  const t=on?ledLevelT():0;
+  // 导光束光锥
+  beamMat.opacity = on ? (0.030+0.300*t) : 0;
+  beam.visible = on && t>0;
+  // 插槽口点光源：强度与作用半径都随功率增大
+  portLight.intensity = on ? (0.10+1.60*t) : 0;
+  portLight.distance  = 1.4+4.4*t;
+  // 面板上的电源环：开灯为青色，亮度随档位变化
+  pGlow.material.color.setHex(on?0x8affc8:0x5ab4ff);
+  if(on)pGlow.material.color.multiplyScalar(0.35+0.65*t);
+  // 插槽内孔的自发光（出光口被点亮）
+  pHole.material.emissive.setHex(on?0x5a3a10:0x000000);
+  pHole.material.emissiveIntensity = on ? (0.20+1.00*t) : 0;
+}
+
 
 // 插槽旁心形/灯泡小图标（实物为图标+灯泡两个小标记，紧跟插槽右侧）
 function makeMiniIcons(){
@@ -197,58 +247,661 @@ const miniIcons=new THREE.Mesh(new THREE.PlaneGeometry(0.13,0.26),
   new THREE.MeshBasicMaterial({map:makeMiniIcons(),transparent:true}));
 miniIcons.position.set(-W/2+1.56, 0.0, panelZ+0.01); device.add(miniIcons);
 
+// ===== IMX 界面模块（从 ui_sim.html 移植，DOM 无关） =====
+const UI=(()=>{
+// ============ 资源 ============
+const ASSET='./ui_assets/';
+const IMG={};
+const IMG_LIST=['auto_bkg','navigation_bar','bottom_bkg_normal','light_on','light_off','manual_dimming',
+ 'auto_dimming','slider_dec','slider_inc','slider_btn_highlight','status_bar_frame','warning','success',
+ 'setting','back','lamp_life_warning','tab1','tab2','tab3','advance_tab1','advance_tab2','advance_tab3',
+ 'advance_tab4','line','time_frame','time_confirm','language_select','language_unselect',
+ 'password_input_right','password_cancel','key_normal','key_press','radio_btn_on','radio_btn_off','radio_btn',
+ // QSliderWidget 的四个组成图，全部 40×76（gui_qslider_widget.cpp）
+ 'jianshao','zengjia','yuan','reset'];
+IMG_LIST.forEach(n=>{
+  const im=new Image();
+  im.onload=()=>draw();
+  // 优先用内联 data URL：跨域图片会污染 2D canvas，一旦污染，
+  // getImageData / texImage2D 会被安全策略拒绝，屏幕纹理就再也刷不动了
+  const inl=window.UI_ASSETS&&window.UI_ASSETS[n];
+  im.src=inl||(ASSET+n+'.png');
+  IMG[n]=im;
+});
+function img(n,x,y,w,h){const im=IMG[n];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w||im.width,h||im.height);}
+const R=(v)=>typeof v==='function'?v():v;
+
+// ============ 状态机（对应 DeviceAdaptor + RuntimeData） ============
+const S={
+  page:'home', sub:{settings:0,advanced:0}, scroll:{settings:[0,0,0],advanced:[0,0,0,0]}, language:0,
+  ledStatus:1, ledPowerLevel:9, autoLight:1, fiberIn:1, hostConnected:1,
+  // SCREEN_BRIGHTNESS_DEFAULT_VALUE = 5；范围 1~5（MCU_SCREEN_BRIGHTNESS_MIN/MAX）
+  screenBright:5,
+  whiteOn:1, laser785:0, laser660:0, powerDisable:false,
+  lowPower:0, bootMode:0, pin:'',
+  dev:{ledTemp:38, ledPower:45, ledUsed:1234, ledRemain:5000,
+       ld1Temp:42, ld1Power:30, ld1Used:856, ld1Remain:8000,
+       volt:'24.1V/1.8A', devUsed:1580, peak:'85%/40%'}
+};
+const ZH={
+ // 严格对照 board/inc/gui_language.h 的 vLanguage* 表
+ bright:'光源亮度',auto:'自动调光',onoff:'光源开关',host:'图像处理器',fiber:'导光束',system:'系统',
+ general:'通用设置',about:'关于本机',engineer:'工程模式',
+ softVer:'软件版本',sysInfo:'设备信息',devStatus:'设备状态',timeSet:'时间设置',
+ language:'语言设置',screenBright:'屏幕亮度',autoLightCtrl:'自动调光',sysReset:'系统重置',
+ ch:'简体中文',en:'English',defOn:'默认开启',defOff:'默认关闭',reset:'重置',
+ fullVer:'设备完整版本',releaseVer:'设备发布版本',qtVer:'QT 版本',qtWeb:'QT官方网址',
+ qtInfo:'本软件使用以下 LGPL v3 协议\n下的 Qt 动态库',
+ swName:'软件明细',curVer:'当前版本',tgtVer:'目标版本',desc:'版本说明',bigPkg:'软件大包',
+ upgrade:'升级',swUpgrade:'软件升级',restart:'升级后设备将自动重启',upgrading:'升级中...',
+ mcuFw:'主机微控制器固件',app:'主机应用程序',os:'主机操作系统',screenFw:'触摸屏固件',patch:'补丁版本',
+ productType:'设备型号',moduleType:'光源模组型号',ip:'IP显示',hostSn:'设备序列号',moduleSn:'光源模组序列号',
+ ledTemp:'LED温度',ledPowerP:'LED功率百分比',ledWork:'LED累计使用时长',ledRemain:'LED剩余时长',
+ ld1Temp:'LD1温度',ld1PowerP:'LD1功率百分比',ld1Work:'LD1累计使用时长',ld1Remain:'LD1剩余时长',
+ boardVC:'主控板电压/电流',devUsed:'设备使用时长',peakLow:'LED峰值/低功耗系数',lowPower:'低功耗模式',
+ bootMode:'台车集中控制',logExport:'设备日志导出',connectUSB:'插入FAT32存储设备',
+ ld1Cal:'LD1标定',autoTrans:'白光LD1传输值',autoCfg:'白光LD1配置值',
+ year:'年',month:'月',day:'日',hour:'时',minute:'分',second:'秒',finish:'更新',confirm:'确定',
+ settings:'设置',advanced:'高级设置',back:'返回',illum:'光源实时亮度',
+ qrScan:'扫码登录',qrRefresh:'刷新',qrSec:'s后'
+};
+const EN={
+ bright:'Brightness',auto:'Auto Light',onoff:'On-Off',host:'EP',fiber:'LG',system:'System',
+ general:'General',about:'About',engineer:'Engineer',
+ softVer:'Software\nVersion',sysInfo:'Device\nInfo',devStatus:'Device Status',timeSet:'Time Setting',
+ language:'Language',screenBright:'Screen\nBrightness',autoLightCtrl:'Auto\nLight',sysReset:'Reset',
+ ch:'简体中文',en:'English',defOn:'Default On',defOff:'Default Off',reset:'Reset',
+ fullVer:'Device Version',releaseVer:'Device Release Version',qtVer:'QT Version',qtWeb:'QT Official Website',
+ qtInfo:'This software uses the following\n Qt dynamic libraries with\n LGPL v3 protocol',
+ swName:'SW Name',curVer:'Current Version',tgtVer:'Upgrade Version',desc:'Description',bigPkg:'SW Big Package',
+ upgrade:'Upgrade',swUpgrade:'Software Upgrade',restart:'Restart after upgrade',upgrading:'Upgrading...',
+ mcuFw:'MCU Firmware',app:'Application',os:'Operating System',screenFw:'Touchscreen Firmware',patch:'Patch Version',
+ productType:'Device Model No.',moduleType:'Illum. Unit Model No.',ip:'IP Address',
+ hostSn:'Device Serial No.',moduleSn:'Illum. Unit Serial No.',
+ ledTemp:'LED Temperature',ledPowerP:'LED Power',ledWork:'LED Operated',ledRemain:'LED Remaining',
+ ld1Temp:'LD1 Temperature',ld1PowerP:'LD1 Power',ld1Work:'LD1 Operated',ld1Remain:'LD1 Remaining',
+ boardVC:'Board Voltage/Current',devUsed:'Usage Duration',peakLow:'LED Peak/Low-power Factor',
+ lowPower:'Low Power Mode',bootMode:'Centralized Control',logExport:'Log Export',
+ connectUSB:'Connect FAT32 USB Storage Device',
+ ld1Cal:'LD1 Calibration',autoTrans:'LED/LD1 Transfer',autoCfg:'LED/LD1 Config',
+ year:'Y',month:'M',day:'D',hour:'h',minute:'m',second:'s',finish:'Update',confirm:'Confirm',
+ settings:'Settings',advanced:'Advanced',back:'Back',illum:'Illum.',
+ qrScan:'QR Login',qrRefresh:'Refresh',qrSec:'s'
+};
+const T=k=>(S.language?EN:ZH)[k]||k;
+
+// ============ 控件工厂（坐标照抄 C++ 表） ============
+const isCfg=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const F=(id,x,y,w,h,o={})=>({id,x,y,w,h,t:'frame',...(isCfg(o)?o:{})});
+const B=(id,x,y,w,h,o={})=>({id,x,y,w,h,t:'btn',...(isCfg(o)?o:{})});
+// 容错：L(id,x,y,w,h,text,o) 若省略 text 直接传了配置对象，自动归位，避免 [object Object]
+const L=(id,x,y,w,h,text,o={})=>isCfg(text)?({id,x,y,w,h,t:'label',text:'',...text})
+                                            :({id,x,y,w,h,t:'label',text:text??'',...(isCfg(o)?o:{})});
+// 二维码：真机是 QrCodeWidget 里的 QLabel 贴图，这里程序化生成一张等价的码
+const Q=(id,x,y,w,h)=>({id,x,y,w,h,t:'qr'});
+const NAME={color:'#9CA4B3',size:24}, VAL={color:'#FFFFFF',size:24}, HI={color:'#69D8C6',size:24};
+const FRAME={bg:'#171A20',border:'#3D434D',radius:8};
+
+// ---- 主界面 GuiHomeScreen ----
+const HOME=[
+ F('lightBkg',16,2,980,300,{bg:'#1E2229',border:'#3D434D',radius:8}),
+ F('powerBkg',1012,2,252,142,{bg:'#1E2229',border:'#3D434D',radius:8}),
+ F('autoBkg',1012,160,252,142,{bg:'#1E2229',border:'#3D434D',radius:8}),
+ B('powerBtn',1000,0,280,146,{click:'power'}),
+ L('powerIcon',1036,24,98,98,'',{img:()=>S.ledStatus?'light_on':'light_off',op:()=>S.powerDisable?.4:1}),
+ L('powerName',1142,55,116,36,()=>T('onoff'),{color:()=>S.ledStatus?'#fff':'rgba(156,164,179,.5)',size:23,align:'left'}),
+ B('autoBtn',1000,158,280,146,{click:'auto'}),
+ L('autoIcon',1036,182,98,98,'',{img:()=>S.autoLight?'auto_dimming':'manual_dimming',op:.6}),
+ L('autoName',1142,213,118,36,()=>T('auto'),{color:'rgba(196,204,218,.78)',size:23,align:'left'}),
+ L('sldName',40,26,200,35,()=>T('bright'),NAME),
+ L('sldValue',396,25,158,159,()=>String(S.ledPowerLevel*5),{color:'#fff',size:110,align:'right'}),
+ L('sldPercent',554,87,51,81,'%',{color:'#fff',size:56,align:'center'}),
+ L('sldMin',82,222,49,47,'5%',{color:'#797B86',size:32,align:'right'}),
+ L('sldMax',863,222,87,47,'100%',{color:'#797B86',size:32,align:'left'}),
+ B('decBtn',40,62,292,106,{click:'dec'}),
+ L('decIcon',204,66,98,98,'',{img:'slider_dec',op:()=>S.ledPowerLevel<=1?.4:1}),
+ B('incBtn',680,62,292,106,{click:'inc'}),
+ L('incIcon',710,66,98,98,'',{img:'slider_inc',op:()=>S.ledPowerLevel>=20?.4:1}),
+ {id:'ticks',x:16,y:2,w:980,h:300,t:'ticks'}
+];
+
+// ---- 设置页框架 GuiSettings ----
+const SETTINGS_FRAME=[
+ F('bg',16,16,1248,287,FRAME),
+ F('tabBg',22,16,164,287,{img:()=>'tab'+(S.sub.settings+1)}),
+ B('tabGeneral',16,16,144,95,{click:'setTab0'}),
+ B('tabAbout',16,111,144,96,{click:'setTab1'}),
+ B('tabEngineer',16,207,144,95,{click:'setTab2'}),
+ L('lGeneral',40,46,96,35,()=>T('general'),{color:()=>S.sub.settings===0?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
+ L('lAbout',40,142,96,35,()=>T('about'),{color:()=>S.sub.settings===1?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
+ L('lEngineer',40,237,110,35,()=>T('engineer'),{color:()=>S.sub.settings===2?'#69D8C6':'#9CA4B3',size:24,align:'left'})
+];
+// 设置子页（基准 x+160）—— 通用设置 GuiSystemGeneral
+const SET_GENERAL=[
+ F('gBg',0,0,1100,376,{bg:'#13151A'}),
+ L('langLab',25,57,112,35,()=>T('language'),NAME,{align:'left'}),
+ // 选中态严格按 EnSelectButtonSlot / ChSelectButtonSlot：一个 select、另一个必然 unselect
+ B('chBtn',144,45,299,58,{img:()=>S.language?'language_unselect':'language_select',text:()=>T('ch'),color:()=>S.language?'#BAC1CD':'#FFFFFF',size:24,click:'langZh'}),
+ B('enBtn',459,45,299,58,{img:()=>S.language?'language_select':'language_unselect',text:()=>T('en'),color:()=>S.language?'#FFFFFF':'#BAC1CD',size:24,click:'langEn'}),
+ L('brightLab',25,()=>S.language?119:141,()=>S.language?120:112,()=>S.language?70:35,()=>T('screenBright'),NAME,{align:'left'}),
+ F('sbSlider',144,119,614,76,{t:'slider'}),
+ // 热区：轨道在前，三个按钮在后（hit 从后往前扫，保证按钮优先）
+ B('sbTrack',144+49,119,476,76,{click:'sbTrack'}),
+ B('sbMinus',144,119,40,76,{click:'sbDec'}),
+ B('sbPlus',144+534,119,40,76,{click:'sbInc'}),
+ B('sbReset',144+574,119,40,76,{click:'sbReset'}),
+ L('autoLab',25,()=>S.language?205:227,112,()=>S.language?70:35,()=>T('autoLightCtrl'),NAME,{align:'left'}),
+ B('autoOn',144,215,299,58,{img:()=>S.autoLight?'language_select':'language_unselect',text:()=>T('defOn'),color:()=>S.autoLight?'#FFFFFF':'#BAC1CD',size:24,click:'autoOn'}),
+ B('autoOff',459,215,299,58,{img:()=>S.autoLight?'language_unselect':'language_select',text:()=>T('defOff'),color:()=>S.autoLight?'#BAC1CD':'#FFFFFF',size:24,click:'autoOff'}),
+ L('resetLab',25,321,112,35,()=>T('sysReset'),NAME,{align:'left'}),
+ B('resetBtn',144,309,299,58,{bg:'#04856F',color:'#fff',size:24,text:()=>T('reset'),click:'reset'})
+];
+// 关于本机 GuiSystemAbout
+const SET_ABOUT=[
+ L('fullVN',32,64,300,35,()=>T('fullVer'),NAME,{align:'top'}),
+ L('fullVV',32,99,300,35,'V2.3.6.8',VAL,{align:'top'}),
+ L('relVN',32,169,300,35,()=>T('releaseVer'),NAME,{align:'top'}),
+ L('relVV',32,204,300,35,'V2.3.6',VAL,{align:'top'}),
+ L('qtVN',383,64,250,35,()=>T('qtVer'),NAME,{align:'top'}),
+ L('qtVV',383,99,250,35,'Qt 5.12.12',VAL,{align:'top'}),
+ L('qtWN',383,169,250,35,()=>T('qtWeb'),NAME,{align:'top'}),
+ L('qtWV',383,204,250,35,'https://www.qt.io/',VAL,{align:'top'}),
+ L('qtIN',722,64,460,80,()=>T('qtInfo'),NAME,{align:'top'}),
+ L('qtV1',722,144,460,35,'1. Qt Core',VAL),L('qtV2',722,187,460,35,'2. Qt GUI',VAL),L('qtV3',722,230,460,35,'3. Qt Widgets',VAL)
+];
+// 工程登录 GuiLoginSettings（6位密码键盘）
+const SET_LOGIN=[
+ // QrCodeWidget(0,15,240,280)：QrName(72,16) / QrImage(40,67,160,160) / QrTime(47,235) / QrUpdate(140|110,235)
+ Q('qrCode',40,82,160,160),
+ L('qrName',72,31,150,35,()=>T('qrScan'),{color:'#9CA4B3',size:24,align:'left'}),
+ L('qrTime',47,250,76,35,()=>'120'+T('qrSec'),{color:'#9CA4B3',size:24,align:'left'}),
+ L('qrRefresh',()=>S.language?110:140,250,100,35,()=>T('qrRefresh'),{color:'#69D8C6',size:24,align:'left'}),
+ // GuiLoginSettings：槽里显示的是明文数字（btn->text()），
+ // 当前待输入那一格用 password_input_right.png 高亮，其余为 NORMAL_LABEL_QSS（#2C3038 + #4B4E55 边框）
+ ...[0,1,2,3,4,5].map(i=>L('pin'+(i+1),240+i*142,31,126,84,()=>S.pin[i]||'',{
+   bg:()=>S.pin.length===i?null:'#2C3038',
+   border:()=>S.pin.length===i?null:'#4B4E55',
+   img:()=>S.pin.length===i?'password_input_right':null,
+   radius:8,color:'#fff',size:40,align:'center'})),
+ B('k1',241,131,139,76,{img:'key_normal',text:'1',color:'#fff',size:30,click:'pin1'}),
+ B('k2',383,131,139,76,{img:'key_normal',text:'2',color:'#fff',size:30,click:'pin2'}),
+ B('k3',524,131,139,76,{img:'key_normal',text:'3',color:'#fff',size:30,click:'pin3'}),
+ B('k4',666,131,139,76,{img:'key_normal',text:'4',color:'#fff',size:30,click:'pin4'}),
+ B('k5',808,131,139,76,{img:'key_normal',text:'5',color:'#fff',size:30,click:'pin5'}),
+ B('k6',241,210,139,76,{img:'key_normal',text:'6',color:'#fff',size:30,click:'pin6'}),
+ B('k7',383,210,139,76,{img:'key_normal',text:'7',color:'#fff',size:30,click:'pin7'}),
+ B('k8',524,210,139,76,{img:'key_normal',text:'8',color:'#fff',size:30,click:'pin8'}),
+ B('k9',666,210,139,76,{img:'key_normal',text:'9',color:'#fff',size:30,click:'pin9'}),
+ B('k0',808,210,139,76,{img:'key_normal',text:'0',color:'#fff',size:30,click:'pin0'}),
+ B('kDel',949,131,139,76,{img:'key_normal',click:'pinDel'}),
+ B('kOk',949,210,139,76,{bg:'#04856F',color:'#fff',size:30,text:()=>T('confirm'),click:'pinOk'})
+];
+
+// ---- 高级设置框架 GuiAdvancedSettings ----
+const ADV_FRAME=[
+ F('bg',16,16,1248,287,FRAME),
+ F('tabBg',22,6,164,307,{img:()=>'advance_tab'+(S.sub.advanced+1)}),
+ B('tabSoft',6,15,164,72,{click:'advTab0'}),
+ B('tabInfo',6,87,164,72,{click:'advTab1'}),
+ B('tabDev',6,159,164,72,{click:'advTab2'}),
+ B('tabTime',6,231,164,72,{click:'advTab3'}),
+ // 对照 AdvanceEntryLabelUpdate()：
+ //   中文 (40, y, 164, 35) 24px；英文 (28, y-8, 164, 52) 20px（容纳两行）
+ L('lSoft',()=>S.language?28:40,()=>S.language?25:33,164,()=>S.language?52:35,()=>T('softVer'),{color:()=>S.sub.advanced===0?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lInfo',()=>S.language?28:40,()=>S.language?97:105,164,()=>S.language?52:35,()=>T('sysInfo'),{color:()=>S.sub.advanced===1?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lDev',()=>S.language?28:40,()=>S.language?169:177,164,()=>S.language?52:35,()=>T('devStatus'),{color:()=>S.sub.advanced===2?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lTime',()=>S.language?28:40,()=>S.language?241:249,164,()=>S.language?52:35,()=>T('timeSet'),{color:()=>S.sub.advanced===3?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'})
+];
+// 软件版本 GuiAdvancedSoftVersion（本机型 LUM220，无 STM32）
+const ADV_SOFT=[
+ L('patchN',24,32,700,35,()=>T('patch'),NAME,{align:'left'}), L('patchV',24,68,700,35,'V2.3.6.8',VAL,{align:'left'}),
+ F('line1',24,119,1056,1,{bg:'#303640'}),
+ L('mcuN',24,136,700,35,()=>T('mcuFw'),NAME,{align:'left'}), L('mcuV',24,171,700,35,'V1.8.2 (E70)',VAL,{align:'left'}),
+ F('line2',24,222,1056,1,{bg:'#303640'}),
+ L('appN',24,239,700,35,()=>T('app'),NAME,{align:'left'}), L('appV',24,274,700,35,'V2.3.6.8',VAL,{align:'left'}),
+ F('line3',24,325,1056,1,{bg:'#303640'}),
+ L('osN',24,342,700,35,()=>T('os'),NAME,{align:'left'}), L('osV',24,377,700,35,'ThreadX 6.1',VAL,{align:'left'}),
+ L('scrN',24,445,700,35,()=>T('screenFw'),NAME,{align:'left'}), L('scrV',24,480,700,35,'V1.2.0',VAL,{align:'left'}),
+ B('upAll',880,32,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeAll'}),
+ B('upApp',880,239,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeApp'}),
+ B('upMcu',880,136,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeMcu'})
+];
+// 设备信息 GuiAdvancedSystemInfo
+const ADV_INFO=[
+ L('ptN',48,37,300,35,()=>T('productType'),NAME,{align:'top'}), L('ptV',48,72,300,35,'uSurgVision LUM 220',VAL),
+ L('mtN',48,123,300,35,()=>T('moduleType'),NAME,{align:'top'}), L('mtV',48,158,300,35,'LCDB-200',VAL),
+ L('ipN',48,209,300,35,()=>T('ip'),NAME,{align:'top'}), L('ipV',48,244,300,35,'192.168.1.100',VAL),
+ F('vline',551,23,1,272,{img:'line'}),
+ L('snN',600,37,300,35,()=>T('hostSn'),NAME,{align:'top'}), L('snV',600,72,300,35,'LUM220-20261117-001',VAL),
+ L('msnN',600,123,300,35,()=>T('moduleSn'),NAME,{align:'top'}), L('msnV',600,158,300,35,'LCDB-20261117-0088',VAL)
+];
+// 设备状态 GuiAdvancedDeviceStatus（PRODUCT_220）
+const st=(k)=>()=>String(S.dev[k]);
+const ADV_DEV=[
+ L('ledTN',48,37,200,35,()=>T('ledTemp'),NAME), L('ledTV',48,72,200,35,st('ledTemp'),VAL),
+ L('ledPN',292,37,220,35,()=>T('ledPowerP'),NAME), L('ledPV',292,72,220,35,()=>S.dev.ledPower+'%',VAL),
+ L('ledUN',580,37,230,35,()=>T('ledWork'),NAME), L('ledUV',580,72,230,35,()=>S.dev.ledUsed+' h',VAL),
+ L('ledRN',858,37,170,35,()=>T('ledRemain'),NAME), L('ledRV',858,72,170,35,()=>S.dev.ledRemain+' h',VAL),
+ L('ld1TN',48,123,200,35,()=>T('ld1Temp'),NAME), L('ld1TV',48,158,200,35,st('ld1Temp'),VAL),
+ L('ld1PN',292,123,291,35,()=>T('ld1PowerP'),NAME), L('ld1PV',292,158,150,35,()=>S.dev.ld1Power+'%',VAL),
+ L('ld1UN',580,123,250,35,()=>T('ld1Work'),NAME), L('ld1UV',580,158,250,35,()=>S.dev.ld1Used+' h',VAL),
+ L('ld1RN',858,123,170,35,()=>T('ld1Remain'),NAME), L('ld1RV',858,158,170,35,()=>S.dev.ld1Remain+' h',VAL),
+ L('vcN',48,209,240,35,()=>T('boardVC'),NAME), L('vcV',48,244,200,35,()=>S.dev.volt,VAL),
+ L('duN',292,209,291,35,()=>T('devUsed'),NAME), L('duV',292,244,291,35,()=>S.dev.devUsed+' h',VAL),
+ L('plN',580,209,260,35,()=>T('peakLow'),NAME), L('plV',580,244,200,35,()=>S.dev.peak,VAL),
+ L('lpN',858,209,291,35,()=>T('lowPower'),NAME),
+ // 真机分两层：底槽 radio_btn.png(67x32) + 圆点 radio_btn_on/off.png(24x24)，
+ // 直接拿 24x24 的圆点铺满 67x32 会被拉成黑椭圆
+ L('lpTrack',858,254,67,32,'',{img:'radio_btn'}),
+ // 真机 McuLowPowerModeSlot：ON → radio_btn_on.png 且 setGeometry(897, y)；OFF → 862
+ L('lpDot',()=>S.lowPower?897:862,258,24,24,'',{img:()=>S.lowPower?'radio_btn_on':'radio_btn_off'}),
+ B('lpBtn',858,254,67,32,{click:'lowPower'}),
+ L('logExp',48,295,364,48,()=>T('logExport'),NAME,{align:'left'}),
+ B('logBtn',48,330,364,48,{bg:'rgba(4,133,111,.4)',color:'rgba(255,255,255,.4)',size:24,text:()=>T('connectUSB')}),
+ L('bmN',858,295,291,35,()=>T('bootMode'),NAME),
+ L('bmTrack',858,340,67,32,'',{img:'radio_btn'}),
+ // 真机 McuBootModeSlot：ON → x=897；OFF → x=862
+ L('bmDot',()=>S.bootMode?897:862,344,24,24,'',{img:()=>S.bootMode?'radio_btn_on':'radio_btn_off'}),
+ B('bmBtn',858,340,67,32,{click:'bootMode'}),
+ L('calN',48,394,200,35,()=>T('ld1Cal'),NAME), L('calV',48,429,200,35,'85 / 120 / 0',VAL),
+ L('trN',580,394,271,35,()=>T('autoTrans'),NAME), L('trV',580,429,271,35,'1250 / 980',VAL),
+ L('cfgN',858,394,250,35,()=>T('autoCfg'),NAME), L('cfgV',858,429,250,35,'1200 / 950',VAL)
+];
+// 时间设置 GuiAdvancedTime
+const ADV_TIME=[
+ ...[0,1,2,3,4,5].map(i=>F('tf'+i,16+i*177,55,133,208,{img:'time_frame'})),
+ B('confirm',1004,16,100,48,{img:'time_confirm',click:'timeConfirm'}),
+ L('confirmL',1004,22,100,35,()=>T('finish'),NAME,{align:'center'}),
+ ...[()=>T('year'),()=>T('month'),()=>T('day'),()=>T('hour'),()=>T('minute'),()=>T('second')].map((lbl,i)=>
+    L('unit'+i,157+i*177,142,24,35,lbl,{color:'#9CA4B3',size:24,align:'center'})),
+ ...['2026','11','17','14','27','10'].map((v,i)=>L('tv'+i,16+i*177,90,133,60,v,{color:'#fff',size:44,align:'center'}))
+];
+
+// ---- 升级页 GuiAdvancedPackageUpgrade ----
+const UPGRADE=[
+ F('bg',16,16,1248,302,FRAME),
+ L('h1',40,32,320,35,()=>T('swName'),NAME), L('h2',360,32,360,35,()=>T('curVer'),NAME),
+ L('h3',720,32,380,35,()=>T('tgtVer'),NAME), L('h4',1100,32,300,35,()=>T('desc'),NAME),
+ F('l1',40,83,1200,1,{bg:'#303640'}),
+ L('p1n',40,100,320,35,()=>T('bigPkg'),VAL), L('p1c',360,100,360,35,'V2.3.6.8',VAL),
+ L('p1t',720,100,380,35,'V2.4.0',HI), L('p1d',1100,100,300,35,'性能优化',VAL),
+ F('l2',40,151,1200,1,{bg:'#303640'}),
+ L('p2n',40,168,320,35,()=>T('app'),VAL), L('p2c',360,168,360,35,'V2.3.6.8',VAL),
+ L('p2t',720,168,380,35,'V2.4.0',HI),
+ F('l3',40,219,1200,1,{bg:'#303640'}),
+ L('p3n',40,236,320,35,()=>T('mcuFw'),VAL), L('p3c',360,236,360,35,'V1.8.2',VAL),
+ L('p3t',720,236,380,35,'V1.9.0',HI),
+ L('notice',736,296,340,35,()=>T('restart'),NAME,{align:'left'}),
+ B('upBtn',1056,287,160,48,{bg:'#04856F',color:'#fff',size:26,text:()=>T('upgrade'),click:'upgradeAll'})
+];
+
+// ============ 页面图层（ox/oy = 整体偏移；子内容 x+160） ============
+const LAYERS={
+  home:      [{ox:0,oy:82,ws:HOME}],
+  settings:  [{ox:0,oy:82,ws:SETTINGS_FRAME},
+              // 登录页直接挂在 QStackedWidget(160,0) 上、没有 QScrollArea，基准是 82；
+              // 另外两个子页有 QScrollArea(0,16)，基准 98
+              {ox:160,oy:()=>S.sub.settings===2?82:98,scroll:'settings',sub:()=>S.sub.settings,
+               ws:()=>[SET_GENERAL,SET_ABOUT,SET_LOGIN][S.sub.settings]}],
+  advanced:  [{ox:0,oy:82,ws:ADV_FRAME},
+              {ox:160,oy:98,scroll:'advanced',sub:()=>S.sub.advanced,ws:()=>[ADV_SOFT,ADV_INFO,ADV_DEV,ADV_TIME][S.sub.advanced]}],
+  upgrade:   [{ox:0,oy:82,ws:UPGRADE}]
+};
+// 用函数而不是常量：切语言后必须重新求值
+const TABS={
+  settings:()=>[T('general'),T('about'),T('engineer')],
+  advanced:()=>[T('softVer'),T('sysInfo'),T('devStatus'),T('timeSet')]
+};
+// 子页对应真机 QScrollArea(0,16,1120,286)，内容帧可高于视口，靠滚动查看
+const SCROLL_VIEW={x:160,y:98,w:1120,h:286};
+function resolvedWs(layer){return typeof layer.ws==='function'?layer.ws():layer.ws;}
+function layerScroll(layer){
+  if(!layer.scroll)return 0;
+  const i=typeof layer.sub==='function'?layer.sub():0;
+  return S.scroll[layer.scroll][i]||0;
+}
+function maxScroll(ws){return Math.max(0,ws.reduce((m,w)=>Math.max(m,R(w.y)+R(w.h)),0)-SCROLL_VIEW.h);}
+
+// ============ 绘制引擎 ============
+let canvas=null,ctx=null,onChange=()=>{},onLog=()=>{};
+function rr(x,y,w,h,r){r=r||0;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+ ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function absXY(w,map){let x=R(w.x),y=R(w.y),p=w.p;while(p){const pw=map[p];if(!pw)break;x+=R(pw.x);y+=R(pw.y);p=pw.p;}return[x,y];}
+let qrCache=null;
+function drawQR(x,y,w,h){
+ if(!qrCache){
+  const SZ=176,N=25,u=SZ/N;
+  const c=document.createElement('canvas');c.width=c.height=SZ;
+  const g=c.getContext('2d');
+  g.fillStyle='#FFFFFF';g.fillRect(0,0,SZ,SZ);
+  let seed=20261118;
+  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  g.fillStyle='#14171C';
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+   const inFinder=(i<8&&j<8)||(i>N-9&&j<8)||(i<8&&j>N-9);
+   if(inFinder)continue;
+   if(rnd()>0.52)g.fillRect(i*u,j*u,u,u);
+  }
+  const finder=(fx,fy)=>{g.fillStyle='#14171C';g.fillRect(fx,fy,7*u,7*u);
+   g.fillStyle='#FFFFFF';g.fillRect(fx+u,fy+u,5*u,5*u);
+   g.fillStyle='#14171C';g.fillRect(fx+2*u,fy+2*u,3*u,3*u);};
+  finder(0,0);finder((N-7)*u,0);finder(0,(N-7)*u);
+  qrCache=c;
+ }
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(qrCache,x,y,w,h);
+ ctx.imageSmoothingEnabled=true;
+}
+function drawTicks(ox,oy){
+ const bx=139+ox,by=220+oy,bw=680,bh=42,cy=by+bh/2;
+ ctx.save();ctx.fillStyle='#1E2229';rr(bx,by,bw,bh,6);ctx.fill();
+ for(let v=1;v<=20;v++){const x=bx+(v-1)/19*bw,on=S.ledStatus&&v<=S.ledPowerLevel;
+  ctx.strokeStyle=on?'#69D8C6':(v%5===0?'#65686D':'#404246');ctx.lineWidth=v%5===0?2.5:1.5;
+  ctx.beginPath();ctx.moveTo(x,cy-bh/2+4);ctx.lineTo(x,cy+bh/2-2);ctx.stroke();}
+ const px=bx+(S.ledPowerLevel-1)/19*bw;ctx.fillStyle='#69D8C6';ctx.beginPath();
+ ctx.moveTo(px-9,by-2);ctx.lineTo(px+9,by-2);ctx.lineTo(px,by+12);ctx.closePath();ctx.fill();ctx.restore();
+}
+// ---- QSliderWidget（严格按 board/src/gui_qslider_widget.cpp 复刻） ----
+// 构造：QSliderWidget(width=614, height=76, sliderWidth=476, sliderHeight=76)
+//   SliderBarFrame  ((614-476-40)/2=49, (76-12)/2=32, 476, 12)  #41454E radius5
+//   QSlider         (49, (76-76)/2=0, 476, 76)
+//     ::sub-page    #04856F，margin-top:32 margin-bottom:32 → y=32..44
+//     ::handle      yuan.png 40×76，margin 1px
+//   减号  (0,   0, 40, 76) jianshao.png   到最小值时 opacity 0.4
+//   加号  (534, 0, 40, 76) zengjia.png    到最大值时 opacity 0.4
+//   数值  QLabel 76×76，x = offset + value*speed = -77 + value*109（SetSlideParam(109,-77)）
+//   重置  AddResetButton(574) → reset.png (574,0,40,76)
+const SB={W:614,H:76,TRACK_X:49,TRACK_Y:32,TRACK_W:476,TRACK_H:12,HANDLE:40,
+          MIN:1,MAX:5,SPEED:109,OFFSET:-77};
+function sbCenter(v){return SB.TRACK_X+SB.HANDLE/2+(SB.TRACK_W-SB.HANDLE)*(v-SB.MIN)/(SB.MAX-SB.MIN);}
+function sbValueAt(px){ // 轨道坐标 → 最近档位
+ const gx=SB.TRACK_X+SB.HANDLE/2;
+ const r=(px-gx)/(SB.TRACK_W-SB.HANDLE);
+ return Math.max(SB.MIN,Math.min(SB.MAX,Math.round(SB.MIN+r*(SB.MAX-SB.MIN))));
+}
+function drawSlider(x,y){
+ const v=S.screenBright;
+ ctx.fillStyle='#41454E';rr(x+SB.TRACK_X,y+SB.TRACK_Y,SB.TRACK_W,SB.TRACK_H,5);ctx.fill();
+ const hx=sbCenter(v);
+ ctx.save();ctx.beginPath();rr(x+SB.TRACK_X,y+SB.TRACK_Y,SB.TRACK_W,SB.TRACK_H,5);ctx.clip();
+ // QSlider::sub-page 从槽左端画到 handle 左边缘；handle 贴左时无填充
+ ctx.fillStyle='#04856F';ctx.fillRect(x+SB.TRACK_X,y+SB.TRACK_Y,
+   Math.max(0,hx-SB.TRACK_X-SB.HANDLE/2),SB.TRACK_H);
+ ctx.restore();
+ img('yuan',x+hx-SB.HANDLE/2,y,SB.HANDLE,SB.H);
+ // CustomSliderLabel：font-weight:bold 20px #FFFFFF，水平垂直居中
+ ctx.save();ctx.fillStyle='#FFFFFF';
+ ctx.font='bold 20px "Source Han Sans CN","Microsoft YaHei",sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(String(v),x+SB.OFFSET+v*SB.SPEED+38,y+SB.H/2+1);ctx.restore();
+ ctx.save();ctx.globalAlpha=(v<=SB.MIN)?0.4:1;img('jianshao',x,y,40,SB.H);ctx.restore();
+ ctx.save();ctx.globalAlpha=(v>=SB.MAX)?0.4:1;img('zengjia',x+534,y,40,SB.H);ctx.restore();
+ img('reset',x+574,y,40,SB.H);
+}
+function drawWidget(w,map,ox,oy){
+ const [ax,ay]=absXY(w,map),x=ax+ox,y=ay+oy,cw=R(w.w),ch=R(w.h);
+ if(w.t==='frame'){
+   if(w.bg){ctx.fillStyle=R(w.bg);rr(x,y,cw,ch,w.radius||0);ctx.fill();}
+   if(w.border){ctx.strokeStyle=R(w.border);ctx.lineWidth=.5;rr(x,y,cw,ch,w.radius||0);ctx.stroke();}
+   if(w.img){const n=R(w.img);if(n)img(n,x,y,cw,ch);}
+ } else if(w.t==='btn'){
+   if(w.bg){ctx.fillStyle=R(w.bg);rr(x,y,cw,ch,w.radius||6);ctx.fill();}
+   if(w.border){ctx.strokeStyle=R(w.border);ctx.lineWidth=.5;rr(x,y,cw,ch,w.radius||6);ctx.stroke();}
+   if(w.img){const n=R(w.img);if(n){ctx.save();if(w.op!==undefined)ctx.globalAlpha=R(w.op);img(n,x,y,cw,ch);ctx.restore();}}
+   if(w.text){const tx=R(w.text);ctx.fillStyle=R(w.color)||'#fff';
+     const sz=R(w.size)||24;ctx.font=`500 ${sz}px "Source Han Sans CN","Microsoft YaHei",sans-serif`;
+     ctx.textAlign='center';ctx.textBaseline='middle';
+     // 按钮文字支持换行：真机 tab 英文是 "Software\nVersion" 这类两行排布
+     const bl=String(tx).split('\n'),blh=sz*1.15;
+     bl.forEach((ln,i)=>ctx.fillText(ln,x+cw/2,y+ch/2+(i-(bl.length-1)/2)*blh+1));}
+ } else if(w.t==='label'){
+   // 真机 QLabel 也可能带 background / border / border-radius（如密码输入槽）
+   {const bgc=R(w.bg);if(bgc){ctx.fillStyle=bgc;rr(x,y,cw,ch,R(w.radius)||0);ctx.fill();}}
+   {const bdc=R(w.border);if(bdc){ctx.strokeStyle=bdc;ctx.lineWidth=.5;rr(x,y,cw,ch,R(w.radius)||0);ctx.stroke();}}
+   if(w.img){const n=R(w.img);if(n){ctx.save();if(w.op!==undefined)ctx.globalAlpha=R(w.op);img(n,x,y,cw,ch);ctx.restore();}}
+   const tx=R(w.text);
+   if(tx!==undefined&&tx!==''){
+     const lines=String(tx).split('\n'),sz=R(w.size)||24;
+     ctx.fillStyle=R(w.color)||'#fff';ctx.font=`400 ${sz}px "Source Han Sans CN","Microsoft YaHei",sans-serif`;
+     ctx.textBaseline=w.align==='top'?'top':'middle';
+     const lh=sz*1.15;
+     lines.forEach((ln,i)=>{
+       let tx0=x+8,al='left';
+       if(w.align==='center'){tx0=x+cw/2;al='center';}else if(w.align==='right'){tx0=x+cw-8;al='right';}
+       ctx.textAlign=al;
+       const ty=w.align==='top'?(y+i*lh+2):(y+ch/2+(i-(lines.length-1)/2)*lh+1);
+       ctx.fillText(ln,tx0,ty);
+     });
+   }
+ } else if(w.t==='qr'){drawQR(x,y,cw,ch);}
+ else if(w.t==='slider'){drawSlider(x,y);}
+ else if(w.t==='ticks'){drawTicks(x,y);}
+}
+function drawTop(){
+ // 严格按 board/src/gui_widget.cpp：
+ //   主界面 m_pTopBarFrame(navigation_bar) 是 hide 的，只有 m_pMenuIcon setting.png(16,22,40,40)
+ //   其它页显示 navigation_bar + m_pHomeIcon back.png(36,20,40,40) + m_pFuncLabel 居中标题
+ //   m_pFuncLabel：中文 (582,22,116,35) / 英文 (535,22,210,35)，TIME_LABEL_QSS 24px #69D8C6
+ const home=S.page==='home';
+ if(home){
+  img('setting',16,22,40,40);
+ }else{
+  img('navigation_bar',0,0,1280,82);
+  img('back',36,20,40,40);
+  const en=!!S.language;
+  const lx=en?535:582, lw=en?210:116;
+  const title=({settings:T('system'),advanced:T('engineer'),upgrade:T('swUpgrade')})[S.page]||T('system');
+  ctx.fillStyle='#69D8C6';ctx.font='500 24px "Source Han Sans CN","Microsoft YaHei",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(title,lx+lw/2,22+18);
+ }
+ // 状态框都在 m_pBkgFrame 上，任何页面都显示
+ // 光导纤维 m_pFiberStateFrame(1012,22,106,40)：名称(18,8,48,24)+图标(76,10,20,20)
+ // 图像处理器 m_pConnectStateFrame(1126,22,138,40)：名称(18,8,80,24)+图标(108,10,20,20)
+ statusBox(1012,22,106,T('fiber'),S.fiberIn,18,8,48,76);
+ statusBox(1126,22,138,T('host'),S.hostConnected,18,8,80,108);
+}
+function statusBox(x,y,w,label,ok,nx,ny,nw,icx){
+ img('status_bar_frame',x,y,w,40);
+ ctx.fillStyle='#EEEEF0';ctx.font='400 16px "Microsoft YaHei",sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(label,x+nx+nw/2,y+ny+12);
+ img(ok?'success':'warning',x+icx,y+10,20,20);
+}
+function draw(){
+ try{
+ ctx.clearRect(0,0,1280,400);
+ if(IMG.auto_bkg&&IMG.auto_bkg.complete)img('auto_bkg',0,0,1280,400);
+ else{ctx.fillStyle='#13151A';ctx.fillRect(0,0,1280,400);}
+ drawTop();
+ LAYERS[S.page].forEach(layer=>{
+   const ws=resolvedWs(layer),map={};ws.forEach(w=>map[w.id]=w);
+   if(layer.scroll){
+     ctx.save();ctx.beginPath();ctx.rect(SCROLL_VIEW.x,SCROLL_VIEW.y,SCROLL_VIEW.w,SCROLL_VIEW.h);ctx.clip();
+     ws.forEach(w=>drawWidget(w,map,R(layer.ox),R(layer.oy)-layerScroll(layer)));
+     ctx.restore();
+   }else{
+     ws.forEach(w=>drawWidget(w,map,R(layer.ox),R(layer.oy)));
+   }
+ });
+ // 屏幕亮度（MCU 背光）真实效果：整屏按档位等比压暗，5 档=全亮
+ if(S.screenBright<5){
+   const k=0.55+(S.screenBright-1)*0.1125, g=Math.round(k*255);
+   ctx.save();ctx.globalCompositeOperation='multiply';
+   ctx.fillStyle='rgb('+g+','+g+','+g+')';ctx.fillRect(0,0,1280,400);ctx.restore();
+ }
+ updateStat();
+ }catch(err){
+   // 单个控件出错不能拖累整页刷新，否则画面会停在旧页
+   try{onLog('绘制异常 '+(err&&err.message||err),'warn');}catch(_){}
+ }
+ // 无论成败都要通知纹理刷新，保证屏幕与状态机一致
+ onChange();
+}
+// ============ 命中 ============
+let hot=[];
+function buildHot(){
+ hot=[];
+ LAYERS[S.page].forEach(layer=>{
+  const ws=resolvedWs(layer),map={};ws.forEach(w=>map[w.id]=w);
+  ws.filter(w=>w.click).forEach(w=>{const[ax,ay]=absXY(w,map);
+   let y=ay+R(layer.oy);
+   if(layer.scroll){
+     y-=layerScroll(layer);
+     if(y+R(w.h)<=SCROLL_VIEW.y||y>=SCROLL_VIEW.y+SCROLL_VIEW.h)return;
+   }
+   hot.push({id:w.id,click:w.click,x:ax+R(layer.ox),y,w:R(w.w),h:R(w.h)});});
+ });
+ // 真机 m_pMenuBtn(0,0,80,80) / m_pHomeBtn(0,0,90,80)；三维屏幕上按真实尺寸太小，
+ // 热区右扩到 110（该区域无其它控件），保证可用性又不误触
+ hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:0,y:0,w:110,h:82});
+}
+function hit(px,py){for(let i=hot.length-1;i>=0;i--){const h=hot[i];if(px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h)return h;}return null;}
+// ============ 交互 ============
+function log(s,cls){onLog(s,cls);}
+function act(c,px,h){
+ switch(c){
+  case 'power':S.ledStatus=S.ledStatus?0:1;S.powerDisable=true;S.whiteOn=S.ledStatus;
+   log(`DevMcuLedSwitchCtrl(${S.ledStatus?'ON':'OFF'}) → 导光束${S.ledStatus?'出光':'闭光'}`,S.ledStatus?'hi':'warn');
+   setTimeout(()=>{S.powerDisable=false;draw();},500);break;
+  case 'inc':if(S.ledPowerLevel<20){S.ledPowerLevel++;log(`DevMcuLedPowerSet(${S.ledPowerLevel}) → ${S.ledPowerLevel*5}%`);}break;
+  case 'dec':if(S.ledPowerLevel>1){S.ledPowerLevel--;log(`DevMcuLedPowerSet(${S.ledPowerLevel}) → ${S.ledPowerLevel*5}%`);}break;
+  case 'auto':S.autoLight=S.autoLight?0:1;log(`UiAutoLightSwitchCtrl(${S.autoLight})`);break;
+  case 'autoOn':S.autoLight=1;log('自动调光：默认开启');break;
+  case 'autoOff':S.autoLight=0;log('自动调光：默认关闭');break;
+  case 'goSettings':S.page='settings';log('MenuBtnClicked → 设置页');break;
+  case 'goHome':S.page='home';log('HomeBtnClicked → 主界面');break;
+  case 'setTab0':case 'setTab1':case 'setTab2':
+   S.sub.settings=+c.slice(-1);S.scroll.settings[S.sub.settings]=0;
+   log(`设置页 tab → ${TABS.settings()[S.sub.settings]}`);break;
+  case 'advTab0':case 'advTab1':case 'advTab2':case 'advTab3':
+   S.sub.advanced=+c.slice(-1);S.scroll.advanced[S.sub.advanced]=0;
+   log(`高级设置 tab → ${TABS.advanced()[S.sub.advanced]}`);break;
+  case 'langZh':S.language=0;log('语言 → 简体中文');syncUI();break;
+  case 'langEn':S.language=1;log('Language → English');syncUI();break;
+  case 'reset':log('系统重置（演示）','warn');break;
+  // ---- 屏幕亮度 QSliderWidget：CustomSliderPlus/Minus/ResetClicked ----
+  case 'sbInc':
+   if(S.screenBright<SB.MAX){S.screenBright++;log(`DevMcuScreenBrightnessSet(${S.screenBright}) → 背光 ${S.screenBright*20}%`);}
+   else log('已达最大亮度','warn');break;
+  case 'sbDec':
+   if(S.screenBright>SB.MIN){S.screenBright--;log(`DevMcuScreenBrightnessSet(${S.screenBright}) → 背光 ${S.screenBright*20}%`);}
+   else log('已达最小亮度','warn');break;
+  case 'sbReset':
+   S.screenBright=5; // SetResetValue(SCREEN_BRIGHTNESS_DEFAULT_VALUE)
+   log('屏幕亮度已重置为默认 5 档');break;
+  case 'sbTrack':{
+   const v=sbValueAt((px||0)-h.x+SB.TRACK_X);
+   if(v!==S.screenBright){S.screenBright=v;log(`DevMcuScreenBrightnessSet(${v}) → 背光 ${v*20}%`);}
+   break;}
+  case 'lowPower':S.lowPower=S.lowPower?0:1;log(`低功耗模式 ${S.lowPower?'ON':'OFF'}`);break;
+  case 'bootMode':S.bootMode=S.bootMode?0:1;log(`台车集中控制 ${S.bootMode?'ON':'OFF'}`);break;
+  case 'upgradeAll':case 'upgradeApp':case 'upgradeMcu':log('触发升级流程（演示）','warn');break;
+  case 'timeConfirm':log('时间设置 → 确认');break;
+  case 'pinOk': if(S.pin.length===6){log(`密码 ${S.pin} 校验通过 → 进入工程模式`);S.page='advanced';S.pin='';}
+                 else{log('密码需 6 位（演示：任意6位可进入）','warn');} break;
+  case 'pinDel':S.pin=S.pin.slice(0,-1);break;
+ }
+ if(/^pin[0-9]$/.test(c)&&S.pin.length<6)S.pin+=c.slice(-1);
+ draw();buildHot();updateNav();
+}
+let navLockAt=0, navLockAct='';
+function click(px,py){
+ const h=hit(px,py);if(!h)return false;
+ const now=performance.now();
+ // 导航类点击防抖：避免一次点击被派发成两下，进设置后又被立刻弹回主界面
+ if(h.click==='goSettings'||h.click==='goHome'){
+  if(h.click===navLockAct&&now-navLockAt<400)return true;
+  navLockAct=h.click;navLockAt=now;
+ }
+ log(`点击 ${h.id} @(${px|0},${py|0})`);act(h.click,px,h);return true;
+}
+function wheel(delta){
+ const layer=LAYERS[S.page].find(l=>l.scroll);if(!layer)return false;
+ const ws=resolvedWs(layer),i=typeof layer.sub==='function'?layer.sub():0,arr=S.scroll[layer.scroll];
+ const old=arr[i]||0,next=Math.max(0,Math.min(maxScroll(ws),old+Math.sign(delta)*24));
+ if(next!==old){arr[i]=next;draw();buildHot();log(`子页滚动 ${next}px`);return true;}
+ return false;
+}
+// ============ UI 同步 ============
+function updateStat(){const a=document.getElementById('bVal');if(!a)return;
+ document.getElementById('bVal').textContent=S.ledPowerLevel*5+'%';
+ document.getElementById('pVal').textContent=S.ledStatus?'ON':'OFF';
+ document.getElementById('lVal').textContent=(S.whiteOn?'ON':'OFF')+'/'+(S.laser785?'ON':'OFF');
+}
+function updateNav(){
+ const g=document.getElementById('subGrp');if(!g)return;
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===S.page));
+ g.innerHTML='<span class="lab">子页</span>';
+ if(TABS[S.page])TABS[S.page]().forEach((t,i)=>{
+  const b=document.createElement('button');b.className='btn'+(S.sub[S.page]===i?' active':'');
+  b.textContent=t.replace('\n','');b.onclick=()=>{S.sub[S.page]=i;S.scroll[S.page][i]=0;draw();updateNav();log(`切换到 ${t.replace('\n','')}`);};g.appendChild(b);
+ });
+}
+function syncUI(){const b=document.getElementById('langBtn');if(b)b.textContent=S.language?'EN':'中文';draw();updateNav();}
+// willReadFrequently 强制 2D canvas 走 CPU 路径：
+// 硬件加速的 canvas 在部分驱动上会让 texImage2D 读到缓存旧帧，表现为“画布已变、三维屏幕不变”
+function init(cv,change,logger){canvas=cv;ctx=cv.getContext('2d',{willReadFrequently:true})||cv.getContext('2d');onChange=change||(()=>{});onLog=logger||(()=>{});draw();buildHot();updateNav();}
+function redraw(){draw();}
+return {S,init,draw:redraw,buildHot,hit,act,click,wheel,getHot:()=>hot};
+})();
+
+let toastT;
+function toast(msg,cls){const el=document.getElementById('uiToast');if(!el)return;
+  el.textContent=msg;el.className='show'+(cls==='warn'?' warn':'');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.className='',2200);}
 // ---------- 触摸屏（Canvas 绘制开机 UI） ----------
 function roundRect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fill();}
 function circle(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);}
+let screenTexture=null, screenDirty=false, screenBuf=null;
+const SCREEN_W=1280, SCREEN_H=400;
 function makeScreen(){
-  const c=document.createElement('canvas'); c.width=1100; c.height=430;
-  const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,430); g.addColorStop(0,'#101d3f'); g.addColorStop(1,'#08122a');
-  x.fillStyle=g; x.fillRect(0,0,1100,430);
+  const c=document.createElement('canvas'); c.width=SCREEN_W; c.height=SCREEN_H;
+  window.__uiCanvasRef=c;
+  // 用 DataTexture 走 CPU 通道：部分驱动在从硬件加速 canvas 做 texImage2D 时会一直
+  // 读到旧帧，表现为「画布已变、三维屏幕不变」。改成自己 getImageData 再写入缓冲区，
+  // 绕开 canvas 上传路径，上传什么内容完全由我们决定。
+  screenBuf=new Uint8Array(SCREEN_W*SCREEN_H*4);
+  for(let i=3;i<screenBuf.length;i+=4)screenBuf[i]=255;
+  screenTexture=new THREE.DataTexture(screenBuf,SCREEN_W,SCREEN_H,THREE.RGBAFormat);
+  screenTexture.colorSpace=THREE.SRGBColorSpace;
+  screenTexture.generateMipmaps=false;
+  screenTexture.minFilter=THREE.LinearFilter;
+  screenTexture.magFilter=THREE.LinearFilter;
+  screenTexture.anisotropy=1;
+  screenTexture.flipY=false;          // 下面手动翻转行序
+  screenTexture.needsUpdate=true;
 
-  // 左上角六边形设置图标
-  x.strokeStyle='#8fa9d6'; x.lineWidth=4; x.beginPath();
-  for(let i=0;i<6;i++){const a=Math.PI/3*i-Math.PI/6;const px=40+16*Math.cos(a),py=34+16*Math.sin(a);i?x.lineTo(px,py):x.moveTo(px,py);}x.closePath();x.stroke();
-  circle(x,40,34,5); x.fillStyle='#8fa9d6'; x.fill();
+  function uploadCanvas(){
+    try{
+      const g=c.getContext('2d',{willReadFrequently:true})||c.getContext('2d');
+      if(!g)return;
+      const d=g.getImageData(0,0,SCREEN_W,SCREEN_H).data;
+      const stride=SCREEN_W*4;
+      for(let y=0;y<SCREEN_H;y++)screenBuf.set(d.subarray(y*stride,(y+1)*stride),(SCREEN_H-1-y)*stride);
+      screenTexture.needsUpdate=true;
+      window.__uploadCount=(window.__uploadCount||0)+1;
+    }catch(err){toast('屏幕纹理上传失败 '+(err&&err.message||err),'warn');}
+  }
+  window.__uploadCanvas=uploadCanvas;
 
-  // 顶栏三个状态按钮（带感叹号），靠右上
-  const tabs=[['49h',700],['光源亮度',820],['图像处理',965]];
-  x.font='bold 19px Arial'; x.textAlign='center';
-  tabs.forEach(([t,tx])=>{
-    const w=t==='光源亮度'?140:96;
-    x.fillStyle='#1b3768'; roundRect(x,tx-w/2,16,w,40,12); x.fill();
-    x.fillStyle='#cfe0ff'; x.fillText('⚠',tx-w/2+16,43);
-    x.fillText(t,tx+8,43);
-  });
-
-  // 标题「光源亮度」
-  x.fillStyle='#9db8e8'; x.textAlign='left'; x.font='25px Arial'; x.fillText('光源亮度',34,96);
-
-  // 45% 与加减圆钮
-  x.fillStyle='#ffffff'; x.font='300 150px Arial'; x.textAlign='center'; x.fillText('45',470,238);
-  x.font='300 66px Arial'; x.fillText('%',600,232);
-  x.fillStyle='rgba(120,150,210,.28)'; circle(x,330,205,42); x.fill(); circle(x,660,205,42); x.fill();
-  x.fillStyle='#dbe8ff'; x.font='300 48px Arial'; x.fillText('−',330,222); x.fillText('+',660,222);
-
-  // 刻度条 5%~100%
-  const bx=300, bw=400, by=300;
-  x.fillStyle='#16284c'; roundRect(x,bx,by,bw,14,7); x.fill();
-  for(let i=0;i<28;i++){ x.fillStyle= i<12?'#3fd0e6':'#2b3f68'; x.fillRect(bx+10+i*13,by+1,7,12); }
-  x.fillStyle='#3fd0e6'; x.beginPath(); x.moveTo(bx+10+12*13+2,by-8); x.lineTo(bx+10+12*13+14,by-8); x.lineTo(bx+10+12*13+8,by); x.fill();
-  x.fillStyle='#9db8e8'; x.font='20px Arial'; x.textAlign='left'; x.fillText('5%',bx,by+36); x.textAlign='right'; x.fillText('100%',bx+bw,by+36);
-
-  // 右侧两个控制按钮
-  x.fillStyle='rgba(28,52,96,.55)'; roundRect(x,800,120,270,72,12); x.fill();
-  roundRect(x,800,205,270,92,12); x.fill();
-  x.fillStyle='#cfe0ff'; x.font='23px Arial'; x.textAlign='left';
-  x.fillText('◈',820,163); x.fillText('光源开关',862,163);
-  x.font='20px Arial'; x.fillText('AUTO',820,255); x.fillText('自动调光',890,255);
-
-  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+  UI.init(c,()=>{
+    screenDirty=true;
+    uploadCanvas();
+    try{if(screen&&screen.material&&screen.material.map!==screenTexture){screen.material.map=screenTexture;screen.material.needsUpdate=true;}}catch(_){}
+    try{renderer.render(scene,camera);}catch(_){}
+    try{syncMirror();}catch(_){}
+  },toast);
+  return screenTexture;
 }
 const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.24,0.74),
   new THREE.MeshBasicMaterial({ map:makeScreen() }));
 screen.position.set(0.74, -0.02, panelZ+0.03); device.add(screen);
+// 命中面比可见屏幕大一圈：斜视角点击边缘控件时，允许落在屏幕外 1~2 像素
+const HIT_SCALE_X=1.18, HIT_SCALE_Y=1.30;
+const screenHit = new THREE.Mesh(new THREE.PlaneGeometry(2.24*HIT_SCALE_X,0.74*HIT_SCALE_Y),
+  new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
+screenHit.position.copy(screen.position); device.add(screenHit);
 const screenGlow = new THREE.PointLight(0x2a6cff, 0.5, 3); screenGlow.position.set(0.74,0,panelZ+0.5); device.add(screenGlow);
 
 // 屏幕上方黑面板丝印：联影 logo（右上）
@@ -524,24 +1177,57 @@ function applyCam(){
                       t.y+radius*Math.cos(ph),
                       t.z+radius*Math.sin(ph)*Math.cos(th));
   camera.lookAt(t);
+  renderNow();
 }
 // 初始斜俯视
 thetaUser=28; phiAccum=62; applyCam();
 
 const cv=canvas;
-let dragging=false, btn=0, lx=0, ly=0;
+const raycaster=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function screenUV(e){
+  const r=cv.getBoundingClientRect();
+  ndc.x=((e.clientX-r.left)/r.width)*2-1;
+  ndc.y=-(((e.clientY-r.top)/r.height)*2-1);
+  scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+  raycaster.setFromCamera(ndc,camera);
+  const hits=raycaster.intersectObjects([screen,screenHit],false);
+  if(!hits.length)return null;
+  let px,py;
+  if(hits[0].object===screen&&hits[0].uv){
+    px=hits[0].uv.x*1280; py=(1-hits[0].uv.y)*400;
+  }else{
+    const l=screenHit.worldToLocal(hits[0].point.clone());
+    px=(l.x/(2.24*HIT_SCALE_X)+0.5)*1280;
+    py=(0.5-l.y/(0.74*HIT_SCALE_Y))*400;
+  }
+  return [Math.max(0,Math.min(1279,px)),Math.max(0,Math.min(399,py))];
+}
+let dragging=false, btn=0, lx=0, ly=0, clickCand=null;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{dragging=true;btn=e.button;lx=e.clientX;ly=e.clientY;
-  cv.setPointerCapture(e.pointerId);cv.classList.add('dragging');});
+cv.addEventListener('pointerdown',e=>{
+  dragging=true;btn=e.button;lx=e.clientX;ly=e.clientY;
+  clickCand=(e.button===0)?{x:e.clientX,y:e.clientY,uv:screenUV(e)}:null;
+  cv.setPointerCapture(e.pointerId);cv.classList.add('dragging');
+});
 cv.addEventListener('pointermove',e=>{
   if(!dragging)return; const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
-  if(btn===2){ panX+=dx; panY+=dy; /* 平移 target 与相机 */ target.x-=dx*0.006; target.y+=dy*0.006; }
+  if(btn===2){ panX+=dx; panY+=dy; target.x-=dx*0.006; target.y+=dy*0.006; }
   else { thetaUser-=dx*0.35; phiAccum-=dy*0.35; }
   applyCam();
 });
-function end(e){dragging=false;cv.classList.remove('dragging');try{cv.releasePointerCapture(e.pointerId);}catch(_){}}
+function end(e){
+  if(clickCand&&clickCand.uv&&Math.hypot(e.clientX-clickCand.x,e.clientY-clickCand.y)<=14){
+    UI.click(clickCand.uv[0],clickCand.uv[1]);syncLightFX();
+  }
+  clickCand=null;dragging=false;cv.classList.remove('dragging');
+  try{cv.releasePointerCapture(e.pointerId);}catch(_){}
+}
 cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
-cv.addEventListener('wheel',e=>{e.preventDefault(); radius=Math.min(20,Math.max(4,radius*(e.deltaY>0?1.08:0.92)));applyCam();},{passive:false});
+cv.addEventListener('wheel',e=>{
+  const uv=screenUV(e);
+  if(uv&&UI.wheel(e.deltaY)){e.preventDefault();return;}
+  e.preventDefault();radius=Math.min(20,Math.max(4,radius*(e.deltaY>0?1.08:0.92)));applyCam();
+},{passive:false});
 
 document.getElementById('btnReset').onclick=()=>{thetaUser=28;phiAccum=62;radius=9.5;target.set(0,0,0);panX=panY=0;applyCam();};
 let spin=false,raf;
@@ -549,7 +1235,37 @@ document.getElementById('btnSpin').onclick=e=>{spin=!spin;e.target.classList.tog
   if(spin){const loop=()=>{if(!spin)return;thetaUser+=0.4;applyCam();raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);}else cancelAnimationFrame(raf);};
 
 // 渲染循环
-function tick(){ renderer.render(scene,camera); requestAnimationFrame(tick); }
+function renderNow(){
+  const t=performance.now(), last=renderNow._last||0;
+  if(t-last<12)return;
+  renderNow._last=t;
+  try{renderer.render(scene,camera);}catch(_){}
+}
+let frameNo=0, hudT=0;
+const hudEl=document.getElementById('hud');
+const mirrorEl=document.getElementById('mirror');
+const mirrorCtx=mirrorEl?mirrorEl.getContext('2d'):null;
+// 右下角镜像：直接显示 UI 画布原图，用于区分「画布画错」还是「渲染没跟上」
+function syncMirror(){
+  if(!mirrorCtx||!window.__uiCanvasRef)return;
+  mirrorCtx.clearRect(0,0,800,250);
+  mirrorCtx.drawImage(window.__uiCanvasRef,0,0,800,250);
+}
+function tick(){
+  frameNo++;
+  // 脏标记兜底：确保上一帧画布改动一定在本帧渲染前提交给 GPU
+  if(screenDirty&&screenTexture){screenTexture.needsUpdate=true;screenDirty=false;}
+  renderer.render(scene,camera);
+  renderNow._last=performance.now();
+  if(frameNo%6===0)syncMirror();
+  if(hudEl&&(frameNo%10===0)){
+    let mapTag='?';
+    try{mapTag=(screen&&screen.material&&screen.material.map===screenTexture)?'ok':'BAD';}catch(_){}
+    hudEl.textContent=`page ${UI.S.page}  tex v${screenTexture?screenTexture.version:-1}  f${frameNo}  map:${mapTag}`;
+  }
+  requestAnimationFrame(tick); }
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H'){hudEl&&hudEl.classList.toggle('hide');mirrorEl&&mirrorEl.classList.toggle('hide');}});
+syncLightFX();
 tick();
 document.getElementById('status').style.display='none';
 window.__ready=true;
@@ -557,6 +1273,20 @@ window.__set=(th,ph,r)=>{thetaUser=th;phiAccum=ph;if(r)radius=r;applyCam();};
 window.__state=()=>({thetaUser,phiAccum,targetX:target.x,targetY:target.y,radius});
 window.__reset=()=>{thetaUser=0;phiAccum=90;radius=9.5;target.set(0,0,0);applyCam();};
 window.__focus=(x,y,z,th,ph,r)=>{target.set(x,y,z);thetaUser=th;phiAccum=ph;if(r)radius=r;applyCam();};
+window.__uiState=()=>JSON.parse(JSON.stringify(UI.S));
+window.__uiDraw=()=>UI.draw();
+window.__screenPoint=(u,v)=>{scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const p=new THREE.Vector3((u-0.5)*2.24,(v-0.5)*0.74,0);screen.localToWorld(p);p.project(camera);const r=cv.getBoundingClientRect();return{x:r.left+(p.x+1)/2*r.width,y:r.top+(1-p.y)/2*r.height};};
+window.__screenClick=(px,py)=>{UI.click(px,py);syncLightFX();};
+window.__uiGoto=(page,sub)=>{UI.S.page=page;if(page==='settings'&&sub!==undefined)UI.S.sub.settings=sub;
+  if(page==='advanced'&&sub!==undefined)UI.S.sub.advanced=sub;UI.draw();UI.buildHot();
+  try{renderer.render(scene,camera);}catch(_){}try{syncMirror();}catch(_){}};
+window.__fx=()=>({beam:beamMat.opacity,light:portLight.intensity,led:UI.S.ledStatus,
+  level:UI.S.ledPowerLevel,pct:UI.S.ledPowerLevel*5,t:ledLevelT(),beamVisible:beam.visible});
+window.__probeUV=(x,y)=>screenUV({clientX:x,clientY:y});
+window.__probeWheel=(d)=>UI.wheel(d);
+window.__uiHit=(x,y)=>{const h=UI.hit(x,y);return h?h.id+':'+h.click:null;};
+window.__hot=()=>UI.getHot();
+window.__texVersion=()=>screenTexture?screenTexture.version:-1;
 
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 </script>
