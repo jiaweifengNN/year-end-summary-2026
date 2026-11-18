@@ -282,7 +282,8 @@ const ZH={
  bootMode:'台车集中控制',logExport:'设备日志导出',connectUSB:'插入FAT32存储设备',
  ld1Cal:'LD1标定',autoTrans:'白光LD1传输值',autoCfg:'白光LD1配置值',
  year:'年',month:'月',day:'日',hour:'时',minute:'分',second:'秒',finish:'更新',confirm:'确定',
- settings:'设置',advanced:'高级设置',back:'返回',illum:'光源实时亮度'
+ settings:'设置',advanced:'高级设置',back:'返回',illum:'光源实时亮度',
+ qrScan:'扫码登录',qrRefresh:'刷新',qrSec:'s后'
 };
 const EN={
  bright:'Brightness',auto:'Auto Light',onoff:'On-Off',host:'EP',fiber:'LG',system:'System',
@@ -304,7 +305,8 @@ const EN={
  connectUSB:'Connect FAT32 USB Storage Device',
  ld1Cal:'LD1 Calibration',autoTrans:'LED/LD1 Transfer',autoCfg:'LED/LD1 Config',
  year:'Y',month:'M',day:'D',hour:'h',minute:'m',second:'s',finish:'Update',confirm:'Confirm',
- settings:'Settings',advanced:'Advanced',back:'Back',illum:'Illum.'
+ settings:'Settings',advanced:'Advanced',back:'Back',illum:'Illum.',
+ qrScan:'QR Login',qrRefresh:'Refresh',qrSec:'s'
 };
 const T=k=>(S.language?EN:ZH)[k]||k;
 
@@ -315,6 +317,8 @@ const B=(id,x,y,w,h,o={})=>({id,x,y,w,h,t:'btn',...(isCfg(o)?o:{})});
 // 容错：L(id,x,y,w,h,text,o) 若省略 text 直接传了配置对象，自动归位，避免 [object Object]
 const L=(id,x,y,w,h,text,o={})=>isCfg(text)?({id,x,y,w,h,t:'label',text:'',...text})
                                             :({id,x,y,w,h,t:'label',text:text??'',...(isCfg(o)?o:{})});
+// 二维码：真机是 QrCodeWidget 里的 QLabel 贴图，这里程序化生成一张等价的码
+const Q=(id,x,y,w,h)=>({id,x,y,w,h,t:'qr'});
 const NAME={color:'#9CA4B3',size:24}, VAL={color:'#FFFFFF',size:24}, HI={color:'#69D8C6',size:24};
 const FRAME={bg:'#171A20',border:'#3D434D',radius:8};
 
@@ -383,7 +387,18 @@ const SET_ABOUT=[
 ];
 // 工程登录 GuiLoginSettings（6位密码键盘）
 const SET_LOGIN=[
- ...[0,1,2,3,4,5].map(i=>L('pin'+(i+1),240+i*142,31,126,84,'',{bg:'#2C3038',border:'#4B4E55',radius:8,color:'#fff',size:40,align:'center',text:()=>S.pin[i]?'●':''})),
+ // QrCodeWidget(0,15,240,280)：QrName(72,16) / QrImage(40,67,160,160) / QrTime(47,235) / QrUpdate(140|110,235)
+ Q('qrCode',40,82,160,160),
+ L('qrName',72,31,150,35,()=>T('qrScan'),{color:'#9CA4B3',size:24,align:'left'}),
+ L('qrTime',47,250,76,35,()=>'120'+T('qrSec'),{color:'#9CA4B3',size:24,align:'left'}),
+ L('qrRefresh',()=>S.language?110:140,250,100,35,()=>T('qrRefresh'),{color:'#69D8C6',size:24,align:'left'}),
+ // GuiLoginSettings：槽里显示的是明文数字（btn->text()），
+ // 当前待输入那一格用 password_input_right.png 高亮，其余为 NORMAL_LABEL_QSS（#2C3038 + #4B4E55 边框）
+ ...[0,1,2,3,4,5].map(i=>L('pin'+(i+1),240+i*142,31,126,84,()=>S.pin[i]||'',{
+   bg:()=>S.pin.length===i?null:'#2C3038',
+   border:()=>S.pin.length===i?null:'#4B4E55',
+   img:()=>S.pin.length===i?'password_input_right':null,
+   radius:8,color:'#fff',size:40,align:'center'})),
  B('k1',241,131,139,76,{img:'key_normal',text:'1',color:'#fff',size:30,click:'pin1'}),
  B('k2',383,131,139,76,{img:'key_normal',text:'2',color:'#fff',size:30,click:'pin2'}),
  B('k3',524,131,139,76,{img:'key_normal',text:'3',color:'#fff',size:30,click:'pin3'}),
@@ -451,11 +466,17 @@ const ADV_DEV=[
  L('duN',292,209,291,35,()=>T('devUsed'),NAME), L('duV',292,244,291,35,()=>S.dev.devUsed+' h',VAL),
  L('plN',580,209,260,35,()=>T('peakLow'),NAME), L('plV',580,244,200,35,()=>S.dev.peak,VAL),
  L('lpN',858,209,291,35,()=>T('lowPower'),NAME),
- B('lpBtn',858,254,67,32,{img:()=>S.lowPower?'radio_btn_on':'radio_btn_off',click:'lowPower'}),
+ // 真机分两层：底槽 radio_btn.png(67x32) + 圆点 radio_btn_on/off.png(24x24)，
+ // 直接拿 24x24 的圆点铺满 67x32 会被拉成黑椭圆
+ L('lpTrack',858,254,67,32,'',{img:'radio_btn'}),
+ L('lpDot',862,258,24,24,'',{img:()=>S.lowPower?'radio_btn_on':'radio_btn_off'}),
+ B('lpBtn',858,254,67,32,{click:'lowPower'}),
  L('logExp',48,295,364,48,()=>T('logExport'),NAME,{align:'left'}),
  B('logBtn',48,330,364,48,{bg:'rgba(4,133,111,.4)',color:'rgba(255,255,255,.4)',size:24,text:()=>T('connectUSB')}),
  L('bmN',858,295,291,35,()=>T('bootMode'),NAME),
- B('bmBtn',858,340,67,32,{img:()=>S.bootMode?'radio_btn_on':'radio_btn_off',click:'bootMode'}),
+ L('bmTrack',858,340,67,32,'',{img:'radio_btn'}),
+ L('bmDot',862,344,24,24,'',{img:()=>S.bootMode?'radio_btn_on':'radio_btn_off'}),
+ B('bmBtn',858,340,67,32,{click:'bootMode'}),
  L('calN',48,394,200,35,()=>T('ld1Cal'),NAME), L('calV',48,429,200,35,'85 / 120 / 0',VAL),
  L('trN',580,394,271,35,()=>T('autoTrans'),NAME), L('trV',580,429,271,35,'1250 / 980',VAL),
  L('cfgN',858,394,250,35,()=>T('autoCfg'),NAME), L('cfgV',858,429,250,35,'1200 / 950',VAL)
@@ -492,7 +513,10 @@ const UPGRADE=[
 const LAYERS={
   home:      [{ox:0,oy:82,ws:HOME}],
   settings:  [{ox:0,oy:82,ws:SETTINGS_FRAME},
-              {ox:160,oy:98,scroll:'settings',sub:()=>S.sub.settings,ws:()=>[SET_GENERAL,SET_ABOUT,SET_LOGIN][S.sub.settings]}],
+              // 登录页直接挂在 QStackedWidget(160,0) 上、没有 QScrollArea，基准是 82；
+              // 另外两个子页有 QScrollArea(0,16)，基准 98
+              {ox:160,oy:()=>S.sub.settings===2?82:98,scroll:'settings',sub:()=>S.sub.settings,
+               ws:()=>[SET_GENERAL,SET_ABOUT,SET_LOGIN][S.sub.settings]}],
   advanced:  [{ox:0,oy:82,ws:ADV_FRAME},
               {ox:160,oy:98,scroll:'advanced',sub:()=>S.sub.advanced,ws:()=>[ADV_SOFT,ADV_INFO,ADV_DEV,ADV_TIME][S.sub.advanced]}],
   upgrade:   [{ox:0,oy:82,ws:UPGRADE}]
@@ -517,6 +541,31 @@ let canvas=null,ctx=null,onChange=()=>{},onLog=()=>{};
 function rr(x,y,w,h,r){r=r||0;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
  ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function absXY(w,map){let x=R(w.x),y=R(w.y),p=w.p;while(p){const pw=map[p];if(!pw)break;x+=R(pw.x);y+=R(pw.y);p=pw.p;}return[x,y];}
+let qrCache=null;
+function drawQR(x,y,w,h){
+ if(!qrCache){
+  const SZ=176,N=25,u=SZ/N;
+  const c=document.createElement('canvas');c.width=c.height=SZ;
+  const g=c.getContext('2d');
+  g.fillStyle='#FFFFFF';g.fillRect(0,0,SZ,SZ);
+  let seed=20261118;
+  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  g.fillStyle='#14171C';
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+   const inFinder=(i<8&&j<8)||(i>N-9&&j<8)||(i<8&&j>N-9);
+   if(inFinder)continue;
+   if(rnd()>0.52)g.fillRect(i*u,j*u,u,u);
+  }
+  const finder=(fx,fy)=>{g.fillStyle='#14171C';g.fillRect(fx,fy,7*u,7*u);
+   g.fillStyle='#FFFFFF';g.fillRect(fx+u,fy+u,5*u,5*u);
+   g.fillStyle='#14171C';g.fillRect(fx+2*u,fy+2*u,3*u,3*u);};
+  finder(0,0);finder((N-7)*u,0);finder(0,(N-7)*u);
+  qrCache=c;
+ }
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(qrCache,x,y,w,h);
+ ctx.imageSmoothingEnabled=true;
+}
 function drawTicks(ox,oy){
  const bx=139+ox,by=220+oy,bw=680,bh=42,cy=by+bh/2;
  ctx.save();ctx.fillStyle='#1E2229';rr(bx,by,bw,bh,6);ctx.fill();
@@ -543,6 +592,9 @@ function drawWidget(w,map,ox,oy){
      const bl=String(tx).split('\n'),blh=sz*1.15;
      bl.forEach((ln,i)=>ctx.fillText(ln,x+cw/2,y+ch/2+(i-(bl.length-1)/2)*blh+1));}
  } else if(w.t==='label'){
+   // 真机 QLabel 也可能带 background / border / border-radius（如密码输入槽）
+   {const bgc=R(w.bg);if(bgc){ctx.fillStyle=bgc;rr(x,y,cw,ch,R(w.radius)||0);ctx.fill();}}
+   {const bdc=R(w.border);if(bdc){ctx.strokeStyle=bdc;ctx.lineWidth=.5;rr(x,y,cw,ch,R(w.radius)||0);ctx.stroke();}}
    if(w.img){const n=R(w.img);if(n){ctx.save();if(w.op!==undefined)ctx.globalAlpha=R(w.op);img(n,x,y,cw,ch);ctx.restore();}}
    const tx=R(w.text);
    if(tx!==undefined&&tx!==''){
@@ -558,7 +610,8 @@ function drawWidget(w,map,ox,oy){
        ctx.fillText(ln,tx0,ty);
      });
    }
- } else if(w.t==='ticks'){drawTicks(x,y);}
+ } else if(w.t==='qr'){drawQR(x,y,cw,ch);}
+ else if(w.t==='ticks'){drawTicks(x,y);}
 }
 function drawTop(){
  const bar=S.page==='home';
@@ -589,10 +642,10 @@ function draw(){
    const ws=resolvedWs(layer),map={};ws.forEach(w=>map[w.id]=w);
    if(layer.scroll){
      ctx.save();ctx.beginPath();ctx.rect(SCROLL_VIEW.x,SCROLL_VIEW.y,SCROLL_VIEW.w,SCROLL_VIEW.h);ctx.clip();
-     ws.forEach(w=>drawWidget(w,map,layer.ox,layer.oy-layerScroll(layer)));
+     ws.forEach(w=>drawWidget(w,map,R(layer.ox),R(layer.oy)-layerScroll(layer)));
      ctx.restore();
    }else{
-     ws.forEach(w=>drawWidget(w,map,layer.ox,layer.oy));
+     ws.forEach(w=>drawWidget(w,map,R(layer.ox),R(layer.oy)));
    }
  });
  updateStat();
@@ -610,12 +663,12 @@ function buildHot(){
  LAYERS[S.page].forEach(layer=>{
   const ws=resolvedWs(layer),map={};ws.forEach(w=>map[w.id]=w);
   ws.filter(w=>w.click).forEach(w=>{const[ax,ay]=absXY(w,map);
-   let y=ay+layer.oy;
+   let y=ay+R(layer.oy);
    if(layer.scroll){
      y-=layerScroll(layer);
      if(y+R(w.h)<=SCROLL_VIEW.y||y>=SCROLL_VIEW.y+SCROLL_VIEW.h)return;
    }
-   hot.push({id:w.id,click:w.click,x:ax+layer.ox,y,w:R(w.w),h:R(w.h)});});
+   hot.push({id:w.id,click:w.click,x:ax+R(layer.ox),y,w:R(w.w),h:R(w.h)});});
  });
  hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:0,y:0,w:230,h:96});
 }

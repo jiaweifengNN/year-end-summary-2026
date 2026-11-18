@@ -61,6 +61,15 @@
 
 ## 更新日志
 
+### 2026-11-18 10:45 — 设备状态开关与工程模式登录页按源码重绘
+- **开关渲染成黑椭圆**：`radio_btn_on/off.png` 是 **24×24 的圆点**，`radio_btn.png` 才是 **67×32 的底槽**。之前拿小圆点铺满整个 67×32 再拉宽，必然变形。改为两层：底槽 + 圆点（`862,242,24,24`，相对底槽偏移 +4,+4）
+- **登录页左侧全黑**：真机 `QrCodeWidget(0,15,240,280)` 里有 `QrName(72,16)`、`QrImage(40,67,160,160)`、`QrTime(47,235)`、`QrUpdate(140|110,235)`，之前完全没画。现新增 `t:'qr'` 控件类型，程序化生成带三个定位角的二维码图案
+- **密码槽全黑**：`NORMAL_LABEL_QSS` 带 `background:#2C3038` + `border:0.5px #4B4E55` + `border-radius:8px`，但绘制引擎的 label 分支从不画背景。已补上 `bg/border/radius` 支持
+- **密码槽内容**：源码 `QString value = btn->text()`，槽里是**明文数字**而非圆点；当前待输入格用 `password_input_right.png` 高亮
+- **登录页偏移**：`GuiLoginSettings` 直接挂在 `QStackedWidget(160,0)` 上、没有 `QScrollArea`，内容基准应是 82；其余两个子页有 `QScrollArea(0,16)` 才是 98。已按子页动态取基准
+- 新增语言项：`扫码登录 / QR Login`、`刷新 / Refresh`、`s后 / s`
+- **验证**：`verify_3dui` 180 fillText 零异常；`verify_ui` 188 控件 / anomalies 空；截图确认开关为「槽+圆点」、二维码清晰、密码槽显示 1/2/3 且第 4 格高亮
+
 ### 2026-11-18 10:10 — 语言切换按 IMX 源码重做（按钮互斥 / 中英文布局）
 - **Bug**：点 English 后「简体中文」和「English」两个都高亮
 - **根因**：`chBtn` 的选中底图写死成 `language_select`，永远高亮。源码 `EnSelectButtonSlot()` 是两个按钮各设一次：一个 SELECT、另一个必然 UNSELECT
