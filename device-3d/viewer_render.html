@@ -35,6 +35,10 @@
          color:#9fe3d3; background:rgba(0,0,0,.55); border:1px solid rgba(105,216,198,.35);
          border-radius:6px; padding:6px 10px; pointer-events:none; white-space:pre; }
   #hud.hide { display:none; }
+  #mirror { position:absolute; bottom:44px; right:12px; width:400px; height:125px; z-index:12;
+            border:1px solid rgba(105,216,198,.35); border-radius:6px; background:#000;
+            pointer-events:none; }
+  #mirror.hide { display:none; }
 </style>
 <script type="importmap">
 {
@@ -59,6 +63,7 @@
   <div id="hint">左键拖动：绕中心旋转（四向360°）<br>右键拖动：平移　·　滚轮：缩放<br>屏幕可点击：光源/亮度/设置　·　屏幕内滚轮：翻子页</div>
   <div id="uiToast"></div>
   <div id="hud">UI —</div>
+  <canvas id="mirror" width="800" height="250"></canvas>
   <div id="status">模型渲染中…</div>
 
 <script type="module">
@@ -660,7 +665,9 @@ function updateNav(){
  });
 }
 function syncUI(){const b=document.getElementById('langBtn');if(b)b.textContent=S.language?'EN':'中文';draw();updateNav();}
-function init(cv,change,logger){canvas=cv;ctx=cv.getContext('2d');onChange=change||(()=>{});onLog=logger||(()=>{});draw();buildHot();updateNav();}
+// willReadFrequently 强制 2D canvas 走 CPU 路径：
+// 硬件加速的 canvas 在部分驱动上会让 texImage2D 读到缓存旧帧，表现为“画布已变、三维屏幕不变”
+function init(cv,change,logger){canvas=cv;ctx=cv.getContext('2d',{willReadFrequently:true})||cv.getContext('2d');onChange=change||(()=>{});onLog=logger||(()=>{});draw();buildHot();updateNav();}
 function redraw(){draw();}
 return {S,init,draw:redraw,buildHot,hit,act,click,wheel,getHot:()=>hot};
 })();
@@ -675,10 +682,19 @@ function circle(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);}
 let screenTexture=null, screenDirty=false;
 function makeScreen(){
   const c=document.createElement('canvas'); c.width=1280; c.height=400;
+  window.__uiCanvasRef=c;
   screenTexture=new THREE.CanvasTexture(c);
-  screenTexture.colorSpace=THREE.SRGBColorSpace; screenTexture.anisotropy=8;
+  screenTexture.colorSpace=THREE.SRGBColorSpace;
+  // 动态纹理必须关掉 mipmap：1280x400 非 2 的幂，每次更新都要重建 mipmap 链，
+  // 部分驱动/ANGLE 在这一步会保留旧数据，表现为“画布变了但三维屏幕不变”
+  screenTexture.generateMipmaps=false;
+  screenTexture.minFilter=THREE.LinearFilter;
+  screenTexture.magFilter=THREE.LinearFilter;
+  screenTexture.anisotropy=1;
   UI.init(c,()=>{
     screenDirty=true;
+    // 强制把 2D canvas 的绘制结果落盘，避免 GPU 加速 canvas 的脏区缓存让 texImage2D 读到旧内容
+    try{const g2=c.getContext('2d');if(g2)g2.getImageData(0,0,1,1);}catch(_){}
     screenTexture.needsUpdate=true;
     // 保底：材质贴图若因任何原因脱钩，这里重新绑一次
     try{if(screen&&screen.material&&screen.material.map!==screenTexture){screen.material.map=screenTexture;screen.material.needsUpdate=true;}}catch(_){}
@@ -1037,15 +1053,25 @@ function renderNow(){
 }
 let frameNo=0, hudT=0;
 const hudEl=document.getElementById('hud');
+const mirrorEl=document.getElementById('mirror');
+const mirrorCtx=mirrorEl?mirrorEl.getContext('2d'):null;
 function tick(){
   frameNo++;
   // 脏标记兜底：确保上一帧画布改动一定在本帧渲染前提交给 GPU
   if(screenDirty&&screenTexture){screenTexture.needsUpdate=true;screenDirty=false;}
   renderer.render(scene,camera);
   renderNow._last=performance.now();
-  if(hudEl&&(frameNo%10===0)){hudEl.textContent=`page ${UI.S.page}  tex v${screenTexture?screenTexture.version:-1}  f${frameNo}`;}
+  if(frameNo%6===0){
+    // 左下角镜像：直接显示 UI 画布原图，用于区分「画布画错」还是「渲染没跟上」
+    if(mirrorCtx&&window.__uiCanvasRef){try{mirrorCtx.clearRect(0,0,800,250);mirrorCtx.drawImage(window.__uiCanvasRef,0,0,800,250);}catch(_){}}
+  }
+  if(hudEl&&(frameNo%10===0)){
+    let mapTag='?';
+    try{mapTag=(screen&&screen.material&&screen.material.map===screenTexture)?'ok':'BAD';}catch(_){}
+    hudEl.textContent=`page ${UI.S.page}  tex v${screenTexture?screenTexture.version:-1}  f${frameNo}  map:${mapTag}`;
+  }
   requestAnimationFrame(tick); }
-addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H')hudEl&&hudEl.classList.toggle('hide');});
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H'){hudEl&&hudEl.classList.toggle('hide');mirrorEl&&mirrorEl.classList.toggle('hide');}});
 syncLightFX();
 tick();
 document.getElementById('status').style.display='none';
