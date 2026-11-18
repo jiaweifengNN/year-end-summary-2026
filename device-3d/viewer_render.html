@@ -679,27 +679,42 @@ function toast(msg,cls){const el=document.getElementById('uiToast');if(!el)retur
 // ---------- 触摸屏（Canvas 绘制开机 UI） ----------
 function roundRect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fill();}
 function circle(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);}
-let screenTexture=null, screenDirty=false;
+let screenTexture=null, screenDirty=false, screenBuf=null;
+const SCREEN_W=1280, SCREEN_H=400;
 function makeScreen(){
-  const c=document.createElement('canvas'); c.width=1280; c.height=400;
+  const c=document.createElement('canvas'); c.width=SCREEN_W; c.height=SCREEN_H;
   window.__uiCanvasRef=c;
-  screenTexture=new THREE.CanvasTexture(c);
+  // 用 DataTexture 走 CPU 通道：部分驱动在从硬件加速 canvas 做 texImage2D 时会一直
+  // 读到旧帧，表现为「画布已变、三维屏幕不变」。改成自己 getImageData 再写入缓冲区，
+  // 绕开 canvas 上传路径，上传什么内容完全由我们决定。
+  screenBuf=new Uint8Array(SCREEN_W*SCREEN_H*4);
+  for(let i=3;i<screenBuf.length;i+=4)screenBuf[i]=255;
+  screenTexture=new THREE.DataTexture(screenBuf,SCREEN_W,SCREEN_H,THREE.RGBAFormat);
   screenTexture.colorSpace=THREE.SRGBColorSpace;
-  // 动态纹理必须关掉 mipmap：1280x400 非 2 的幂，每次更新都要重建 mipmap 链，
-  // 部分驱动/ANGLE 在这一步会保留旧数据，表现为“画布变了但三维屏幕不变”
   screenTexture.generateMipmaps=false;
   screenTexture.minFilter=THREE.LinearFilter;
   screenTexture.magFilter=THREE.LinearFilter;
   screenTexture.anisotropy=1;
+  screenTexture.flipY=false;          // 下面手动翻转行序
+  screenTexture.needsUpdate=true;
+
+  function uploadCanvas(){
+    try{
+      const g=c.getContext('2d',{willReadFrequently:true})||c.getContext('2d');
+      if(!g)return;
+      const d=g.getImageData(0,0,SCREEN_W,SCREEN_H).data;
+      const stride=SCREEN_W*4;
+      for(let y=0;y<SCREEN_H;y++)screenBuf.set(d.subarray(y*stride,(y+1)*stride),(SCREEN_H-1-y)*stride);
+      screenTexture.needsUpdate=true;
+      window.__uploadCount=(window.__uploadCount||0)+1;
+    }catch(err){toast('屏幕纹理上传失败 '+(err&&err.message||err),'warn');}
+  }
+  window.__uploadCanvas=uploadCanvas;
+
   UI.init(c,()=>{
     screenDirty=true;
-    // 强制把 2D canvas 的绘制结果落盘，避免 GPU 加速 canvas 的脏区缓存让 texImage2D 读到旧内容
-    try{const g2=c.getContext('2d');if(g2)g2.getImageData(0,0,1,1);}catch(_){}
-    screenTexture.needsUpdate=true;
-    // 保底：材质贴图若因任何原因脱钩，这里重新绑一次
+    uploadCanvas();
     try{if(screen&&screen.material&&screen.material.map!==screenTexture){screen.material.map=screenTexture;screen.material.needsUpdate=true;}}catch(_){}
-    // 主动渲染一帧：预览面板被遮挡/后台时 rAF 会被浏览器节流甚至暂停，
-    // 只靠 requestAnimationFrame 循环会导致纹理改了却没人上传，屏幕停在旧页面
     try{renderer.render(scene,camera);}catch(_){}
   },toast);
   return screenTexture;
