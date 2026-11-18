@@ -208,12 +208,28 @@ const beam=new THREE.Mesh(new THREE.ConeGeometry(0.085,1.5,32,1,true),beamMat);
 beam.rotation.x=Math.PI/2; beam.position.set(port.position.x,port.position.y,panelZ+0.05+0.75); device.add(beam);
 const portLight=new THREE.PointLight(0xffd6a0,0,2.2);
 portLight.position.set(port.position.x,port.position.y,panelZ+0.22); device.add(portLight);
+// 出光强弱跟随光源亮度档位：ledPowerLevel 1~20 档 = 5%~100%（DevMcuLedPowerSet）
+// 人眼对亮度的感知是次线性的，功率线性映射到光强会让低档位显得几乎不发光，
+// 所以取 0.75 次幂做轻微提亮，保证 5% 时能看到微光、100% 时明显变亮
+function ledLevelT(){
+  const lv=Math.max(0,Math.min(20,Number(UI.S.ledPowerLevel)||0));
+  return Math.pow(lv/20,0.75);
+}
 function syncLightFX(){
   const on=!!(UI.S.ledStatus&&(UI.S.whiteOn||UI.S.laser785));
-  beamMat.opacity=on?0.28:0; portLight.intensity=on?1.4:0;
-  pGlow.material.color.set(on?0x8affc8:0x5ab4ff);
+  const t=on?ledLevelT():0;
+  // 导光束光锥
+  beamMat.opacity = on ? (0.030+0.300*t) : 0;
+  beam.visible = on && t>0;
+  // 插槽口点光源：强度与作用半径都随功率增大
+  portLight.intensity = on ? (0.10+1.60*t) : 0;
+  portLight.distance  = 1.4+4.4*t;
+  // 面板上的电源环：开灯为青色，亮度随档位变化
+  pGlow.material.color.setHex(on?0x8affc8:0x5ab4ff);
+  if(on)pGlow.material.color.multiplyScalar(0.35+0.65*t);
+  // 插槽内孔的自发光（出光口被点亮）
   pHole.material.emissive.setHex(on?0x5a3a10:0x000000);
-  pHole.material.emissiveIntensity=on?0.9:0;
+  pHole.material.emissiveIntensity = on ? (0.20+1.00*t) : 0;
 }
 
 
@@ -1264,10 +1280,12 @@ window.__screenClick=(px,py)=>{UI.click(px,py);syncLightFX();};
 window.__uiGoto=(page,sub)=>{UI.S.page=page;if(page==='settings'&&sub!==undefined)UI.S.sub.settings=sub;
   if(page==='advanced'&&sub!==undefined)UI.S.sub.advanced=sub;UI.draw();UI.buildHot();
   try{renderer.render(scene,camera);}catch(_){}try{syncMirror();}catch(_){}};
-window.__fx=()=>({beam:beamMat.opacity,light:portLight.intensity,led:UI.S.ledStatus});
+window.__fx=()=>({beam:beamMat.opacity,light:portLight.intensity,led:UI.S.ledStatus,
+  level:UI.S.ledPowerLevel,pct:UI.S.ledPowerLevel*5,t:ledLevelT(),beamVisible:beam.visible});
 window.__probeUV=(x,y)=>screenUV({clientX:x,clientY:y});
 window.__probeWheel=(d)=>UI.wheel(d);
 window.__uiHit=(x,y)=>{const h=UI.hit(x,y);return h?h.id+':'+h.click:null;};
+window.__hot=()=>UI.getHot();
 window.__texVersion=()=>screenTexture?screenTexture.version:-1;
 
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
