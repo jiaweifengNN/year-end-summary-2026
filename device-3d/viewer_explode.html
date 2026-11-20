@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>光源主机 · 爆炸态解构</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { height:100%; overflow:hidden; }
+  body { background:radial-gradient(1200px 760px at 68% 12%, #23263a, #0c0d18 70%);
+         color:#f5f5fa; font-family:"PingFang SC","Microsoft YaHei",sans-serif; }
+  #cv { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #cv.dragging { cursor:grabbing; }
+  .panel { position:absolute; background:rgba(18,19,34,.82); backdrop-filter:blur(14px);
+           border:1px solid rgba(255,255,255,.1); border-radius:16px; padding:16px 20px; }
+  #title { top:20px; left:20px; max-width:min(430px,86vw); }
+  #title h1 { font-size:18px; font-weight:800; }
+  #title p { font-size:12px; color:#9a9ab8; margin-top:6px; line-height:1.7; }
+  #title .tag { display:inline-block; margin-top:8px; padding:3px 9px; border-radius:8px;
+                background:rgba(34,211,238,.15); color:#22d3ee; font-size:11px; font-weight:700; }
+  #hint { bottom:22px; right:22px; font-size:11px; color:#6a6a90; text-align:right; line-height:1.8; }
+  .btns { bottom:22px; left:22px; display:flex; gap:8px; padding:10px; }
+  .btn { padding:8px 15px; border-radius:10px; border:1px solid rgba(255,255,255,.15);
+         background:rgba(255,255,255,.06); color:#f5f5fa; font-size:13px; cursor:pointer; transition:.15s; }
+  .btn:hover { background:#ff6b35; border-color:transparent; }
+  .btn.on { background:#ff6b35; border-color:transparent; font-weight:700; }
+  #status { top:50%; left:50%; transform:translate(-50%,-50%); font-size:13px; color:#9a9ab8; }
+  #uiToast { position:absolute; top:22px; left:50%; transform:translateX(-50%); padding:10px 18px;
+             background:rgba(4,133,111,.92); color:#fff; border-radius:10px; font-size:13px;
+             opacity:0; transition:opacity .18s; pointer-events:none; white-space:nowrap; z-index:10; }
+  #uiToast.show { opacity:1; }
+  #uiToast.warn { background:rgba(227,103,50,.94); }
+  #hud { position:absolute; bottom:12px; right:12px; z-index:12; font:12px/1.5 Consolas,monospace;
+         color:#9fe3d3; background:rgba(0,0,0,.55); border:1px solid rgba(105,216,198,.35);
+         border-radius:6px; padding:6px 10px; pointer-events:none; white-space:pre; }
+  #hud.hide { display:none; }
+  #mirror { position:absolute; bottom:44px; right:12px; width:400px; height:125px; z-index:12;
+            border:1px solid rgba(105,216,198,.35); border-radius:6px; background:#000;
+            pointer-events:none; }
+  #mirror.hide { display:none; }
+  /* 爆炸程度控制条（沿用黄金版橙色强调色） */
+  #exPanel { bottom:22px; left:50%; transform:translateX(-50%); display:flex; align-items:center;
+             gap:10px; padding:10px 14px; }
+  #exPanel .exlab { font-size:12px; color:#9a9ab8; white-space:nowrap; }
+  #exSlider { -webkit-appearance:none; appearance:none; width:200px; height:4px; border-radius:3px;
+              outline:none; cursor:pointer;
+              background:linear-gradient(90deg,#ff6b35 0%,#ff6b35 var(--p,0%),
+                         rgba(255,255,255,.16) var(--p,0%),rgba(255,255,255,.16) 100%); }
+  #exSlider::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+              background:#fff; border:2px solid #ff6b35; cursor:grab; }
+  #exSlider::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:#fff;
+              border:2px solid #ff6b35; cursor:grab; }
+  #exPct { font-size:12px; color:#ff6b35; font-weight:700; min-width:34px; text-align:right;
+           font-variant-numeric:tabular-nums; }
+  .btn-sm { padding:5px 10px; font-size:12px; }
+</style>
+<!-- 界面图标内联为 data URL：跨域图片会污染 2D canvas，导致纹理无法读取 -->
+<script src="./ui_assets_embed.js"></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+  }
+}
+</script>
+<script src="./file-warning.js"></script>
+</head>
+<body>
+  <canvas id="cv"></canvas>
+  <div class="panel" id="title">
+    <h1>光源主机 · 爆炸态解构</h1>
+    <p>拖动「爆炸程度」把六面钣金向外拆开，露出内腔 8 个器件分区：散热风扇 · 铜热管 · 电源模组 · 主控板 · LED 驱动板 · 光源模组 · 激光模组 · 前面板小板。</p>
+    <span class="tag">Three.js 实时渲染 · 六面爆炸解构 · 四向 360°</span>
+  </div>
+  <div class="panel btns">
+    <button class="btn" id="btnSpin">自动旋转</button>
+    <button class="btn" id="btnReset">复位</button>
+  </div>
+  <div class="panel" id="exPanel">
+    <span class="exlab">爆炸程度</span>
+    <input id="exSlider" type="range" min="0" max="100" value="0" step="1" style="--p:0%">
+    <span id="exPct">0%</span>
+    <button class="btn btn-sm" id="exB0">合拢</button>
+    <button class="btn btn-sm" id="exB50">半拆</button>
+    <button class="btn btn-sm" id="exB100">全拆</button>
+  </div>
+  <div id="hint">左键拖动：绕中心旋转（四向360°）<br>右键拖动：平移　·　滚轮：缩放<br>屏幕可点击　·　屏幕内滚轮翻子页</div>
+  <div id="uiToast"></div>
+  <div id="hud">UI —</div>
+  <canvas id="mirror" width="800" height="250"></canvas>
+  <div id="status">模型渲染中…</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+
+const canvas = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+// 环境反射（金属/玻璃高光）
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+const camera = new THREE.PerspectiveCamera(38, innerWidth/innerHeight, 0.1, 100);
+
+// ---------- 灯光 ----------
+scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.position.set(5, 8, 7); key.castShadow = true;
+key.shadow.mapSize.set(2048,2048); key.shadow.camera.near=1; key.shadow.camera.far=30;
+key.shadow.camera.left=-8; key.shadow.camera.right=8; key.shadow.camera.top=8; key.shadow.camera.bottom=-8;
+key.shadow.bias = -0.0005;
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xbfd4ff, 0.8); fill.position.set(-6,3,-4); scene.add(fill);
+const rim = new THREE.DirectionalLight(0xffffff, 0.9); rim.position.set(0,-2,-8); scene.add(rim);
+
+// 地面接影
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(40,40),
+  new THREE.ShadowMaterial({ color:0x000000, opacity:0.28 })
+);
+ground.rotation.x = -Math.PI/2; ground.position.y = -1.0; ground.receiveShadow = true;
+scene.add(ground);
+
+// ---------- 材质 ----------
+const whiteMat = new THREE.MeshPhysicalMaterial({ color:0xeef1f4, metalness:0.35, roughness:0.32, clearcoat:0.5, clearcoatRoughness:0.25 });
+const blackPanel = new THREE.MeshPhysicalMaterial({ color:0x0a0d16, metalness:0.55, roughness:0.09, clearcoat:1, clearcoatRoughness:0.05 });
+const metalMat = new THREE.MeshStandardMaterial({ color:0x9aa3ad, metalness:0.95, roughness:0.22 });
+const darkMetal = new THREE.MeshStandardMaterial({ color:0x2a2f3a, metalness:0.8, roughness:0.35 });
+const grooveMat = new THREE.MeshStandardMaterial({ color:0xd9dee4, metalness:0.3, roughness:0.5 });
+
+// ---------- 尺寸 ----------
+const W = 4.0, H = 1.15, D = 3.1;   // 宽 / 高 / 深（扁盒）
+const device = new THREE.Group();
+scene.add(device);
+
+// ---------- 机身（圆角白盒）→ 按 6 个面拆开，供爆炸解构 ----------
+// 关键：6 块直接切分原始 RoundedBoxGeometry 的三角形，拼合后与原几何逐三角形一致，
+//       合拢态（explodeT=0）外观与黄金版完全相同：同材质、同圆角、零缝隙。
+const bodyGeo = new RoundedBoxGeometry(W, H, D, 6, 0.14);
+
+function splitBodyGeometry(geo){
+  const P = geo.attributes.position.array;
+  const N = geo.attributes.normal.array;
+  const UV = geo.attributes.uv ? geo.attributes.uv.array : null;
+  const idx = geo.index ? geo.index.array : null;
+  const triCount = idx ? idx.length / 3 : P.length / 9;
+
+  const yTop =  H/2 - 0.115;   // 上盖下沿
+  const yBot = -H/2 + 0.070;   // 底板上沿
+  const zF   =  D/2 - 0.062;   // 前面板内沿
+  const zB   = -D/2 + 0.062;
+  const xL   = -W/2 + 0.062;
+  const xR   =  W/2 - 0.062;
+
+  const keys = ['lid','bottom','front','back','left','right'];
+  const bucket = {lid:[], bottom:[], front:[], back:[], left:[], right:[]};
+
+  for(let t = 0; t < triCount; t++){
+    const i0 = idx ? idx[t*3]   : t*3;
+    const i1 = idx ? idx[t*3+1] : t*3+1;
+    const i2 = idx ? idx[t*3+2] : t*3+2;
+
+    const gx = (P[i0*3]  + P[i1*3]  + P[i2*3])  / 3;
+    const gy = (P[i0*3+1]+ P[i1*3+1]+ P[i2*3+1])/ 3;
+    const gz = (P[i0*3+2]+ P[i1*3+2]+ P[i2*3+2])/ 3;
+
+    let k;
+    if(gy >= yTop)      k = 'lid';
+    else if(gy <= yBot) k = 'bottom';
+    else if(gz >= zF)   k = 'front';
+    else if(gz <= zB)   k = 'back';
+    else if(gx <= xL)   k = 'left';
+    else if(gx >= xR)   k = 'right';
+    else {
+      // 圆角过渡带里的三角形可能跨越两个区域，归给最近的面
+      const cand = [[Math.abs(gy-yTop),'lid'], [Math.abs(gy-yBot),'bottom'],
+                    [Math.abs(gz-zF),'front'], [Math.abs(gz-zB),'back'],
+                    [Math.abs(gx-xL),'left'],  [Math.abs(gx-xR),'right']];
+      cand.sort((a,b)=>a[0]-b[0]);
+      k = cand[0][1];
+    }
+    bucket[k].push(i0, i1, i2);
+  }
+
+  const out = {};
+  for(const k of keys){
+    const list = bucket[k];
+    if(!list.length) continue;
+    const n = list.length;
+    const pa = new Float32Array(n*3);
+    const na = new Float32Array(n*3);
+    const ua = UV ? new Float32Array(n*2) : null;
+    for(let i = 0; i < n; i++){
+      const s = list[i];
+      pa[i*3]   = P[s*3];   pa[i*3+1] = P[s*3+1]; pa[i*3+2] = P[s*3+2];
+      na[i*3]   = N[s*3];   na[i*3+1] = N[s*3+1]; na[i*3+2] = N[s*3+2];
+      if(ua){ ua[i*2] = UV[s*2]; ua[i*2+1] = UV[s*2+1]; }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pa, 3));
+    g.setAttribute('normal',   new THREE.BufferAttribute(na, 3));
+    if(ua) g.setAttribute('uv', new THREE.BufferAttribute(ua, 2));
+    g.computeBoundingSphere();
+    out[k] = g;
+  }
+  return out;
+}
+
+const SPLIT_GEO = splitBodyGeometry(bodyGeo);
+const SPLIT_DEF = {
+  lid:    {dir:new THREE.Vector3( 0, 1, 0), dist:2.05},
+  bottom: {dir:new THREE.Vector3( 0,-1, 0), dist:0.95},
+  front:  {dir:new THREE.Vector3( 0,-0.18, 1), dist:1.30},
+  back:   {dir:new THREE.Vector3( 0, 0.10,-1), dist:1.55},
+  left:   {dir:new THREE.Vector3(-1, 0, 0), dist:1.60},
+  right:  {dir:new THREE.Vector3( 1, 0, 0), dist:1.60}
+};
+
+// 6 个板块 Group（原先挂在 device 上的零件随后也归入这里）
+const gLid    = new THREE.Group(); device.add(gLid);
+const gBottom = new THREE.Group(); device.add(gBottom);
+const gFront  = new THREE.Group(); device.add(gFront);
+const gBack   = new THREE.Group(); device.add(gBack);
+const gLeft   = new THREE.Group(); device.add(gLeft);
+const gRight  = new THREE.Group(); device.add(gRight);
+const SHELL_GROUP = {lid:gLid, bottom:gBottom, front:gFront, back:gBack, left:gLeft, right:gRight};
+
+const shellParts = [];
+for(const k in SPLIT_DEF){
+  const sg = SPLIT_GEO[k];
+  if(!sg) continue;
+  const m = new THREE.Mesh(sg, whiteMat);
+  m.castShadow = true; m.receiveShadow = true; m.name = 'shell_' + k;
+  SHELL_GROUP[k].add(m);
+  shellParts.push({key:k, group:SHELL_GROUP[k], dir:SPLIT_DEF[k].dir, dist:SPLIT_DEF[k].dist});
+}
+
+// 顶面 4 个凹槽（浅圆柱压痕）
+const grooveGeo = new THREE.CylinderGeometry(0.17,0.17,0.02,32);
+const gx = W/2-0.42, gz = D/2-0.42;
+[[-gx,-gz],[gx,-gz],[-gx,gz],[gx,gz]].forEach(([x,z])=>{
+  const g = new THREE.Mesh(grooveGeo, grooveMat);
+  g.position.set(x, H/2+0.005, z); gLid.add(g);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.17,0.012,8,32), grooveMat);
+  ring.rotation.x = Math.PI/2; ring.position.set(x,H/2+0.012,z); gLid.add(ring);
+});
+// 顶面 logo（联影 U 标识，用 canvas 贴片）
+// 联影 logo：直接用 15678 参考图提取形状（深青底→透明，白 logo→灰），1:1 还原像素形状
+const logo = new THREE.Mesh(new THREE.PlaneGeometry(0.62,0.70),
+  new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, depthWrite:false }));
+logo.rotation.x=-Math.PI/2; logo.position.set(0,H/2+0.02,0); gLid.add(logo);
+const logoImg = new Image();
+logoImg.onload = () => {
+  const c=document.createElement('canvas'); c.width=152; c.height=172;
+  const x=c.getContext('2d');
+  x.drawImage(logoImg, 39,38,152,172, 0,0,152,172);
+  const d=x.getImageData(0,0,152,172);
+  // 深青底(16,72,91)变透明、白logo染成灰(152,162,173)，边缘按亮度平滑过渡
+  for(let i=0;i<d.data.length;i+=4){
+    const r=d.data[i],g=d.data[i+1],b=d.data[i+2];
+    const lum=(r+g+b)/3;
+    const a=Math.max(0,Math.min(1,(lum-55)/170));  // 青底~50→0，白~250→1
+    d.data[i]=152; d.data[i+1]=162; d.data[i+2]=173;
+    d.data[i+3]=a*255;
+  }
+  x.putImageData(d,0,0);
+  const tex=new THREE.CanvasTexture(c); tex.colorSpace=THREE.SRGBColorSpace;
+  tex.anisotropy=8;
+  logo.material.map=tex; logo.material.needsUpdate=true;
+};
+logoImg.src='data:image/png;base64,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';
+
+// ---------- 前面板（黑色高光） ----------
+const panelZ = D/2 + 0.005;
+const panel = new THREE.Mesh(new RoundedBoxGeometry(W-0.12, H-0.14, 0.05, 4, 0.06), blackPanel);
+panel.position.set(0, 0, panelZ); panel.castShadow=true; gFront.add(panel);
+
+// 电源按钮（左侧圆形，黑色底座 + 白色电源符号 + 蓝色发光环）
+function makePowerSymbol(){
+  const c=document.createElement('canvas'); c.width=c.height=128;
+  const x=c.getContext('2d'); x.clearRect(0,0,128,128);
+  x.strokeStyle='#f2f6ff'; x.lineWidth=11; x.lineCap='round';
+  x.beginPath(); x.arc(64,66,30,Math.PI*0.78,Math.PI*2.22); x.stroke();
+  x.beginPath(); x.moveTo(64,14); x.lineTo(64,60); x.stroke();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const power = new THREE.Group();
+// 电源键：实物直径约占面板高 34%（面板高≈1.01）→ 半径 0.17，取 0.18
+const pBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.18,0.05,48),
+  new THREE.MeshPhysicalMaterial({color:0x0c1018,metalness:0.4,roughness:0.2,clearcoat:1}));
+pBase.rotation.x=Math.PI/2;
+const pGlow = new THREE.Mesh(new THREE.TorusGeometry(0.145,0.010,8,48),
+  new THREE.MeshBasicMaterial({color:0x5ab4ff}));
+const pSym = new THREE.Mesh(new THREE.PlaneGeometry(0.22,0.22),
+  new THREE.MeshBasicMaterial({map:makePowerSymbol(),transparent:true}));
+pSym.position.z=0.03;
+power.add(pBase,pGlow,pSym);
+power.position.set(-W/2+0.36, 0.0, panelZ+0.05); gFront.add(power);
+
+// 导光束插槽：实物外径约占面板高 43%（面板高≈1.01）→ 半径≈0.22；仅略大于电源键(1.27×)
+const port = new THREE.Group();
+const portOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,0.10,56),
+  new THREE.MeshPhysicalMaterial({color:0x111319,metalness:0.25,roughness:0.45,clearcoat:0.5}));
+portOuter.rotation.x=Math.PI/2;
+const portRing = new THREE.Mesh(new THREE.TorusGeometry(0.213,0.010,8,56), metalMat);
+const portThread = new THREE.Mesh(new THREE.TorusGeometry(0.075,0.022,10,40), metalMat);
+portThread.position.z=0.05;
+const pHole = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.12,32),
+  new THREE.MeshStandardMaterial({color:0x04060a,metalness:0.3,roughness:0.6}));
+pHole.rotation.x=Math.PI/2; pHole.position.z=0.02;
+port.add(portOuter,portRing,portThread,pHole);
+port.position.set(-W/2+1.28, 0.0, panelZ+0.05); gFront.add(port);
+// 导光束出光特效（由屏幕光源开关状态驱动）
+const beamMat=new THREE.MeshBasicMaterial({color:0xffddaa,transparent:true,opacity:0,
+  blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
+const beam=new THREE.Mesh(new THREE.ConeGeometry(0.085,1.5,32,1,true),beamMat);
+beam.rotation.x=Math.PI/2; beam.position.set(port.position.x,port.position.y,panelZ+0.05+0.75); gFront.add(beam);
+const portLight=new THREE.PointLight(0xffd6a0,0,2.2);
+portLight.position.set(port.position.x,port.position.y,panelZ+0.22); gFront.add(portLight);
+// 出光强弱跟随光源亮度档位：ledPowerLevel 1~20 档 = 5%~100%（DevMcuLedPowerSet）
+// 人眼对亮度的感知是次线性的，功率线性映射到光强会让低档位显得几乎不发光，
+// 所以取 0.75 次幂做轻微提亮，保证 5% 时能看到微光、100% 时明显变亮
+function ledLevelT(){
+  const lv=Math.max(0,Math.min(20,Number(UI.S.ledPowerLevel)||0));
+  return Math.pow(lv/20,0.75);
+}
+function syncLightFX(){
+  const on=!!(UI.S.ledStatus&&(UI.S.whiteOn||UI.S.laser785));
+  const t=on?ledLevelT():0;
+  // 导光束光锥
+  beamMat.opacity = on ? (0.030+0.300*t) : 0;
+  beam.visible = on && t>0;
+  // 插槽口点光源：强度与作用半径都随功率增大
+  portLight.intensity = on ? (0.10+1.60*t) : 0;
+  portLight.distance  = 1.4+4.4*t;
+  // 面板上的电源环：开灯为青色，亮度随档位变化
+  pGlow.material.color.setHex(on?0x8affc8:0x5ab4ff);
+  if(on)pGlow.material.color.multiplyScalar(0.35+0.65*t);
+  // 插槽内孔的自发光（出光口被点亮）
+  pHole.material.emissive.setHex(on?0x5a3a10:0x000000);
+  pHole.material.emissiveIntensity = on ? (0.20+1.00*t) : 0;
+}
+
+
+// 插槽旁心形/灯泡小图标（实物为图标+灯泡两个小标记，紧跟插槽右侧）
+function makeMiniIcons(){
+  const c=document.createElement('canvas'); c.width=100; c.height=200;
+  const x=c.getContext('2d'); x.clearRect(0,0,100,200);
+  x.fillStyle='#9aa6b8'; x.font='40px Arial'; x.textAlign='center';
+  x.fillText('♥',50,60); x.fillText('♢',50,150);
+  // 灯泡
+  x.beginPath(); x.arc(50,180,16,0,Math.PI*2); x.fill();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const miniIcons=new THREE.Mesh(new THREE.PlaneGeometry(0.13,0.26),
+  new THREE.MeshBasicMaterial({map:makeMiniIcons(),transparent:true}));
+miniIcons.position.set(-W/2+1.56, 0.0, panelZ+0.01); gFront.add(miniIcons);
+
+// ===== IMX 界面模块（从 ui_sim.html 移植，DOM 无关） =====
+const UI=(()=>{
+// ============ 资源 ============
+const ASSET='./images/ui/';
+const IMG={};
+const IMG_LIST=['auto_bkg','navigation_bar','bottom_bkg_normal','light_on','light_off','manual_dimming',
+ 'auto_dimming','slider_dec','slider_inc','slider_btn_highlight','status_bar_frame','warning','success',
+ 'setting','back','lamp_life_warning','tab1','tab2','tab3','advance_tab1','advance_tab2','advance_tab3',
+ 'advance_tab4','line','time_frame','time_confirm','language_select','language_unselect',
+ 'password_input_right','password_cancel','key_normal','key_press','radio_btn_on','radio_btn_off','radio_btn',
+ // QSliderWidget 的四个组成图，全部 40×76（gui_qslider_widget.cpp）
+ 'jianshao','zengjia','yuan','reset'];
+IMG_LIST.forEach(n=>{
+  const im=new Image();
+  im.onload=()=>draw();
+  // 优先用内联 data URL：跨域图片会污染 2D canvas，一旦污染，
+  // getImageData / texImage2D 会被安全策略拒绝，屏幕纹理就再也刷不动了
+  const inl=window.UI_ASSETS&&window.UI_ASSETS[n];
+  im.src=inl||(ASSET+n+'.png');
+  IMG[n]=im;
+});
+function img(n,x,y,w,h){const im=IMG[n];if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x,y,w||im.width,h||im.height);}
+const R=(v)=>typeof v==='function'?v():v;
+
+// ============ 状态机（对应 DeviceAdaptor + RuntimeData） ============
+const S={
+  page:'home', sub:{settings:0,advanced:0}, scroll:{settings:[0,0,0],advanced:[0,0,0,0]}, language:0,
+  ledStatus:1, ledPowerLevel:9, autoLight:1, fiberIn:1, hostConnected:1,
+  // SCREEN_BRIGHTNESS_DEFAULT_VALUE = 5；范围 1~5（MCU_SCREEN_BRIGHTNESS_MIN/MAX）
+  screenBright:5,
+  whiteOn:1, laser785:0, laser660:0, powerDisable:false,
+  lowPower:0, bootMode:0, pin:'',
+  dev:{ledTemp:38, ledPower:45, ledUsed:1234, ledRemain:5000,
+       ld1Temp:42, ld1Power:30, ld1Used:856, ld1Remain:8000,
+       volt:'24.1V/1.8A', devUsed:1580, peak:'85%/40%'}
+};
+const ZH={
+ // 严格对照 board/inc/gui_language.h 的 vLanguage* 表
+ bright:'光源亮度',auto:'自动调光',onoff:'光源开关',host:'图像处理器',fiber:'导光束',system:'系统',
+ general:'通用设置',about:'关于本机',engineer:'工程模式',
+ softVer:'软件版本',sysInfo:'设备信息',devStatus:'设备状态',timeSet:'时间设置',
+ language:'语言设置',screenBright:'屏幕亮度',autoLightCtrl:'自动调光',sysReset:'系统重置',
+ ch:'简体中文',en:'English',defOn:'默认开启',defOff:'默认关闭',reset:'重置',
+ fullVer:'设备完整版本',releaseVer:'设备发布版本',qtVer:'QT 版本',qtWeb:'QT官方网址',
+ qtInfo:'本软件使用以下 LGPL v3 协议\n下的 Qt 动态库',
+ swName:'软件明细',curVer:'当前版本',tgtVer:'目标版本',desc:'版本说明',bigPkg:'软件大包',
+ upgrade:'升级',swUpgrade:'软件升级',restart:'升级后设备将自动重启',upgrading:'升级中...',
+ mcuFw:'主机微控制器固件',app:'主机应用程序',os:'主机操作系统',screenFw:'触摸屏固件',patch:'补丁版本',
+ productType:'设备型号',moduleType:'光源模组型号',ip:'IP显示',hostSn:'设备序列号',moduleSn:'光源模组序列号',
+ ledTemp:'LED温度',ledPowerP:'LED功率百分比',ledWork:'LED累计使用时长',ledRemain:'LED剩余时长',
+ ld1Temp:'LD1温度',ld1PowerP:'LD1功率百分比',ld1Work:'LD1累计使用时长',ld1Remain:'LD1剩余时长',
+ boardVC:'主控板电压/电流',devUsed:'设备使用时长',peakLow:'LED峰值/低功耗系数',lowPower:'低功耗模式',
+ bootMode:'台车集中控制',logExport:'设备日志导出',connectUSB:'插入FAT32存储设备',
+ ld1Cal:'LD1标定',autoTrans:'白光LD1传输值',autoCfg:'白光LD1配置值',
+ year:'年',month:'月',day:'日',hour:'时',minute:'分',second:'秒',finish:'更新',confirm:'确定',
+ settings:'设置',advanced:'高级设置',back:'返回',illum:'光源实时亮度',
+ qrScan:'扫码登录',qrRefresh:'刷新',qrSec:'s后'
+};
+const EN={
+ bright:'Brightness',auto:'Auto Light',onoff:'On-Off',host:'EP',fiber:'LG',system:'System',
+ general:'General',about:'About',engineer:'Engineer',
+ softVer:'Software\nVersion',sysInfo:'Device\nInfo',devStatus:'Device Status',timeSet:'Time Setting',
+ language:'Language',screenBright:'Screen\nBrightness',autoLightCtrl:'Auto\nLight',sysReset:'Reset',
+ ch:'简体中文',en:'English',defOn:'Default On',defOff:'Default Off',reset:'Reset',
+ fullVer:'Device Version',releaseVer:'Device Release Version',qtVer:'QT Version',qtWeb:'QT Official Website',
+ qtInfo:'This software uses the following\n Qt dynamic libraries with\n LGPL v3 protocol',
+ swName:'SW Name',curVer:'Current Version',tgtVer:'Upgrade Version',desc:'Description',bigPkg:'SW Big Package',
+ upgrade:'Upgrade',swUpgrade:'Software Upgrade',restart:'Restart after upgrade',upgrading:'Upgrading...',
+ mcuFw:'MCU Firmware',app:'Application',os:'Operating System',screenFw:'Touchscreen Firmware',patch:'Patch Version',
+ productType:'Device Model No.',moduleType:'Illum. Unit Model No.',ip:'IP Address',
+ hostSn:'Device Serial No.',moduleSn:'Illum. Unit Serial No.',
+ ledTemp:'LED Temperature',ledPowerP:'LED Power',ledWork:'LED Operated',ledRemain:'LED Remaining',
+ ld1Temp:'LD1 Temperature',ld1PowerP:'LD1 Power',ld1Work:'LD1 Operated',ld1Remain:'LD1 Remaining',
+ boardVC:'Board Voltage/Current',devUsed:'Usage Duration',peakLow:'LED Peak/Low-power Factor',
+ lowPower:'Low Power Mode',bootMode:'Centralized Control',logExport:'Log Export',
+ connectUSB:'Connect FAT32 USB Storage Device',
+ ld1Cal:'LD1 Calibration',autoTrans:'LED/LD1 Transfer',autoCfg:'LED/LD1 Config',
+ year:'Y',month:'M',day:'D',hour:'h',minute:'m',second:'s',finish:'Update',confirm:'Confirm',
+ settings:'Settings',advanced:'Advanced',back:'Back',illum:'Illum.',
+ qrScan:'QR Login',qrRefresh:'Refresh',qrSec:'s'
+};
+const T=k=>(S.language?EN:ZH)[k]||k;
+
+// ============ 控件工厂（坐标照抄 C++ 表） ============
+const isCfg=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const F=(id,x,y,w,h,o={})=>({id,x,y,w,h,t:'frame',...(isCfg(o)?o:{})});
+const B=(id,x,y,w,h,o={})=>({id,x,y,w,h,t:'btn',...(isCfg(o)?o:{})});
+// 容错：L(id,x,y,w,h,text,o) 若省略 text 直接传了配置对象，自动归位，避免 [object Object]
+const L=(id,x,y,w,h,text,o={})=>isCfg(text)?({id,x,y,w,h,t:'label',text:'',...text})
+                                            :({id,x,y,w,h,t:'label',text:text??'',...(isCfg(o)?o:{})});
+// 二维码：真机是 QrCodeWidget 里的 QLabel 贴图，这里程序化生成一张等价的码
+const Q=(id,x,y,w,h)=>({id,x,y,w,h,t:'qr'});
+const NAME={color:'#9CA4B3',size:24}, VAL={color:'#FFFFFF',size:24}, HI={color:'#69D8C6',size:24};
+const FRAME={bg:'#171A20',border:'#3D434D',radius:8};
+
+// ---- 主界面 GuiHomeScreen ----
+const HOME=[
+ F('lightBkg',16,2,980,300,{bg:'#1E2229',border:'#3D434D',radius:8}),
+ F('powerBkg',1012,2,252,142,{bg:'#1E2229',border:'#3D434D',radius:8}),
+ F('autoBkg',1012,160,252,142,{bg:'#1E2229',border:'#3D434D',radius:8}),
+ B('powerBtn',1000,0,280,146,{click:'power'}),
+ L('powerIcon',1036,24,98,98,'',{img:()=>S.ledStatus?'light_on':'light_off',op:()=>S.powerDisable?.4:1}),
+ L('powerName',1142,55,116,36,()=>T('onoff'),{color:()=>S.ledStatus?'#fff':'rgba(156,164,179,.5)',size:23,align:'left'}),
+ B('autoBtn',1000,158,280,146,{click:'auto'}),
+ L('autoIcon',1036,182,98,98,'',{img:()=>S.autoLight?'auto_dimming':'manual_dimming',op:.6}),
+ L('autoName',1142,213,118,36,()=>T('auto'),{color:'rgba(196,204,218,.78)',size:23,align:'left'}),
+ L('sldName',40,26,200,35,()=>T('bright'),NAME),
+ L('sldValue',396,25,158,159,()=>String(S.ledPowerLevel*5),{color:'#fff',size:110,align:'right'}),
+ L('sldPercent',554,87,51,81,'%',{color:'#fff',size:56,align:'center'}),
+ L('sldMin',82,222,49,47,'5%',{color:'#797B86',size:32,align:'right'}),
+ L('sldMax',863,222,87,47,'100%',{color:'#797B86',size:32,align:'left'}),
+ B('decBtn',40,62,292,106,{click:'dec'}),
+ L('decIcon',204,66,98,98,'',{img:'slider_dec',op:()=>S.ledPowerLevel<=1?.4:1}),
+ B('incBtn',680,62,292,106,{click:'inc'}),
+ L('incIcon',710,66,98,98,'',{img:'slider_inc',op:()=>S.ledPowerLevel>=20?.4:1}),
+ {id:'ticks',x:16,y:2,w:980,h:300,t:'ticks'}
+];
+
+// ---- 设置页框架 GuiSettings ----
+const SETTINGS_FRAME=[
+ F('bg',16,16,1248,287,FRAME),
+ F('tabBg',22,16,164,287,{img:()=>'tab'+(S.sub.settings+1)}),
+ B('tabGeneral',16,16,144,95,{click:'setTab0'}),
+ B('tabAbout',16,111,144,96,{click:'setTab1'}),
+ B('tabEngineer',16,207,144,95,{click:'setTab2'}),
+ L('lGeneral',40,46,96,35,()=>T('general'),{color:()=>S.sub.settings===0?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
+ L('lAbout',40,142,96,35,()=>T('about'),{color:()=>S.sub.settings===1?'#69D8C6':'#9CA4B3',size:24,align:'left'}),
+ L('lEngineer',40,237,110,35,()=>T('engineer'),{color:()=>S.sub.settings===2?'#69D8C6':'#9CA4B3',size:24,align:'left'})
+];
+// 设置子页（基准 x+160）—— 通用设置 GuiSystemGeneral
+const SET_GENERAL=[
+ F('gBg',0,0,1100,376,{bg:'#13151A'}),
+ L('langLab',25,57,112,35,()=>T('language'),NAME,{align:'left'}),
+ // 选中态严格按 EnSelectButtonSlot / ChSelectButtonSlot：一个 select、另一个必然 unselect
+ B('chBtn',144,45,299,58,{img:()=>S.language?'language_unselect':'language_select',text:()=>T('ch'),color:()=>S.language?'#BAC1CD':'#FFFFFF',size:24,click:'langZh'}),
+ B('enBtn',459,45,299,58,{img:()=>S.language?'language_select':'language_unselect',text:()=>T('en'),color:()=>S.language?'#FFFFFF':'#BAC1CD',size:24,click:'langEn'}),
+ L('brightLab',25,()=>S.language?119:141,()=>S.language?120:112,()=>S.language?70:35,()=>T('screenBright'),NAME,{align:'left'}),
+ F('sbSlider',144,119,614,76,{t:'slider'}),
+ // 热区：轨道在前，三个按钮在后（hit 从后往前扫，保证按钮优先）
+ B('sbTrack',144+49,119,476,76,{click:'sbTrack'}),
+ B('sbMinus',144,119,40,76,{click:'sbDec'}),
+ B('sbPlus',144+534,119,40,76,{click:'sbInc'}),
+ B('sbReset',144+574,119,40,76,{click:'sbReset'}),
+ L('autoLab',25,()=>S.language?205:227,112,()=>S.language?70:35,()=>T('autoLightCtrl'),NAME,{align:'left'}),
+ B('autoOn',144,215,299,58,{img:()=>S.autoLight?'language_select':'language_unselect',text:()=>T('defOn'),color:()=>S.autoLight?'#FFFFFF':'#BAC1CD',size:24,click:'autoOn'}),
+ B('autoOff',459,215,299,58,{img:()=>S.autoLight?'language_unselect':'language_select',text:()=>T('defOff'),color:()=>S.autoLight?'#BAC1CD':'#FFFFFF',size:24,click:'autoOff'}),
+ L('resetLab',25,321,112,35,()=>T('sysReset'),NAME,{align:'left'}),
+ B('resetBtn',144,309,299,58,{bg:'#04856F',color:'#fff',size:24,text:()=>T('reset'),click:'reset'})
+];
+// 关于本机 GuiSystemAbout
+const SET_ABOUT=[
+ L('fullVN',32,64,300,35,()=>T('fullVer'),NAME,{align:'top'}),
+ L('fullVV',32,99,300,35,'V2.3.6.8',VAL,{align:'top'}),
+ L('relVN',32,169,300,35,()=>T('releaseVer'),NAME,{align:'top'}),
+ L('relVV',32,204,300,35,'V2.3.6',VAL,{align:'top'}),
+ L('qtVN',383,64,250,35,()=>T('qtVer'),NAME,{align:'top'}),
+ L('qtVV',383,99,250,35,'Qt 5.12.12',VAL,{align:'top'}),
+ L('qtWN',383,169,250,35,()=>T('qtWeb'),NAME,{align:'top'}),
+ L('qtWV',383,204,250,35,'https://www.qt.io/',VAL,{align:'top'}),
+ L('qtIN',722,64,460,80,()=>T('qtInfo'),NAME,{align:'top'}),
+ L('qtV1',722,144,460,35,'1. Qt Core',VAL),L('qtV2',722,187,460,35,'2. Qt GUI',VAL),L('qtV3',722,230,460,35,'3. Qt Widgets',VAL)
+];
+// 工程登录 GuiLoginSettings（6位密码键盘）
+const SET_LOGIN=[
+ // QrCodeWidget(0,15,240,280)：QrName(72,16) / QrImage(40,67,160,160) / QrTime(47,235) / QrUpdate(140|110,235)
+ Q('qrCode',40,82,160,160),
+ L('qrName',72,31,150,35,()=>T('qrScan'),{color:'#9CA4B3',size:24,align:'left'}),
+ L('qrTime',47,250,76,35,()=>'120'+T('qrSec'),{color:'#9CA4B3',size:24,align:'left'}),
+ L('qrRefresh',()=>S.language?110:140,250,100,35,()=>T('qrRefresh'),{color:'#69D8C6',size:24,align:'left'}),
+ // GuiLoginSettings：槽里显示的是明文数字（btn->text()），
+ // 当前待输入那一格用 password_input_right.png 高亮，其余为 NORMAL_LABEL_QSS（#2C3038 + #4B4E55 边框）
+ ...[0,1,2,3,4,5].map(i=>L('pin'+(i+1),240+i*142,31,126,84,()=>S.pin[i]||'',{
+   bg:()=>S.pin.length===i?null:'#2C3038',
+   border:()=>S.pin.length===i?null:'#4B4E55',
+   img:()=>S.pin.length===i?'password_input_right':null,
+   radius:8,color:'#fff',size:40,align:'center'})),
+ B('k1',241,131,139,76,{img:'key_normal',text:'1',color:'#fff',size:30,click:'pin1'}),
+ B('k2',383,131,139,76,{img:'key_normal',text:'2',color:'#fff',size:30,click:'pin2'}),
+ B('k3',524,131,139,76,{img:'key_normal',text:'3',color:'#fff',size:30,click:'pin3'}),
+ B('k4',666,131,139,76,{img:'key_normal',text:'4',color:'#fff',size:30,click:'pin4'}),
+ B('k5',808,131,139,76,{img:'key_normal',text:'5',color:'#fff',size:30,click:'pin5'}),
+ B('k6',241,210,139,76,{img:'key_normal',text:'6',color:'#fff',size:30,click:'pin6'}),
+ B('k7',383,210,139,76,{img:'key_normal',text:'7',color:'#fff',size:30,click:'pin7'}),
+ B('k8',524,210,139,76,{img:'key_normal',text:'8',color:'#fff',size:30,click:'pin8'}),
+ B('k9',666,210,139,76,{img:'key_normal',text:'9',color:'#fff',size:30,click:'pin9'}),
+ B('k0',808,210,139,76,{img:'key_normal',text:'0',color:'#fff',size:30,click:'pin0'}),
+ B('kDel',949,131,139,76,{img:'key_normal',click:'pinDel'}),
+ B('kOk',949,210,139,76,{bg:'#04856F',color:'#fff',size:30,text:()=>T('confirm'),click:'pinOk'})
+];
+
+// ---- 高级设置框架 GuiAdvancedSettings ----
+const ADV_FRAME=[
+ F('bg',16,16,1248,287,FRAME),
+ F('tabBg',22,6,164,307,{img:()=>'advance_tab'+(S.sub.advanced+1)}),
+ B('tabSoft',6,15,164,72,{click:'advTab0'}),
+ B('tabInfo',6,87,164,72,{click:'advTab1'}),
+ B('tabDev',6,159,164,72,{click:'advTab2'}),
+ B('tabTime',6,231,164,72,{click:'advTab3'}),
+ // 对照 AdvanceEntryLabelUpdate()：
+ //   中文 (40, y, 164, 35) 24px；英文 (28, y-8, 164, 52) 20px（容纳两行）
+ L('lSoft',()=>S.language?28:40,()=>S.language?25:33,164,()=>S.language?52:35,()=>T('softVer'),{color:()=>S.sub.advanced===0?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lInfo',()=>S.language?28:40,()=>S.language?97:105,164,()=>S.language?52:35,()=>T('sysInfo'),{color:()=>S.sub.advanced===1?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lDev',()=>S.language?28:40,()=>S.language?169:177,164,()=>S.language?52:35,()=>T('devStatus'),{color:()=>S.sub.advanced===2?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'}),
+ L('lTime',()=>S.language?28:40,()=>S.language?241:249,164,()=>S.language?52:35,()=>T('timeSet'),{color:()=>S.sub.advanced===3?'#69D8C6':'#9CA4B3',size:()=>S.language?20:24,align:'left'})
+];
+// 软件版本 GuiAdvancedSoftVersion（本机型 LUM220，无 STM32）
+const ADV_SOFT=[
+ L('patchN',24,32,700,35,()=>T('patch'),NAME,{align:'left'}), L('patchV',24,68,700,35,'V2.3.6.8',VAL,{align:'left'}),
+ F('line1',24,119,1056,1,{bg:'#303640'}),
+ L('mcuN',24,136,700,35,()=>T('mcuFw'),NAME,{align:'left'}), L('mcuV',24,171,700,35,'V1.8.2 (E70)',VAL,{align:'left'}),
+ F('line2',24,222,1056,1,{bg:'#303640'}),
+ L('appN',24,239,700,35,()=>T('app'),NAME,{align:'left'}), L('appV',24,274,700,35,'V2.3.6.8',VAL,{align:'left'}),
+ F('line3',24,325,1056,1,{bg:'#303640'}),
+ L('osN',24,342,700,35,()=>T('os'),NAME,{align:'left'}), L('osV',24,377,700,35,'ThreadX 6.1',VAL,{align:'left'}),
+ L('scrN',24,445,700,35,()=>T('screenFw'),NAME,{align:'left'}), L('scrV',24,480,700,35,'V1.2.0',VAL,{align:'left'}),
+ B('upAll',880,32,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeAll'}),
+ B('upApp',880,239,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeApp'}),
+ B('upMcu',880,136,200,70,{bg:'#04856F',color:'#fff',size:30,text:()=>T('upgrade'),click:'upgradeMcu'})
+];
+// 设备信息 GuiAdvancedSystemInfo
+const ADV_INFO=[
+ L('ptN',48,37,300,35,()=>T('productType'),NAME,{align:'top'}), L('ptV',48,72,300,35,'uSurgVision LUM 220',VAL),
+ L('mtN',48,123,300,35,()=>T('moduleType'),NAME,{align:'top'}), L('mtV',48,158,300,35,'LCDB-200',VAL),
+ L('ipN',48,209,300,35,()=>T('ip'),NAME,{align:'top'}), L('ipV',48,244,300,35,'192.168.1.100',VAL),
+ F('vline',551,23,1,272,{img:'line'}),
+ L('snN',600,37,300,35,()=>T('hostSn'),NAME,{align:'top'}), L('snV',600,72,300,35,'LUM220-20261117-001',VAL),
+ L('msnN',600,123,300,35,()=>T('moduleSn'),NAME,{align:'top'}), L('msnV',600,158,300,35,'LCDB-20261117-0088',VAL)
+];
+// 设备状态 GuiAdvancedDeviceStatus（PRODUCT_220）
+const st=(k)=>()=>String(S.dev[k]);
+const ADV_DEV=[
+ L('ledTN',48,37,200,35,()=>T('ledTemp'),NAME), L('ledTV',48,72,200,35,st('ledTemp'),VAL),
+ L('ledPN',292,37,220,35,()=>T('ledPowerP'),NAME), L('ledPV',292,72,220,35,()=>S.dev.ledPower+'%',VAL),
+ L('ledUN',580,37,230,35,()=>T('ledWork'),NAME), L('ledUV',580,72,230,35,()=>S.dev.ledUsed+' h',VAL),
+ L('ledRN',858,37,170,35,()=>T('ledRemain'),NAME), L('ledRV',858,72,170,35,()=>S.dev.ledRemain+' h',VAL),
+ L('ld1TN',48,123,200,35,()=>T('ld1Temp'),NAME), L('ld1TV',48,158,200,35,st('ld1Temp'),VAL),
+ L('ld1PN',292,123,291,35,()=>T('ld1PowerP'),NAME), L('ld1PV',292,158,150,35,()=>S.dev.ld1Power+'%',VAL),
+ L('ld1UN',580,123,250,35,()=>T('ld1Work'),NAME), L('ld1UV',580,158,250,35,()=>S.dev.ld1Used+' h',VAL),
+ L('ld1RN',858,123,170,35,()=>T('ld1Remain'),NAME), L('ld1RV',858,158,170,35,()=>S.dev.ld1Remain+' h',VAL),
+ L('vcN',48,209,240,35,()=>T('boardVC'),NAME), L('vcV',48,244,200,35,()=>S.dev.volt,VAL),
+ L('duN',292,209,291,35,()=>T('devUsed'),NAME), L('duV',292,244,291,35,()=>S.dev.devUsed+' h',VAL),
+ L('plN',580,209,260,35,()=>T('peakLow'),NAME), L('plV',580,244,200,35,()=>S.dev.peak,VAL),
+ L('lpN',858,209,291,35,()=>T('lowPower'),NAME),
+ // 真机分两层：底槽 radio_btn.png(67x32) + 圆点 radio_btn_on/off.png(24x24)，
+ // 直接拿 24x24 的圆点铺满 67x32 会被拉成黑椭圆
+ L('lpTrack',858,254,67,32,'',{img:'radio_btn'}),
+ // 真机 McuLowPowerModeSlot：ON → radio_btn_on.png 且 setGeometry(897, y)；OFF → 862
+ L('lpDot',()=>S.lowPower?897:862,258,24,24,'',{img:()=>S.lowPower?'radio_btn_on':'radio_btn_off'}),
+ B('lpBtn',858,254,67,32,{click:'lowPower'}),
+ L('logExp',48,295,364,48,()=>T('logExport'),NAME,{align:'left'}),
+ B('logBtn',48,330,364,48,{bg:'rgba(4,133,111,.4)',color:'rgba(255,255,255,.4)',size:24,text:()=>T('connectUSB')}),
+ L('bmN',858,295,291,35,()=>T('bootMode'),NAME),
+ L('bmTrack',858,340,67,32,'',{img:'radio_btn'}),
+ // 真机 McuBootModeSlot：ON → x=897；OFF → x=862
+ L('bmDot',()=>S.bootMode?897:862,344,24,24,'',{img:()=>S.bootMode?'radio_btn_on':'radio_btn_off'}),
+ B('bmBtn',858,340,67,32,{click:'bootMode'}),
+ L('calN',48,394,200,35,()=>T('ld1Cal'),NAME), L('calV',48,429,200,35,'85 / 120 / 0',VAL),
+ L('trN',580,394,271,35,()=>T('autoTrans'),NAME), L('trV',580,429,271,35,'1250 / 980',VAL),
+ L('cfgN',858,394,250,35,()=>T('autoCfg'),NAME), L('cfgV',858,429,250,35,'1200 / 950',VAL)
+];
+// 时间设置 GuiAdvancedTime
+const ADV_TIME=[
+ ...[0,1,2,3,4,5].map(i=>F('tf'+i,16+i*177,55,133,208,{img:'time_frame'})),
+ B('confirm',1004,16,100,48,{img:'time_confirm',click:'timeConfirm'}),
+ L('confirmL',1004,22,100,35,()=>T('finish'),NAME,{align:'center'}),
+ ...[()=>T('year'),()=>T('month'),()=>T('day'),()=>T('hour'),()=>T('minute'),()=>T('second')].map((lbl,i)=>
+    L('unit'+i,157+i*177,142,24,35,lbl,{color:'#9CA4B3',size:24,align:'center'})),
+ ...['2026','11','17','14','27','10'].map((v,i)=>L('tv'+i,16+i*177,90,133,60,v,{color:'#fff',size:44,align:'center'}))
+];
+
+// ---- 升级页 GuiAdvancedPackageUpgrade ----
+const UPGRADE=[
+ F('bg',16,16,1248,302,FRAME),
+ L('h1',40,32,320,35,()=>T('swName'),NAME), L('h2',360,32,360,35,()=>T('curVer'),NAME),
+ L('h3',720,32,380,35,()=>T('tgtVer'),NAME), L('h4',1100,32,300,35,()=>T('desc'),NAME),
+ F('l1',40,83,1200,1,{bg:'#303640'}),
+ L('p1n',40,100,320,35,()=>T('bigPkg'),VAL), L('p1c',360,100,360,35,'V2.3.6.8',VAL),
+ L('p1t',720,100,380,35,'V2.4.0',HI), L('p1d',1100,100,300,35,'性能优化',VAL),
+ F('l2',40,151,1200,1,{bg:'#303640'}),
+ L('p2n',40,168,320,35,()=>T('app'),VAL), L('p2c',360,168,360,35,'V2.3.6.8',VAL),
+ L('p2t',720,168,380,35,'V2.4.0',HI),
+ F('l3',40,219,1200,1,{bg:'#303640'}),
+ L('p3n',40,236,320,35,()=>T('mcuFw'),VAL), L('p3c',360,236,360,35,'V1.8.2',VAL),
+ L('p3t',720,236,380,35,'V1.9.0',HI),
+ L('notice',736,296,340,35,()=>T('restart'),NAME,{align:'left'}),
+ B('upBtn',1056,287,160,48,{bg:'#04856F',color:'#fff',size:26,text:()=>T('upgrade'),click:'upgradeAll'})
+];
+
+// ============ 页面图层（ox/oy = 整体偏移；子内容 x+160） ============
+const LAYERS={
+  home:      [{ox:0,oy:82,ws:HOME}],
+  settings:  [{ox:0,oy:82,ws:SETTINGS_FRAME},
+              // 登录页直接挂在 QStackedWidget(160,0) 上、没有 QScrollArea，基准是 82；
+              // 另外两个子页有 QScrollArea(0,16)，基准 98
+              {ox:160,oy:()=>S.sub.settings===2?82:98,scroll:'settings',sub:()=>S.sub.settings,
+               ws:()=>[SET_GENERAL,SET_ABOUT,SET_LOGIN][S.sub.settings]}],
+  advanced:  [{ox:0,oy:82,ws:ADV_FRAME},
+              {ox:160,oy:98,scroll:'advanced',sub:()=>S.sub.advanced,ws:()=>[ADV_SOFT,ADV_INFO,ADV_DEV,ADV_TIME][S.sub.advanced]}],
+  upgrade:   [{ox:0,oy:82,ws:UPGRADE}]
+};
+// 用函数而不是常量：切语言后必须重新求值
+const TABS={
+  settings:()=>[T('general'),T('about'),T('engineer')],
+  advanced:()=>[T('softVer'),T('sysInfo'),T('devStatus'),T('timeSet')]
+};
+// 子页对应真机 QScrollArea(0,16,1120,286)，内容帧可高于视口，靠滚动查看
+const SCROLL_VIEW={x:160,y:98,w:1120,h:286};
+function resolvedWs(layer){return typeof layer.ws==='function'?layer.ws():layer.ws;}
+function layerScroll(layer){
+  if(!layer.scroll)return 0;
+  const i=typeof layer.sub==='function'?layer.sub():0;
+  return S.scroll[layer.scroll][i]||0;
+}
+function maxScroll(ws){return Math.max(0,ws.reduce((m,w)=>Math.max(m,R(w.y)+R(w.h)),0)-SCROLL_VIEW.h);}
+
+// ============ 绘制引擎 ============
+let canvas=null,ctx=null,onChange=()=>{},onLog=()=>{};
+function rr(x,y,w,h,r){r=r||0;ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);
+ ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function absXY(w,map){let x=R(w.x),y=R(w.y),p=w.p;while(p){const pw=map[p];if(!pw)break;x+=R(pw.x);y+=R(pw.y);p=pw.p;}return[x,y];}
+let qrCache=null;
+function drawQR(x,y,w,h){
+ if(!qrCache){
+  const SZ=176,N=25,u=SZ/N;
+  const c=document.createElement('canvas');c.width=c.height=SZ;
+  const g=c.getContext('2d');
+  g.fillStyle='#FFFFFF';g.fillRect(0,0,SZ,SZ);
+  let seed=20261118;
+  const rnd=()=>{seed=(seed*1103515245+12345)&0x7fffffff;return seed/0x7fffffff;};
+  g.fillStyle='#14171C';
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){
+   const inFinder=(i<8&&j<8)||(i>N-9&&j<8)||(i<8&&j>N-9);
+   if(inFinder)continue;
+   if(rnd()>0.52)g.fillRect(i*u,j*u,u,u);
+  }
+  const finder=(fx,fy)=>{g.fillStyle='#14171C';g.fillRect(fx,fy,7*u,7*u);
+   g.fillStyle='#FFFFFF';g.fillRect(fx+u,fy+u,5*u,5*u);
+   g.fillStyle='#14171C';g.fillRect(fx+2*u,fy+2*u,3*u,3*u);};
+  finder(0,0);finder((N-7)*u,0);finder(0,(N-7)*u);
+  qrCache=c;
+ }
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(qrCache,x,y,w,h);
+ ctx.imageSmoothingEnabled=true;
+}
+function drawTicks(ox,oy){
+ const bx=139+ox,by=220+oy,bw=680,bh=42,cy=by+bh/2;
+ ctx.save();ctx.fillStyle='#1E2229';rr(bx,by,bw,bh,6);ctx.fill();
+ for(let v=1;v<=20;v++){const x=bx+(v-1)/19*bw,on=S.ledStatus&&v<=S.ledPowerLevel;
+  ctx.strokeStyle=on?'#69D8C6':(v%5===0?'#65686D':'#404246');ctx.lineWidth=v%5===0?2.5:1.5;
+  ctx.beginPath();ctx.moveTo(x,cy-bh/2+4);ctx.lineTo(x,cy+bh/2-2);ctx.stroke();}
+ const px=bx+(S.ledPowerLevel-1)/19*bw;ctx.fillStyle='#69D8C6';ctx.beginPath();
+ ctx.moveTo(px-9,by-2);ctx.lineTo(px+9,by-2);ctx.lineTo(px,by+12);ctx.closePath();ctx.fill();ctx.restore();
+}
+// ---- QSliderWidget（严格按 board/src/gui_qslider_widget.cpp 复刻） ----
+// 构造：QSliderWidget(width=614, height=76, sliderWidth=476, sliderHeight=76)
+//   SliderBarFrame  ((614-476-40)/2=49, (76-12)/2=32, 476, 12)  #41454E radius5
+//   QSlider         (49, (76-76)/2=0, 476, 76)
+//     ::sub-page    #04856F，margin-top:32 margin-bottom:32 → y=32..44
+//     ::handle      yuan.png 40×76，margin 1px
+//   减号  (0,   0, 40, 76) jianshao.png   到最小值时 opacity 0.4
+//   加号  (534, 0, 40, 76) zengjia.png    到最大值时 opacity 0.4
+//   数值  QLabel 76×76，x = offset + value*speed = -77 + value*109（SetSlideParam(109,-77)）
+//   重置  AddResetButton(574) → reset.png (574,0,40,76)
+const SB={W:614,H:76,TRACK_X:49,TRACK_Y:32,TRACK_W:476,TRACK_H:12,HANDLE:40,
+          MIN:1,MAX:5,SPEED:109,OFFSET:-77};
+function sbCenter(v){return SB.TRACK_X+SB.HANDLE/2+(SB.TRACK_W-SB.HANDLE)*(v-SB.MIN)/(SB.MAX-SB.MIN);}
+function sbValueAt(px){ // 轨道坐标 → 最近档位
+ const gx=SB.TRACK_X+SB.HANDLE/2;
+ const r=(px-gx)/(SB.TRACK_W-SB.HANDLE);
+ return Math.max(SB.MIN,Math.min(SB.MAX,Math.round(SB.MIN+r*(SB.MAX-SB.MIN))));
+}
+function drawSlider(x,y){
+ const v=S.screenBright;
+ ctx.fillStyle='#41454E';rr(x+SB.TRACK_X,y+SB.TRACK_Y,SB.TRACK_W,SB.TRACK_H,5);ctx.fill();
+ const hx=sbCenter(v);
+ ctx.save();ctx.beginPath();rr(x+SB.TRACK_X,y+SB.TRACK_Y,SB.TRACK_W,SB.TRACK_H,5);ctx.clip();
+ // QSlider::sub-page 从槽左端画到 handle 左边缘；handle 贴左时无填充
+ ctx.fillStyle='#04856F';ctx.fillRect(x+SB.TRACK_X,y+SB.TRACK_Y,
+   Math.max(0,hx-SB.TRACK_X-SB.HANDLE/2),SB.TRACK_H);
+ ctx.restore();
+ img('yuan',x+hx-SB.HANDLE/2,y,SB.HANDLE,SB.H);
+ // CustomSliderLabel：font-weight:bold 20px #FFFFFF，水平垂直居中
+ ctx.save();ctx.fillStyle='#FFFFFF';
+ ctx.font='bold 20px "Source Han Sans CN","Microsoft YaHei",sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(String(v),x+SB.OFFSET+v*SB.SPEED+38,y+SB.H/2+1);ctx.restore();
+ ctx.save();ctx.globalAlpha=(v<=SB.MIN)?0.4:1;img('jianshao',x,y,40,SB.H);ctx.restore();
+ ctx.save();ctx.globalAlpha=(v>=SB.MAX)?0.4:1;img('zengjia',x+534,y,40,SB.H);ctx.restore();
+ img('reset',x+574,y,40,SB.H);
+}
+function drawWidget(w,map,ox,oy){
+ const [ax,ay]=absXY(w,map),x=ax+ox,y=ay+oy,cw=R(w.w),ch=R(w.h);
+ if(w.t==='frame'){
+   if(w.bg){ctx.fillStyle=R(w.bg);rr(x,y,cw,ch,w.radius||0);ctx.fill();}
+   if(w.border){ctx.strokeStyle=R(w.border);ctx.lineWidth=.5;rr(x,y,cw,ch,w.radius||0);ctx.stroke();}
+   if(w.img){const n=R(w.img);if(n)img(n,x,y,cw,ch);}
+ } else if(w.t==='btn'){
+   if(w.bg){ctx.fillStyle=R(w.bg);rr(x,y,cw,ch,w.radius||6);ctx.fill();}
+   if(w.border){ctx.strokeStyle=R(w.border);ctx.lineWidth=.5;rr(x,y,cw,ch,w.radius||6);ctx.stroke();}
+   if(w.img){const n=R(w.img);if(n){ctx.save();if(w.op!==undefined)ctx.globalAlpha=R(w.op);img(n,x,y,cw,ch);ctx.restore();}}
+   if(w.text){const tx=R(w.text);ctx.fillStyle=R(w.color)||'#fff';
+     const sz=R(w.size)||24;ctx.font=`500 ${sz}px "Source Han Sans CN","Microsoft YaHei",sans-serif`;
+     ctx.textAlign='center';ctx.textBaseline='middle';
+     // 按钮文字支持换行：真机 tab 英文是 "Software\nVersion" 这类两行排布
+     const bl=String(tx).split('\n'),blh=sz*1.15;
+     bl.forEach((ln,i)=>ctx.fillText(ln,x+cw/2,y+ch/2+(i-(bl.length-1)/2)*blh+1));}
+ } else if(w.t==='label'){
+   // 真机 QLabel 也可能带 background / border / border-radius（如密码输入槽）
+   {const bgc=R(w.bg);if(bgc){ctx.fillStyle=bgc;rr(x,y,cw,ch,R(w.radius)||0);ctx.fill();}}
+   {const bdc=R(w.border);if(bdc){ctx.strokeStyle=bdc;ctx.lineWidth=.5;rr(x,y,cw,ch,R(w.radius)||0);ctx.stroke();}}
+   if(w.img){const n=R(w.img);if(n){ctx.save();if(w.op!==undefined)ctx.globalAlpha=R(w.op);img(n,x,y,cw,ch);ctx.restore();}}
+   const tx=R(w.text);
+   if(tx!==undefined&&tx!==''){
+     const lines=String(tx).split('\n'),sz=R(w.size)||24;
+     ctx.fillStyle=R(w.color)||'#fff';ctx.font=`400 ${sz}px "Source Han Sans CN","Microsoft YaHei",sans-serif`;
+     ctx.textBaseline=w.align==='top'?'top':'middle';
+     const lh=sz*1.15;
+     lines.forEach((ln,i)=>{
+       let tx0=x+8,al='left';
+       if(w.align==='center'){tx0=x+cw/2;al='center';}else if(w.align==='right'){tx0=x+cw-8;al='right';}
+       ctx.textAlign=al;
+       const ty=w.align==='top'?(y+i*lh+2):(y+ch/2+(i-(lines.length-1)/2)*lh+1);
+       ctx.fillText(ln,tx0,ty);
+     });
+   }
+ } else if(w.t==='qr'){drawQR(x,y,cw,ch);}
+ else if(w.t==='slider'){drawSlider(x,y);}
+ else if(w.t==='ticks'){drawTicks(x,y);}
+}
+function drawTop(){
+ // 严格按 board/src/gui_widget.cpp：
+ //   主界面 m_pTopBarFrame(navigation_bar) 是 hide 的，只有 m_pMenuIcon setting.png(16,22,40,40)
+ //   其它页显示 navigation_bar + m_pHomeIcon back.png(36,20,40,40) + m_pFuncLabel 居中标题
+ //   m_pFuncLabel：中文 (582,22,116,35) / 英文 (535,22,210,35)，TIME_LABEL_QSS 24px #69D8C6
+ const home=S.page==='home';
+ if(home){
+  img('setting',16,22,40,40);
+ }else{
+  img('navigation_bar',0,0,1280,82);
+  img('back',36,20,40,40);
+  const en=!!S.language;
+  const lx=en?535:582, lw=en?210:116;
+  const title=({settings:T('system'),advanced:T('engineer'),upgrade:T('swUpgrade')})[S.page]||T('system');
+  ctx.fillStyle='#69D8C6';ctx.font='500 24px "Source Han Sans CN","Microsoft YaHei",sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(title,lx+lw/2,22+18);
+ }
+ // 状态框都在 m_pBkgFrame 上，任何页面都显示
+ // 光导纤维 m_pFiberStateFrame(1012,22,106,40)：名称(18,8,48,24)+图标(76,10,20,20)
+ // 图像处理器 m_pConnectStateFrame(1126,22,138,40)：名称(18,8,80,24)+图标(108,10,20,20)
+ statusBox(1012,22,106,T('fiber'),S.fiberIn,18,8,48,76);
+ statusBox(1126,22,138,T('host'),S.hostConnected,18,8,80,108);
+}
+function statusBox(x,y,w,label,ok,nx,ny,nw,icx){
+ img('status_bar_frame',x,y,w,40);
+ ctx.fillStyle='#EEEEF0';ctx.font='400 16px "Microsoft YaHei",sans-serif';
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillText(label,x+nx+nw/2,y+ny+12);
+ img(ok?'success':'warning',x+icx,y+10,20,20);
+}
+function draw(){
+ try{
+ ctx.clearRect(0,0,1280,400);
+ if(IMG.auto_bkg&&IMG.auto_bkg.complete)img('auto_bkg',0,0,1280,400);
+ else{ctx.fillStyle='#13151A';ctx.fillRect(0,0,1280,400);}
+ drawTop();
+ LAYERS[S.page].forEach(layer=>{
+   const ws=resolvedWs(layer),map={};ws.forEach(w=>map[w.id]=w);
+   if(layer.scroll){
+     ctx.save();ctx.beginPath();ctx.rect(SCROLL_VIEW.x,SCROLL_VIEW.y,SCROLL_VIEW.w,SCROLL_VIEW.h);ctx.clip();
+     ws.forEach(w=>drawWidget(w,map,R(layer.ox),R(layer.oy)-layerScroll(layer)));
+     ctx.restore();
+   }else{
+     ws.forEach(w=>drawWidget(w,map,R(layer.ox),R(layer.oy)));
+   }
+ });
+ // 屏幕亮度（MCU 背光）真实效果：整屏按档位等比压暗，5 档=全亮
+ if(S.screenBright<5){
+   const k=0.55+(S.screenBright-1)*0.1125, g=Math.round(k*255);
+   ctx.save();ctx.globalCompositeOperation='multiply';
+   ctx.fillStyle='rgb('+g+','+g+','+g+')';ctx.fillRect(0,0,1280,400);ctx.restore();
+ }
+ updateStat();
+ }catch(err){
+   // 单个控件出错不能拖累整页刷新，否则画面会停在旧页
+   try{onLog('绘制异常 '+(err&&err.message||err),'warn');}catch(_){}
+ }
+ // 无论成败都要通知纹理刷新，保证屏幕与状态机一致
+ onChange();
+}
+// ============ 命中 ============
+let hot=[];
+function buildHot(){
+ hot=[];
+ LAYERS[S.page].forEach(layer=>{
+  const ws=resolvedWs(layer),map={};ws.forEach(w=>map[w.id]=w);
+  ws.filter(w=>w.click).forEach(w=>{const[ax,ay]=absXY(w,map);
+   let y=ay+R(layer.oy);
+   if(layer.scroll){
+     y-=layerScroll(layer);
+     if(y+R(w.h)<=SCROLL_VIEW.y||y>=SCROLL_VIEW.y+SCROLL_VIEW.h)return;
+   }
+   hot.push({id:w.id,click:w.click,x:ax+R(layer.ox),y,w:R(w.w),h:R(w.h)});});
+ });
+ // 真机 m_pMenuBtn(0,0,80,80) / m_pHomeBtn(0,0,90,80)；三维屏幕上按真实尺寸太小，
+ // 热区右扩到 110（该区域无其它控件），保证可用性又不误触
+ hot.push({id:'navBtn',click:S.page==='home'?'goSettings':'goHome',x:0,y:0,w:110,h:82});
+}
+function hit(px,py){for(let i=hot.length-1;i>=0;i--){const h=hot[i];if(px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h)return h;}return null;}
+// ============ 交互 ============
+function log(s,cls){onLog(s,cls);}
+function act(c,px,h){
+ switch(c){
+  case 'power':S.ledStatus=S.ledStatus?0:1;S.powerDisable=true;S.whiteOn=S.ledStatus;
+   log(`DevMcuLedSwitchCtrl(${S.ledStatus?'ON':'OFF'}) → 导光束${S.ledStatus?'出光':'闭光'}`,S.ledStatus?'hi':'warn');
+   setTimeout(()=>{S.powerDisable=false;draw();},500);break;
+  case 'inc':if(S.ledPowerLevel<20){S.ledPowerLevel++;log(`DevMcuLedPowerSet(${S.ledPowerLevel}) → ${S.ledPowerLevel*5}%`);}break;
+  case 'dec':if(S.ledPowerLevel>1){S.ledPowerLevel--;log(`DevMcuLedPowerSet(${S.ledPowerLevel}) → ${S.ledPowerLevel*5}%`);}break;
+  case 'auto':S.autoLight=S.autoLight?0:1;log(`UiAutoLightSwitchCtrl(${S.autoLight})`);break;
+  case 'autoOn':S.autoLight=1;log('自动调光：默认开启');break;
+  case 'autoOff':S.autoLight=0;log('自动调光：默认关闭');break;
+  case 'goSettings':S.page='settings';log('MenuBtnClicked → 设置页');break;
+  case 'goHome':S.page='home';log('HomeBtnClicked → 主界面');break;
+  case 'setTab0':case 'setTab1':case 'setTab2':
+   S.sub.settings=+c.slice(-1);S.scroll.settings[S.sub.settings]=0;
+   log(`设置页 tab → ${TABS.settings()[S.sub.settings]}`);break;
+  case 'advTab0':case 'advTab1':case 'advTab2':case 'advTab3':
+   S.sub.advanced=+c.slice(-1);S.scroll.advanced[S.sub.advanced]=0;
+   log(`高级设置 tab → ${TABS.advanced()[S.sub.advanced]}`);break;
+  case 'langZh':S.language=0;log('语言 → 简体中文');syncUI();break;
+  case 'langEn':S.language=1;log('Language → English');syncUI();break;
+  case 'reset':log('系统重置（演示）','warn');break;
+  // ---- 屏幕亮度 QSliderWidget：CustomSliderPlus/Minus/ResetClicked ----
+  case 'sbInc':
+   if(S.screenBright<SB.MAX){S.screenBright++;log(`DevMcuScreenBrightnessSet(${S.screenBright}) → 背光 ${S.screenBright*20}%`);}
+   else log('已达最大亮度','warn');break;
+  case 'sbDec':
+   if(S.screenBright>SB.MIN){S.screenBright--;log(`DevMcuScreenBrightnessSet(${S.screenBright}) → 背光 ${S.screenBright*20}%`);}
+   else log('已达最小亮度','warn');break;
+  case 'sbReset':
+   S.screenBright=5; // SetResetValue(SCREEN_BRIGHTNESS_DEFAULT_VALUE)
+   log('屏幕亮度已重置为默认 5 档');break;
+  case 'sbTrack':{
+   const v=sbValueAt((px||0)-h.x+SB.TRACK_X);
+   if(v!==S.screenBright){S.screenBright=v;log(`DevMcuScreenBrightnessSet(${v}) → 背光 ${v*20}%`);}
+   break;}
+  case 'lowPower':S.lowPower=S.lowPower?0:1;log(`低功耗模式 ${S.lowPower?'ON':'OFF'}`);break;
+  case 'bootMode':S.bootMode=S.bootMode?0:1;log(`台车集中控制 ${S.bootMode?'ON':'OFF'}`);break;
+  case 'upgradeAll':case 'upgradeApp':case 'upgradeMcu':log('触发升级流程（演示）','warn');break;
+  case 'timeConfirm':log('时间设置 → 确认');break;
+  case 'pinOk': if(S.pin.length===6){log(`密码 ${S.pin} 校验通过 → 进入工程模式`);S.page='advanced';S.pin='';}
+                 else{log('密码需 6 位（演示：任意6位可进入）','warn');} break;
+  case 'pinDel':S.pin=S.pin.slice(0,-1);break;
+ }
+ if(/^pin[0-9]$/.test(c)&&S.pin.length<6)S.pin+=c.slice(-1);
+ draw();buildHot();updateNav();
+}
+let navLockAt=0, navLockAct='';
+function click(px,py){
+ const h=hit(px,py);if(!h)return false;
+ const now=performance.now();
+ // 导航类点击防抖：避免一次点击被派发成两下，进设置后又被立刻弹回主界面
+ if(h.click==='goSettings'||h.click==='goHome'){
+  if(h.click===navLockAct&&now-navLockAt<400)return true;
+  navLockAct=h.click;navLockAt=now;
+ }
+ log(`点击 ${h.id} @(${px|0},${py|0})`);act(h.click,px,h);return true;
+}
+function wheel(delta){
+ const layer=LAYERS[S.page].find(l=>l.scroll);if(!layer)return false;
+ const ws=resolvedWs(layer),i=typeof layer.sub==='function'?layer.sub():0,arr=S.scroll[layer.scroll];
+ const old=arr[i]||0,next=Math.max(0,Math.min(maxScroll(ws),old+Math.sign(delta)*24));
+ if(next!==old){arr[i]=next;draw();buildHot();log(`子页滚动 ${next}px`);return true;}
+ return false;
+}
+// ============ UI 同步 ============
+function updateStat(){const a=document.getElementById('bVal');if(!a)return;
+ document.getElementById('bVal').textContent=S.ledPowerLevel*5+'%';
+ document.getElementById('pVal').textContent=S.ledStatus?'ON':'OFF';
+ document.getElementById('lVal').textContent=(S.whiteOn?'ON':'OFF')+'/'+(S.laser785?'ON':'OFF');
+}
+function updateNav(){
+ const g=document.getElementById('subGrp');if(!g)return;
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===S.page));
+ g.innerHTML='<span class="lab">子页</span>';
+ if(TABS[S.page])TABS[S.page]().forEach((t,i)=>{
+  const b=document.createElement('button');b.className='btn'+(S.sub[S.page]===i?' active':'');
+  b.textContent=t.replace('\n','');b.onclick=()=>{S.sub[S.page]=i;S.scroll[S.page][i]=0;draw();updateNav();log(`切换到 ${t.replace('\n','')}`);};g.appendChild(b);
+ });
+}
+function syncUI(){const b=document.getElementById('langBtn');if(b)b.textContent=S.language?'EN':'中文';draw();updateNav();}
+// willReadFrequently 强制 2D canvas 走 CPU 路径：
+// 硬件加速的 canvas 在部分驱动上会让 texImage2D 读到缓存旧帧，表现为“画布已变、三维屏幕不变”
+function init(cv,change,logger){canvas=cv;ctx=cv.getContext('2d',{willReadFrequently:true})||cv.getContext('2d');onChange=change||(()=>{});onLog=logger||(()=>{});draw();buildHot();updateNav();}
+function redraw(){draw();}
+return {S,init,draw:redraw,buildHot,hit,act,click,wheel,getHot:()=>hot};
+})();
+
+let toastT;
+function toast(msg,cls){const el=document.getElementById('uiToast');if(!el)return;
+  el.textContent=msg;el.className='show'+(cls==='warn'?' warn':'');
+  clearTimeout(toastT);toastT=setTimeout(()=>el.className='',2200);}
+// ---------- 触摸屏（Canvas 绘制开机 UI） ----------
+function roundRect(x,X,Y,w,h,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+w,Y,X+w,Y+h,r);x.arcTo(X+w,Y+h,X,Y+h,r);x.arcTo(X,Y+h,X,Y,r);x.arcTo(X,Y,X+w,Y,r);x.closePath();x.fill();}
+function circle(x,cx,cy,r){x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);}
+let screenTexture=null, screenDirty=false, screenBuf=null;
+const SCREEN_W=1280, SCREEN_H=400;
+function makeScreen(){
+  const c=document.createElement('canvas'); c.width=SCREEN_W; c.height=SCREEN_H;
+  window.__uiCanvasRef=c;
+  // 用 DataTexture 走 CPU 通道：部分驱动在从硬件加速 canvas 做 texImage2D 时会一直
+  // 读到旧帧，表现为「画布已变、三维屏幕不变」。改成自己 getImageData 再写入缓冲区，
+  // 绕开 canvas 上传路径，上传什么内容完全由我们决定。
+  screenBuf=new Uint8Array(SCREEN_W*SCREEN_H*4);
+  for(let i=3;i<screenBuf.length;i+=4)screenBuf[i]=255;
+  screenTexture=new THREE.DataTexture(screenBuf,SCREEN_W,SCREEN_H,THREE.RGBAFormat);
+  screenTexture.colorSpace=THREE.SRGBColorSpace;
+  screenTexture.generateMipmaps=false;
+  screenTexture.minFilter=THREE.LinearFilter;
+  screenTexture.magFilter=THREE.LinearFilter;
+  screenTexture.anisotropy=1;
+  screenTexture.flipY=false;          // 下面手动翻转行序
+  screenTexture.needsUpdate=true;
+
+  function uploadCanvas(){
+    try{
+      const g=c.getContext('2d',{willReadFrequently:true})||c.getContext('2d');
+      if(!g)return;
+      const d=g.getImageData(0,0,SCREEN_W,SCREEN_H).data;
+      const stride=SCREEN_W*4;
+      for(let y=0;y<SCREEN_H;y++)screenBuf.set(d.subarray(y*stride,(y+1)*stride),(SCREEN_H-1-y)*stride);
+      screenTexture.needsUpdate=true;
+      window.__uploadCount=(window.__uploadCount||0)+1;
+    }catch(err){toast('屏幕纹理上传失败 '+(err&&err.message||err),'warn');}
+  }
+  window.__uploadCanvas=uploadCanvas;
+
+  UI.init(c,()=>{
+    screenDirty=true;
+    uploadCanvas();
+    try{if(screen&&screen.material&&screen.material.map!==screenTexture){screen.material.map=screenTexture;screen.material.needsUpdate=true;}}catch(_){}
+    try{renderer.render(scene,camera);}catch(_){}
+    try{syncMirror();}catch(_){}
+  },toast);
+  return screenTexture;
+}
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(2.24,0.74),
+  new THREE.MeshBasicMaterial({ map:makeScreen() }));
+screen.position.set(0.74, -0.02, panelZ+0.03); gFront.add(screen);
+// 命中面比可见屏幕大一圈：斜视角点击边缘控件时，允许落在屏幕外 1~2 像素
+const HIT_SCALE_X=1.18, HIT_SCALE_Y=1.30;
+const screenHit = new THREE.Mesh(new THREE.PlaneGeometry(2.24*HIT_SCALE_X,0.74*HIT_SCALE_Y),
+  new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));
+screenHit.position.copy(screen.position); gFront.add(screenHit);
+const screenGlow = new THREE.PointLight(0x2a6cff, 0.5, 3); screenGlow.position.set(0.74,0,panelZ+0.5); gFront.add(screenGlow);
+
+// 屏幕上方黑面板丝印：联影 logo（右上）
+function makeBrandTop(){
+  const c=document.createElement('canvas'); c.width=440; c.height=80;
+  const x=c.getContext('2d'); x.clearRect(0,0,440,80);
+  x.fillStyle='#e8edf5'; x.textAlign='right'; x.font='bold 30px Arial'; x.fillText('UNITED IMAGING',430,34);
+  x.font='22px Arial'; x.fillText('联影',430,68);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const brandTop=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.31),
+  new THREE.MeshBasicMaterial({map:makeBrandTop(),transparent:true}));
+brandTop.position.set(0.74,0.42,panelZ+0.02); gFront.add(brandTop);
+// 屏幕下方黑面板丝印：型号
+function makeBrandBottom(){
+  const c=document.createElement('canvas'); c.width=440; c.height=56;
+  const x=c.getContext('2d'); x.clearRect(0,0,440,56);
+  x.fillStyle='#b9c6da'; x.textAlign='right'; x.font='24px Arial'; x.fillText('uSurgVision LUM220',430,40);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const brandBottom=new THREE.Mesh(new THREE.PlaneGeometry(1.7,0.22),
+  new THREE.MeshBasicMaterial({map:makeBrandBottom(),transparent:true}));
+brandBottom.position.set(0.74,-0.40,panelZ+0.02); gFront.add(brandBottom);
+
+// ---------- 侧面蜂窝散热孔（Canvas 纹理）----------
+// 实物(15666/15667)：格栅占侧面深度 ~42%(深3.1→1.30)、高度 ~30%(高1.15→0.35)，垂直略偏上
+function makeVent(){
+  const c=document.createElement('canvas'); c.width=512; c.height=140;  // 比例 3.66 ≈ 平面 1.30/0.35
+  const x=c.getContext('2d'); x.fillStyle='#eef1f4'; x.fillRect(0,0,512,140);
+  x.fillStyle='#3a4149';
+  for(let row=0;row<7;row++) for(let col=0;col<42;col++){
+    const ox=(row%2)*6; x.beginPath(); x.arc(14+col*12+ox, 16+row*18, 3.1, 0, Math.PI*2); x.fill();
+  }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const ventMat = new THREE.MeshStandardMaterial({ map:makeVent(), metalness:0.2, roughness:0.6 });
+[1,-1].forEach(s=>{
+  const v=new THREE.Mesh(new THREE.PlaneGeometry(1.30,0.35), ventMat);
+  v.rotation.y = s*Math.PI/2; v.position.set(s*(W/2+0.006),0.06,0); (s>0?gRight:gLeft).add(v);  // y+0.06 略偏上
+});
+
+// ---------- 背面 ----------
+const backZ = -D/2 - 0.006;
+const backPanel = new THREE.Mesh(new RoundedBoxGeometry(W-0.2,H-0.18,0.04,4,0.05),
+  new THREE.MeshPhysicalMaterial({color:0x181c26,metalness:0.5,roughness:0.25,clearcoat:0.6}));
+backPanel.position.set(0,0,backZ); gBack.add(backPanel);
+// 背面蜂窝格栅（深色底 + 清晰圆孔）——实物 15668：密集蜂窝大孔，居中略偏右
+function makeBackGrille(){
+  const c=document.createElement('canvas'); c.width=1024; c.height=320;  // 高分辨率，密集蜂窝孔
+  const x=c.getContext('2d'); x.fillStyle='#1a1f28'; x.fillRect(0,0,1024,320);  // 底色稍亮，孔才显出来
+  x.fillStyle='#000000';
+  for(let row=0;row<11;row++) for(let col=0;col<44;col++){
+    const ox=(row%2)*11; x.beginPath(); x.arc(14+col*22+ox, 14+row*27, 6.5, 0, Math.PI*2); x.fill();
+  }
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t;
+}
+const grille = new THREE.Mesh(new THREE.PlaneGeometry(2.0,0.72),
+  new THREE.MeshStandardMaterial({map:makeBackGrille(),metalness:0.2,roughness:0.7}));
+grille.rotation.y=Math.PI; grille.position.set(-0.35,0,backZ-0.03); gBack.add(grille);
+
+// 文字丝印（canvas）
+function makeLabel(lines,w=256,h=128){
+  const c=document.createElement('canvas'); c.width=w; c.height=h; const x=c.getContext('2d');
+  x.fillStyle='#c9d2de'; x.textAlign='center'; x.font='bold 30px Arial';
+  lines.forEach((t,i)=>x.fillText(t,w/2,40+i*38));
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+
+// ===== 背面元素 x 取反：背面朝 -Z，从背后看 +X 在屏幕左。接口在左、电源在右 =====
+// ---- 接口三件套 + 电源区：高清 Canvas 精细绘制（金属高光/内腔阴影/针脚）
+//      3D 底板提供厚度，Canvas 置于最外层，彻底避免针脚被背板遮挡 ----
+function rr(x,px,py,w,h,r){ // 圆角矩形路径
+  x.beginPath(); x.moveTo(px+r,py); x.lineTo(px+w-r,py);
+  x.quadraticCurveTo(px+w,py,px+w,py+r); x.lineTo(px+w,py+h-r);
+  x.quadraticCurveTo(px+w,py+h,px+w-r,py+h); x.lineTo(px+r,py+h);
+  x.quadraticCurveTo(px,py+h,px,py+h-r); x.lineTo(px,py+r);
+  x.quadraticCurveTo(px,py,px+r,py); x.closePath();
+}
+// ---- 接口面板：DB9 / RJ45 / USB ----
+function makeIOPanelTex(){
+  const cw=1560,ch=480;
+  const c=document.createElement('canvas'); c.width=cw; c.height=ch;
+  const x=c.getContext('2d');
+  // plane rotation.y=PI 后从 -Z 看：canvas 左 = 屏幕左，无需再镜像
+  // 面板底：银灰拉丝金属 + 内凹高光边
+  const bg=x.createLinearGradient(0,0,0,ch);
+  bg.addColorStop(0,'#3a434f'); bg.addColorStop(0.5,'#232a34'); bg.addColorStop(1,'#3a434f');
+  x.fillStyle=bg; x.fillRect(0,0,cw,ch);
+  x.strokeStyle='rgba(255,255,255,0.04)'; x.lineWidth=1;
+  for(let i=0;i<ch;i+=3){x.beginPath();x.moveTo(0,i);x.lineTo(cw,i);x.stroke();}
+  x.strokeStyle='#66717e'; x.lineWidth=7; x.strokeRect(7,7,cw-14,ch-14);
+  x.strokeStyle='rgba(0,0,0,0.65)'; x.lineWidth=3; x.strokeRect(14,14,cw-28,ch-28);
+  // 四角螺丝
+  [[52,52],[cw-52,52],[52,ch-52],[cw-52,ch-52]].forEach(([sx,sy])=>{
+    const g=x.createRadialGradient(sx-5,sy-5,1,sx,sy,15);
+    g.addColorStop(0,'#e2e8ef'); g.addColorStop(0.55,'#939da9'); g.addColorStop(1,'#333b46');
+    x.fillStyle=g; x.beginPath(); x.arc(sx,sy,15,0,Math.PI*2); x.fill();
+    x.strokeStyle='#1a2028'; x.lineWidth=3; x.beginPath(); x.moveTo(sx-8,sy); x.lineTo(sx+8,sy); x.stroke();
+  });
+  // 丝印
+  x.fillStyle='#e8eef6'; x.font='bold 38px Arial'; x.textAlign='center'; x.textBaseline='middle';
+  x.fillText('RS232',250,78); x.fillText('COM LINK',700,78); x.fillText('LAN',700,116); x.fillText('USB',1120,78);
+  // DB9 母头
+  (function(cx,cy){
+    const tw=150,bw=116,hh=98;
+    const mg=x.createLinearGradient(cx-tw,cy-hh,cx+tw,cy+hh);
+    mg.addColorStop(0,'#f2f6fa'); mg.addColorStop(0.25,'#96a1ae'); mg.addColorStop(0.5,'#dce3ea');
+    mg.addColorStop(0.75,'#8994a1'); mg.addColorStop(1,'#eaf0f6');
+    x.fillStyle=mg; x.beginPath();
+    x.moveTo(cx-tw/2,cy-hh);x.lineTo(cx+tw/2,cy-hh);x.lineTo(cx+bw/2,cy+hh);x.lineTo(cx-bw/2,cy+hh);x.closePath();x.fill();
+    const itw=tw/2-18,ibw=bw/2-16,ihh=hh-16;
+    const cg=x.createRadialGradient(cx,cy-8,3,cx,cy,105);
+    cg.addColorStop(0,'#20262f'); cg.addColorStop(1,'#04060a');
+    x.fillStyle=cg; x.beginPath();
+    x.moveTo(cx-itw,cy-ihh);x.lineTo(cx+itw,cy-ihh);x.lineTo(cx+ibw,cy+ihh);x.lineTo(cx-ibw,cy+ihh);x.closePath();x.fill();
+    const pin=(px,py)=>{
+      const g=x.createRadialGradient(px-2,py-2,0.5,px,py,11);
+      g.addColorStop(0,'#d5dce4'); g.addColorStop(0.55,'#78838f'); g.addColorStop(1,'#2a323c');
+      x.fillStyle=g; x.beginPath(); x.arc(px,py,11,0,Math.PI*2); x.fill();
+      x.fillStyle='#05070b'; x.beginPath(); x.arc(px,py,6.5,0,Math.PI*2); x.fill();
+      x.fillStyle='#a3afbd'; x.beginPath(); x.arc(px,py,2.4,0,Math.PI*2); x.fill();
+    };
+    for(let i=0;i<5;i++) pin(cx-52+i*26,cy-38);
+    for(let i=0;i<4;i++) pin(cx-39+i*26,cy+40);
+    [-1,1].forEach(sg=>{
+      const ex=cx+sg*(tw/2+22),ey=cy;
+      const g=x.createRadialGradient(ex-4,ey-4,1,ex,ey,16);
+      g.addColorStop(0,'#f0f4f8'); g.addColorStop(0.6,'#98a2ae'); g.addColorStop(1,'#333b46');
+      x.fillStyle=g; x.beginPath(); x.arc(ex,ey,16,0,Math.PI*2); x.fill();
+      x.fillStyle='#191f27'; x.beginPath(); x.arc(ex,ey,6,0,Math.PI*2); x.fill();
+    });
+  })(250,265);
+  // RJ45 网口
+  (function(cx,cy){
+    const w=200,h=188;
+    const mg=x.createLinearGradient(cx-w/2,cy-h/2,cx+w/2,cy+h/2);
+    mg.addColorStop(0,'#f0f5fa'); mg.addColorStop(0.3,'#96a1ae'); mg.addColorStop(0.55,'#dbe2ea');
+    mg.addColorStop(0.8,'#8994a1'); mg.addColorStop(1,'#e6edf4');
+    x.fillStyle=mg; rr(x,cx-w/2,cy-h/2,w,h,12); x.fill();
+    const cg=x.createRadialGradient(cx,cy-18,3,cx,cy,118);
+    cg.addColorStop(0,'#252c35'); cg.addColorStop(1,'#010204');
+    x.fillStyle=cg; rr(x,cx-w/2+16,cy-h/2+16,w-32,h-32,6); x.fill();
+    for(let i=0;i<8;i++){
+      const px=cx-72+i*20.5,py=cy-28;
+      const g=x.createLinearGradient(px,py-22,px,py+22);
+      g.addColorStop(0,'#f7edb0'); g.addColorStop(0.4,'#d9b64e');
+      g.addColorStop(0.7,'#8a6f22'); g.addColorStop(1,'#f2e3a2');
+      x.fillStyle=g; rr(x,px-5,py-22,10,44,2); x.fill();
+    }
+    x.fillStyle='#000'; rr(x,cx-34,cy+44,68,22,4); x.fill();
+    x.strokeStyle='#5f6a76'; x.lineWidth=2; rr(x,cx-34,cy+44,68,22,4); x.stroke();
+  })(700,265);
+  // USB-A
+  (function(cx,cy){
+    const w=148,h=82;
+    const mg=x.createLinearGradient(cx-w/2,cy-h/2,cx+w/2,cy+h/2);
+    mg.addColorStop(0,'#f4f8fb'); mg.addColorStop(0.35,'#99a4b0');
+    mg.addColorStop(0.6,'#dfe6ed'); mg.addColorStop(1,'#8d98a5');
+    x.fillStyle=mg; rr(x,cx-w/2,cy-h/2,w,h,7); x.fill();
+    x.fillStyle='#05070b'; rr(x,cx-w/2+12,cy-h/2+12,w-24,h-24,3); x.fill();
+    const bg2=x.createLinearGradient(cx,cy-2,cx,cy+30);
+    bg2.addColorStop(0,'#2f8aeb'); bg2.addColorStop(1,'#1359ab');
+    x.fillStyle=bg2; rr(x,cx-w/2+18,cy+2,w-36,26,3); x.fill();
+    for(let i=0;i<4;i++){ x.fillStyle='#ead077'; x.fillRect(cx-40+i*22,cy+7,13,9); }
+  })(1120,265);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=16; return t;
+}
+// 3D 底板（厚度）+ 高清面板（最外层）
+const ioCx=1.28, ioCy=-0.07, ioW=1.05, ioH=0.323;
+const ioPlate=new THREE.Mesh(new RoundedBoxGeometry(ioW,ioH,0.05,4,0.02),
+  new THREE.MeshStandardMaterial({color:0x2b323d,metalness:0.5,roughness:0.55}));
+ioPlate.position.set(ioCx,ioCy,backZ-0.012); gBack.add(ioPlate);
+const ioPanel=new THREE.Mesh(new THREE.PlaneGeometry(ioW,ioH),
+  new THREE.MeshBasicMaterial({map:makeIOPanelTex()}));
+ioPanel.rotation.y=Math.PI; ioPanel.position.set(ioCx,ioCy,backZ-0.046); gBack.add(ioPanel);
+// 接地螺柱（接口左侧，六角螺母 + 黄铜接针）——按实物缩小
+const groundScrew=new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.075,6),metalMat);
+groundScrew.rotation.x=Math.PI/2; groundScrew.position.set(0.70,0.0,backZ-0.085); gBack.add(groundScrew);
+const groundPin=new THREE.Mesh(new THREE.CylinderGeometry(0.020,0.026,0.075,16),
+  new THREE.MeshStandardMaterial({color:0xb98d3f,metalness:0.9,roughness:0.3}));
+groundPin.rotation.x=Math.PI/2; groundPin.position.set(0.70,0.0,backZ-0.13); gBack.add(groundPin);
+function makeGroundMark(){
+  const c=document.createElement('canvas'); c.width=80; c.height=100;
+  const x=c.getContext('2d'); x.clearRect(0,0,80,100);
+  x.strokeStyle='#c9d2de'; x.lineWidth=4; x.lineCap='round';
+  x.beginPath(); x.moveTo(40,10); x.lineTo(20,42); x.lineTo(60,42); x.closePath(); x.stroke();
+  x.beginPath(); x.moveTo(40,42); x.lineTo(40,58); x.stroke();
+  [0,1,2].forEach(i=>{x.lineWidth=4-i;x.beginPath();x.moveTo(28+i*5,64+i*11);x.lineTo(52-i*5,64+i*11);x.stroke();});
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return t;
+}
+const gMark=new THREE.Mesh(new THREE.PlaneGeometry(0.11,0.14),new THREE.MeshBasicMaterial({map:makeGroundMark(),transparent:true}));
+gMark.rotation.y=Math.PI; gMark.position.set(0.70,0.26,backZ-0.04); gBack.add(gMark);
+
+// ---- 电源区：规格丝印 + 船型开关 + 保险丝座 + IEC C14 品字插座（高清 Canvas）----
+function makePowerPanelTex(){
+  const cw=620,ch=1240;
+  const c=document.createElement('canvas'); c.width=cw; c.height=ch;
+  const x=c.getContext('2d');
+  // plane rotation.y=PI 后从 -Z 看：canvas 左 = 屏幕左，无需再镜像
+  const bg=x.createLinearGradient(0,0,0,ch);
+  bg.addColorStop(0,'#1e242d'); bg.addColorStop(1,'#11151c');
+  x.fillStyle=bg; x.fillRect(0,0,cw,ch);
+  x.strokeStyle='#3a434e'; x.lineWidth=6; x.strokeRect(6,6,cw-12,ch-12);
+  // 规格丝印
+  x.fillStyle='#dfe6f0'; x.font='bold 38px Arial'; x.textAlign='left'; x.textBaseline='middle';
+  x.fillText('T10AH250V',175,108); x.fillText('220V 50Hz',175,162);
+  x.strokeStyle='#dfe6f0'; x.lineWidth=6; x.lineCap='round';
+  x.beginPath(); x.moveTo(95,38); x.lineTo(45,104); x.lineTo(145,104); x.closePath(); x.stroke();
+  x.beginPath(); x.moveTo(95,104); x.lineTo(95,132); x.stroke();
+  [0,1,2].forEach(i=>{x.lineWidth=6-i;x.beginPath();x.moveTo(62+i*10,146+i*20);x.lineTo(128-i*10,146+i*20);x.stroke();});
+  // 船型开关
+  const sx=310,sy=372;
+  x.fillStyle='#05070a'; rr(x,sx-140,sy-116,280,232,18); x.fill();
+  x.strokeStyle='#2d3540'; x.lineWidth=4; rr(x,sx-140,sy-116,280,232,18); x.stroke();
+  const rg=x.createLinearGradient(sx,sy-94,sx,sy+94);
+  rg.addColorStop(0,'#28303a'); rg.addColorStop(0.5,'#151a22'); rg.addColorStop(1,'#0b0e13');
+  x.fillStyle=rg; rr(x,sx-104,sy-94,208,188,12); x.fill();
+  x.strokeStyle='#eef3f8'; x.lineWidth=6; x.beginPath(); x.arc(sx,sy-52,20,0,Math.PI*2); x.stroke();
+  x.fillStyle='#eef3f8'; x.fillRect(sx-3,sy+34,6,42);
+  // 保险丝座
+  const fx=310,fy=640;
+  x.fillStyle='#090c11'; rr(x,fx-152,fy-66,304,132,10); x.fill();
+  x.strokeStyle='#343d47'; x.lineWidth=3; rr(x,fx-152,fy-66,304,132,10); x.stroke();
+  x.strokeStyle='#000'; x.lineWidth=3; x.beginPath(); x.moveTo(fx-146,fy); x.lineTo(fx+146,fy); x.stroke();
+  x.fillStyle='#9ba6b4'; x.font='24px Arial'; x.textAlign='center';
+  x.fillText('FUSE 5×20mm',fx,fy-22); x.fillText('T10A L250V',fx,fy+14); x.fillText('IEC 60127-2',fx,fy+46);
+  // IEC C14 品字插座
+  const ix=310,iy=984;
+  x.fillStyle='#080a0f'; rr(x,ix-168,iy-156,336,312,22); x.fill();
+  x.strokeStyle='#2c343e'; x.lineWidth=6; rr(x,ix-168,iy-156,336,312,22); x.stroke();
+  const ig=x.createRadialGradient(ix,iy-30,10,ix,iy,190);
+  ig.addColorStop(0,'#171d24'); ig.addColorStop(1,'#010204');
+  x.fillStyle=ig; rr(x,ix-138,iy-126,276,252,16); x.fill();
+  function hole(hx,hy,rot,w,h){
+    x.save(); x.translate(ix+hx,iy+hy); x.rotate(rot);
+    x.fillStyle='#000'; rr(x,-w/2,-h/2,w,h,8); x.fill();
+    const g=x.createLinearGradient(0,-h/2,0,h/2);
+    g.addColorStop(0,'#b89a58'); g.addColorStop(0.5,'#6b572b'); g.addColorStop(1,'#ccb06d');
+    x.fillStyle=g; rr(x,-w*0.28,-h*0.3,w*0.56,h*0.6,3); x.fill();
+    x.restore();
+  }
+  hole(0,-64,0,124,46);
+  hole(-64,44,0.45,46,110);
+  hole(64,44,-0.45,46,110);
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=16; return t;
+}
+const powerW=0.50,powerH=0.95;
+const powerBase=new THREE.Mesh(new RoundedBoxGeometry(powerW,powerH,0.05,3,0.02),
+  new THREE.MeshStandardMaterial({color:0x0a0d12,roughness:0.8}));
+powerBase.position.set(-1.70,0,backZ-0.012); gBack.add(powerBase);
+const powerPanel=new THREE.Mesh(new THREE.PlaneGeometry(powerW,powerH),
+  new THREE.MeshBasicMaterial({map:makePowerPanelTex()}));
+powerPanel.rotation.y=Math.PI; powerPanel.position.set(-1.70,0,backZ-0.046); gBack.add(powerPanel);
+
+
+// ---------- 底部脚垫 ----------
+const footGeo=new THREE.CylinderGeometry(0.14,0.16,0.08,24);
+[[-gx,-gz],[gx,-gz],[-gx,gz],[gx,gz]].forEach(([x,z])=>{
+  const f=new THREE.Mesh(footGeo,darkMetal); f.position.set(x,-H/2-0.03,z); gBottom.add(f);
+});
+
+// ═══════════════════════════════════════════════════════════
+// 内部结构（增量：只新增内部器件，不改动任何外观模型）
+// ═══════════════════════════════════════════════════════════
+// 内腔范围：底面 FLOOR（底板内表面）、顶面 CEIL（上盖内表面）
+const FLOOR = -H/2 + 0.070;   // -0.505
+const CEIL  =  H/2 - 0.115;   //  0.460
+
+// ---------- 内部专用材质（独立命名，不碰外观材质） ----------
+const iMat = {
+  alu:     new THREE.MeshStandardMaterial({color:0xb6bcc4, metalness:0.88, roughness:0.34}),
+  aluDark: new THREE.MeshStandardMaterial({color:0x6d747d, metalness:0.82, roughness:0.46}),
+  steel:   new THREE.MeshStandardMaterial({color:0x9aa1a9, metalness:0.92, roughness:0.28}),
+  steelDk: new THREE.MeshStandardMaterial({color:0x5c626a, metalness:0.90, roughness:0.36}),
+  black:   new THREE.MeshStandardMaterial({color:0x24282d, metalness:0.10, roughness:0.62}),
+  blackSf: new THREE.MeshStandardMaterial({color:0x1b1e22, metalness:0.06, roughness:0.78}),
+  hsink:   new THREE.MeshStandardMaterial({color:0x2f3438, metalness:0.72, roughness:0.38}),
+  rubber:  new THREE.MeshStandardMaterial({color:0x14161a, metalness:0.02, roughness:0.94}),
+  copper:  new THREE.MeshStandardMaterial({color:0xb56b3c, metalness:1.00, roughness:0.28}),
+  copperDk:new THREE.MeshStandardMaterial({color:0x8a4f2c, metalness:1.00, roughness:0.36}),
+  pcb:     new THREE.MeshStandardMaterial({color:0x1e6b45, metalness:0.12, roughness:0.62}),
+  pcbDark: new THREE.MeshStandardMaterial({color:0x14472e, metalness:0.12, roughness:0.66}),
+  chip:    new THREE.MeshStandardMaterial({color:0x1c1f23, metalness:0.28, roughness:0.55}),
+  chipBd:  new THREE.MeshStandardMaterial({color:0x2a2e34, metalness:0.22, roughness:0.60}),
+  capTop:  new THREE.MeshStandardMaterial({color:0x9fa6ae, metalness:0.86, roughness:0.30}),
+  wRed:    new THREE.MeshStandardMaterial({color:0xb8382f, metalness:0.10, roughness:0.70}),
+  wBlue:   new THREE.MeshStandardMaterial({color:0x2f5f9e, metalness:0.10, roughness:0.70}),
+  wBlack:  new THREE.MeshStandardMaterial({color:0x181a1d, metalness:0.10, roughness:0.72}),
+  wWhite:  new THREE.MeshStandardMaterial({color:0xd9dde2, metalness:0.10, roughness:0.70}),
+  glow:    new THREE.MeshStandardMaterial({color:0x0e2a30, metalness:0.30, roughness:0.20,
+             emissive:0x1d7a6a, emissiveIntensity:0.9})
+};
+
+// ---------- 建模小工具 ----------
+function imk(geo, mat, x, y, z){
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x||0, y||0, z||0);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function ibox(w,h,d,mat,x,y,z){ return imk(new THREE.BoxGeometry(w,h,d), mat, x,y,z); }
+function icyl(rt,rb,h,seg,mat,x,y,z){ return imk(new THREE.CylinderGeometry(rt,rb,h,seg), mat, x,y,z); }
+function iwire(p1,p2,r,mat){
+  const a=new THREE.Vector3(p1[0],p1[1],p1[2]), b=new THREE.Vector3(p2[0],p2[1],p2[2]);
+  const dir=new THREE.Vector3().subVectors(b,a), len=dir.length();
+  const m=imk(new THREE.CylinderGeometry(r,r,len,6,1), mat);
+  m.position.copy(a).addScaledVector(dir,0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.normalize());
+  return m;
+}
+function itube(pts, r, mat, seg){
+  const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  return imk(new THREE.TubeGeometry(curve, seg||48, r, 8, false), mat);
+}
+function ifins(w,h,d,count,mat,axis){
+  const g=new THREE.Group();
+  const pitch=(axis==='x'?w:d)/count, thick=pitch*0.42;
+  for(let i=0;i<count;i++){
+    const off=-((count-1)/2)*pitch+i*pitch;
+    g.add(axis==='x' ? ibox(thick,h,d,mat,off,0,0) : ibox(w,h,thick,mat,0,0,off));
+  }
+  return g;
+}
+function iRoundGrille(rOut, mat){
+  const g=new THREE.Group();
+  for(let k=0;k<3;k++){
+    const r=rOut*(1-k*0.31); if(r<=0.03) break;
+    const t=new THREE.Mesh(new THREE.TorusGeometry(r,0.009,5,36), mat);
+    t.rotation.x=Math.PI/2; t.castShadow=true; g.add(t);
+  }
+  for(let i=0;i<6;i++){
+    const bar=ibox(rOut*2,0.008,0.012,mat,0,0,0);
+    bar.rotation.y=(i/6)*Math.PI*2; g.add(bar);
+  }
+  return g;
+}
+function iSlotGrille(w,h,count,mat){
+  const g=new THREE.Group(), pitch=w/count;
+  for(let i=0;i<count;i++) g.add(ibox(pitch*0.46,h,0.012,mat,-w/2+pitch*(i+0.5),0,0));
+  return g;
+}
+function iChipField(w,d,count,seed){
+  const g=new THREE.Group();
+  let s=seed||1;
+  const rnd=()=>{ s=(s*1103515245+12345)&0x7fffffff; return s/0x7fffffff; };
+  for(let i=0;i<count;i++){
+    const cw=0.022+rnd()*0.055, cd=0.018+rnd()*0.050, ch=0.008+rnd()*0.020;
+    g.add(ibox(cw,ch,cd, rnd()>0.55?iMat.chip:iMat.chipBd,
+      (rnd()-0.5)*(w-0.10), ch/2, (rnd()-0.5)*(d-0.10)));
+  }
+  return g;
+}
+
+// ---------- 内腔钣金（固定件，不参与爆炸；合拢时被外壳完全遮住） ----------
+const gInnerFloor = new THREE.Group();
+{
+  const fw = W - 0.14, fd = D - 0.14;
+  // 内腔底板
+  gInnerFloor.add(ibox(fw, 0.016, fd, iMat.aluDark, 0, FLOOR - 0.008, 0));
+  // 底板加强筋
+  for(const z of [-0.85, 0, 0.85]) gInnerFloor.add(ibox(fw - 0.24, 0.014, 0.030, iMat.aluDark, 0, FLOOR + 0.003, z));
+  // 四角立柱
+  for(const sx of [-1, 1]) for(const sz of [-1, 1]){
+    gInnerFloor.add(ibox(0.042, CEIL - FLOOR - 0.12, 0.042, iMat.alu,
+      sx*(fw/2 - 0.032), (FLOOR + CEIL)/2, sz*(fd/2 - 0.032)));
+  }
+  // 前后横梁
+  gInnerFloor.add(ibox(fw, 0.048, 0.042, iMat.alu, 0, CEIL - 0.026, fd/2 - 0.030));
+  gInnerFloor.add(ibox(fw, 0.048, 0.042, iMat.alu, 0, CEIL - 0.026, -fd/2 + 0.030));
+}
+device.add(gInnerFloor);
+
+// ---------- 器件分区登记 ----------
+const innerParts = [];
+const INNER_META = [];
+function addInner(id, name, grp, cx, cz, y0, dir, dist){
+  grp.name = id;
+  grp.position.set(cx, y0, cz);
+  device.add(grp);
+  innerParts.push({
+    id: id, name: name, grp: grp,
+    home: new THREE.Vector3(cx, y0, cz),
+    dir: dir.clone().normalize(),
+    dist: dist
+  });
+  INNER_META.push({id:id, name:name});
+}
+
+// ── 1. 散热风扇 + 风道 ──────────────────────────────────
+const gFan = new THREE.Group();
+{
+  const FW=1.24, FD=1.00, wallT=0.055, wallH=0.17;
+  gFan.add(ibox(FW,wallH,wallT,iMat.blackSf,0,wallH/2,-FD/2+wallT/2));
+  gFan.add(ibox(FW,wallH,wallT,iMat.blackSf,0,wallH/2, FD/2-wallT/2));
+  gFan.add(ibox(wallT,wallH,FD-wallT*2,iMat.blackSf,-FW/2+wallT/2,wallH/2,0));
+  gFan.add(ibox(wallT,wallH,FD-wallT*2,iMat.blackSf, FW/2-wallT/2,wallH/2,0));
+  gFan.add(ibox(FW,0.016,FD,iMat.blackSf,0,0.008,0));
+
+  const fanR=0.435;
+  const hub=new THREE.Group(); hub.position.set(0,0.075,0);
+  const outer=new THREE.Mesh(new THREE.TorusGeometry(fanR,0.032,10,52), iMat.chipBd);
+  outer.rotation.x=Math.PI/2; outer.castShadow=true; hub.add(outer);
+  const inner=new THREE.Mesh(new THREE.TorusGeometry(fanR*0.94,0.012,8,44), iMat.rubber);
+  inner.rotation.x=Math.PI/2; hub.add(inner);
+  hub.add(icyl(fanR*0.23,fanR*0.23,0.085,24,iMat.chipBd,0,0.006,0));
+  hub.add(icyl(fanR*0.15,fanR*0.15,0.012,20,iMat.aluDark,0,0.052,0));
+  const blades=new THREE.Group();
+  for(let i=0;i<7;i++){
+    const a=(i/7)*Math.PI*2;
+    const bl=ibox(fanR*0.80,0.014,fanR*0.40,iMat.chipBd,0,0,0);
+    bl.position.set(Math.cos(a)*fanR*0.52,0.008,Math.sin(a)*fanR*0.52);
+    bl.rotation.y=-a; bl.rotation.x=0.26;
+    blades.add(bl);
+  }
+  hub.add(blades); gFan.add(hub);
+  gFan.userData.blades=blades;
+
+  for(const x of [-FW/2+0.09, FW/2-0.09]){
+    for(const z of [-FD/2+0.09, FD/2-0.09]){
+      gFan.add(icyl(0.022,0.022,wallH+0.02,10,iMat.steel,x,wallH/2+0.01,z));
+    }
+  }
+  const hood=new THREE.Mesh(new THREE.TorusGeometry(fanR*1.02,0.018,8,44), iMat.blackSf);
+  hood.rotation.x=Math.PI/2; hood.position.y=wallH; gFan.add(hood);
+}
+addInner('fan','散热风扇 + 风道', gFan, -0.82, -0.31, FLOOR+0.005,
+  new THREE.Vector3(-0.6,1,-0.6), 0.34);
+
+// ── 2. 铜热管 + 铝鳍片 ─────────────────────────────────
+const gPipe = new THREE.Group();
+{
+  for(let i=0;i<4;i++){
+    const x0=-0.075+i*0.050;
+    gPipe.add(itube([[x0,0.02,-0.36],[x0,0.14,-0.10],[x0,0.20,0.14],[x0,0.10,0.30],[x0,-0.02,0.38]],
+      0.017, iMat.copper, 40));
+  }
+  const fins=ifins(0.20,0.30,0.62,16,iMat.alu,'z');
+  fins.position.set(0,0.10,0.02); gPipe.add(fins);
+  gPipe.add(ibox(0.22,0.014,0.64,iMat.aluDark,0,0.26,0.02));
+  gPipe.add(ibox(0.22,0.014,0.64,iMat.aluDark,0,-0.06,0.02));
+  gPipe.add(ibox(0.20,0.10,0.16,iMat.copperDk,0,0.02,-0.38));
+}
+addInner('pipe','铜热管 + 铝鳍片', gPipe, -1.53, -0.12, FLOOR+0.07,
+  new THREE.Vector3(-1,0.7,0), 0.26);
+
+// ── 3. 电源模组 ───────────────────────────────────────
+const gPsu = new THREE.Group();
+{
+  const PW=1.06, PD=0.82, PH=0.32;
+  gPsu.add(imk(new RoundedBoxGeometry(PW,PH,PD,3,0.015), iMat.blackSf, 0,0.16,0));
+  gPsu.add(ibox(PW*0.62,0.006,PD*0.44,iMat.aluDark,0,0.16+PH/2+0.002,0.02));
+  gPsu.add(ibox(PW*0.44,0.005,PD*0.20,iMat.alu,0,0.16+PH/2+0.004,0.02));
+  const pv=iSlotGrille(PD*0.66,0.16,10,iMat.black);
+  pv.rotation.y=Math.PI/2; pv.position.set(PW/2+0.002,0.16,0); gPsu.add(pv);
+  for(let i=0;i<2;i++){
+    gPsu.add(icyl(0.062,0.062,0.14,20,iMat.chipBd,-0.30+i*0.16,0.16+PH/2+0.075,-0.22));
+    gPsu.add(icyl(0.060,0.060,0.008,20,iMat.alu,-0.30+i*0.16,0.16+PH/2+0.148,-0.22));
+  }
+  gPsu.add(ibox(0.30,0.070,0.075,iMat.aluDark,0.28,0.16,PD/2+0.032));
+  for(let i=0;i<4;i++) gPsu.add(icyl(0.014,0.014,0.030,10,iMat.steel,0.16+i*0.075,0.20,PD/2+0.032));
+  gPsu.add(iwire([0.16,0.19,PD/2+0.05],[0.10,0.30,PD/2+0.22],0.011,iMat.wRed));
+  gPsu.add(iwire([0.24,0.19,PD/2+0.05],[0.22,0.28,PD/2+0.24],0.011,iMat.wBlack));
+  gPsu.add(iwire([0.32,0.19,PD/2+0.05],[0.34,0.26,PD/2+0.26],0.011,iMat.wBlue));
+  gPsu.add(ibox(PW*0.94,0.014,PD*0.94,iMat.rubber,0,0.007,0));
+}
+addInner('psu','电源模组', gPsu, 0.56, -0.36, FLOOR+0.01,
+  new THREE.Vector3(0.4,1,-0.5), 0.30);
+
+// ── 4. 主控板 + 散热片 ─────────────────────────────────
+const gMain = new THREE.Group();
+{
+  const BW=0.90, BD=1.18;
+  gMain.add(ibox(BW,0.026,BD,iMat.pcb,0,0.048,0));
+  gMain.add(ibox(BW-0.06,0.004,BD-0.06,iMat.pcbDark,0,0.033,0));
+  gMain.add(ibox(0.28,0.030,0.30,iMat.chip,0.02,0.076,-0.06));
+  const hs=ifins(0.30,0.115,0.32,11,iMat.hsink,'x');
+  hs.position.set(0.02,0.150,-0.06); gMain.add(hs);
+  gMain.add(ibox(0.34,0.014,0.36,iMat.hsink,0.02,0.094,-0.06));
+  for(let i=0;i<4;i++) gMain.add(ibox(0.085,0.020,0.115,iMat.chipBd,-0.28+i*0.19,0.071,0.28));
+  gMain.add(iChipField(BW,BD,42,7));
+  gMain.add(ibox(0.055,0.075,0.36,iMat.aluDark,BW/2-0.030,0.098,0.24));
+  gMain.add(ibox(0.30,0.070,0.050,iMat.aluDark,-0.10,0.096,BD/2-0.030));
+  for(let i=0;i<5;i++) gMain.add(icyl(0.028,0.028,0.070,14,iMat.capTop,-0.32+i*0.15,0.095,0.44));
+  for(const x of [-BW/2+0.06, BW/2-0.06]) for(const z of [-BD/2+0.06, BD/2-0.06]){
+    gMain.add(icyl(0.028,0.028,0.075,10,iMat.steel,x,0.012,z));
+  }
+}
+addInner('mainboard','主控板 + 散热片', gMain, 1.47, -0.41, FLOOR+0.028,
+  new THREE.Vector3(1,1,-0.4), 0.32);
+
+// ── 5. LED 驱动功率板 ──────────────────────────────────
+const gLed = new THREE.Group();
+{
+  const BW=1.86, BD=1.30;
+  gLed.add(ibox(BW,0.026,BD,iMat.pcb,0,0.046,0));
+  gLed.add(ibox(BW-0.08,0.004,BD-0.08,iMat.pcbDark,0,0.031,0));
+  gLed.add(ibox(BW-0.16,0.010,0.055,iMat.copper,0,0.064,0.10));
+  gLed.add(ibox(0.055,0.010,BD-0.20,iMat.copper,-0.30,0.064,0.02));
+  for(let i=0;i<3;i++) for(let j=0;j<2;j++)
+    gLed.add(ibox(0.155,0.105,0.135,iMat.chipBd,-0.62+i*0.24,0.112,-0.30+j*0.26));
+  for(let i=0;i<12;i++){
+    const x=-0.60+(i%4)*0.21, z=0.16+Math.floor(i/4)*0.26;
+    gLed.add(icyl(0.058,0.058,0.135,18,iMat.chipBd,x,0.126,z));
+    gLed.add(icyl(0.056,0.056,0.007,18,iMat.capTop,x,0.197,z));
+  }
+  for(let i=0;i<4;i++)
+    gLed.add(ibox(0.095,0.048,0.075,iMat.chip,0.42+(i%2)*0.16,0.084,-0.42+Math.floor(i/2)*0.16));
+  gLed.add(ibox(0.34,0.075,0.080,iMat.aluDark,0.62,0.096,0.48));
+  for(let i=0;i<5;i++) gLed.add(icyl(0.013,0.013,0.032,8,iMat.steel,0.48+i*0.070,0.132,0.48));
+  gLed.add(ibox(0.16,0.062,0.036,iMat.aluDark,-0.78,0.090,0.52));
+  gLed.add(iChipField(BW,BD,58,31));
+  for(const x of [-BW/2+0.07, 0, BW/2-0.07]) for(const z of [-BD/2+0.07, BD/2-0.07]){
+    gLed.add(icyl(0.026,0.026,0.075,10,iMat.steel,x,0.010,z));
+  }
+}
+addInner('ledboard','LED 驱动功率板', gLed, 0.95, 0.78, FLOOR+0.030,
+  new THREE.Vector3(0.8,1,0.6), 0.30);
+
+// ── 6. 光源模组（合光引擎） ────────────────────────────
+const gEngine = new THREE.Group();
+{
+  gEngine.add(imk(new RoundedBoxGeometry(0.64,0.24,1.10,3,0.02), iMat.alu, 0,0.14,0));
+  gEngine.add(ibox(0.28,0.16,0.42,iMat.copperDk,0,0.34,-0.16));
+  const ef=ifins(0.30,0.14,0.16,8,iMat.alu,'z');
+  ef.position.set(0,0.50,-0.16); gEngine.add(ef);
+  gEngine.add(icyl(0.075,0.075,0.09,20,iMat.copper,0,0.34,0.20));
+  gEngine.add(icyl(0.052,0.052,0.012,20,iMat.glow,0,0.388,0.20));
+  const col=icyl(0.062,0.075,0.30,24,iMat.steelDk,0,0.24,0.44);
+  col.rotation.x=Math.PI/2; gEngine.add(col);
+  const fc=icyl(0.098,0.098,0.075,24,iMat.steel,0,0.24,0.58);
+  fc.rotation.x=Math.PI/2; gEngine.add(fc);
+  gEngine.add(itube([[0,0.24,0.58],[0.00,0.17,0.58],[0.00,0.09,0.44]],0.024,iMat.wBlack,20));
+  gEngine.add(ibox(0.40,0.020,0.30,iMat.pcb,0,0.030,0.34));
+  gEngine.add(ibox(0.10,0.030,0.10,iMat.chip,0,0.055,0.34));
+  for(const z of [-0.46,0.40]) gEngine.add(icyl(0.024,0.024,0.014,10,iMat.steel,0.32,0.14,z));
+}
+addInner('engine','光源模组', gEngine, -1.26, 0.78, FLOOR-0.02,
+  new THREE.Vector3(-0.8,1,0.7), 0.34);
+
+// ── 7. 激光模组 + 驱动小板 ─────────────────────────────
+const gLaser = new THREE.Group();
+{
+  const barrel=icyl(0.088,0.088,0.34,24,iMat.steelDk,0,0.16,-0.02);
+  barrel.rotation.x=Math.PI/2; gLaser.add(barrel);
+  gLaser.add(icyl(0.072,0.072,0.030,24,iMat.steel,0,0.16,0.16));
+  const col2=icyl(0.048,0.062,0.16,20,iMat.alu,0,0.16,0.28);
+  col2.rotation.x=Math.PI/2; gLaser.add(col2);
+  gLaser.add(itube([[0,0.16,-0.18],[0.02,0.14,-0.30],[0.04,0.08,-0.38]],0.017,iMat.wBlack,24));
+  const drv=ibox(0.34,0.020,0.30,iMat.pcb,0,0.026,0.30);
+  drv.rotation.y=0.10; gLaser.add(drv);
+  gLaser.add(ibox(0.12,0.034,0.10,iMat.chip,0.02,0.056,0.30));
+  gLaser.add(ibox(0.055,0.020,0.055,iMat.chipBd,-0.10,0.050,0.34));
+  gLaser.add(ibox(0.115,0.004,0.075,iMat.wWhite,-0.09,0.040,0.24));
+  gLaser.add(iwire([0.06,0.05,0.30],[0.10,0.12,0.06],0.010,iMat.wWhite));
+  gLaser.add(iwire([-0.06,0.05,0.30],[-0.10,0.14,0.00],0.010,iMat.wBlack));
+  gLaser.add(ibox(0.44,0.018,0.14,iMat.aluDark,0,0.006,0.10));
+}
+addInner('laser','激光模组 + 驱动板', gLaser, -0.55, 1.02, FLOOR+0.004,
+  new THREE.Vector3(-0.3,1,1), 0.36);
+
+// ── 8. 前面板内侧小板 ──────────────────────────────────
+const gFrontPcb = new THREE.Group();
+{
+  gFrontPcb.add(ibox(1.28,0.020,0.24,iMat.pcb,0,0.030,0));
+  gFrontPcb.add(iChipField(1.20,0.20,16,53));
+  gFrontPcb.add(ibox(0.075,0.055,0.075,iMat.aluDark,-0.36,0.068,0));
+  gFrontPcb.add(ibox(0.075,0.055,0.075,iMat.aluDark,0.42,0.068,0));
+  gFrontPcb.add(iwire([-0.36,0.10,0],[-0.36,0.24,-0.06],0.020,iMat.wWhite));
+  gFrontPcb.add(iwire([0.30,0.045,0],[0.52,0.10,-0.02],0.024,iMat.wBlack));
+}
+addInner('frontpcb','前面板内侧小板', gFrontPcb, -0.54, 1.36, FLOOR+0.055,
+  new THREE.Vector3(-0.2,0.9,1), 0.30);
+
+// ---------- 内部线束 ----------
+const gHarness = new THREE.Group();
+{
+  gHarness.add(itube([[-0.90,0.24,-0.42],[-0.50,0.28,-0.70],[0.10,0.26,-0.86],
+                      [0.70,0.24,-0.78],[1.20,0.20,-0.55]],0.026,iMat.wBlack,48));
+  gHarness.add(itube([[-0.86,0.30,-0.30],[-0.40,0.34,-0.62],[0.20,0.32,-0.72],
+                      [0.80,0.28,-0.62],[1.30,0.22,-0.42]],0.018,iMat.wRed,48));
+  gHarness.add(itube([[-0.88,0.36,-0.20],[-0.35,0.40,-0.54],[0.30,0.36,-0.62],
+                      [0.90,0.30,-0.50],[1.35,0.24,-0.34]],0.018,iMat.wBlue,48));
+  for(const x of [-0.5,0.2,0.9]) gHarness.add(ibox(0.030,0.075,0.030,iMat.wWhite,x,0.28,-0.72));
+}
+gHarness.position.y = FLOOR + 0.26;
+device.add(gHarness);
+
+// ═══════════════════════════════════════════════════════════
+// 爆炸驱动（t=0 时所有位置与黄金版完全一致）
+// ═══════════════════════════════════════════════════════════
+let explodeT = 0, explodeTarget = 0;
+
+function applyExplode(t){
+  for(let i=0;i<shellParts.length;i++){
+    const s=shellParts[i];
+    s.group.position.copy(s.dir).multiplyScalar(s.dist*t);
+  }
+  for(let i=0;i<innerParts.length;i++){
+    const p=innerParts[i];
+    p.grp.position.copy(p.home).addScaledVector(p.dir, p.dist*t*0.55);
+    p.grp.position.y += 0.10*t;
+  }
+  gHarness.visible = t < 0.9;
+  gHarness.scale.setScalar(1 - 0.22*t);
+
+  // 合拢时保持 FrontSide（与黄金版渲染完全一致），炸开后才需要双面
+  const wantSide = t > 0.001 ? THREE.DoubleSide : THREE.FrontSide;
+  if(whiteMat.side !== wantSide){ whiteMat.side = wantSide; whiteMat.needsUpdate = true; }
+}
+
+function setExplode(v, immediate){
+  explodeTarget = Math.max(0, Math.min(1, v));
+  const el = document.getElementById('exSlider');
+  if(el){
+    el.value = Math.round(explodeTarget*100);
+    el.style.setProperty('--p', (explodeTarget*100)+'%');
+  }
+  const pct = document.getElementById('exPct');
+  if(pct) pct.textContent = Math.round(explodeTarget*100)+'%';
+  if(immediate){ explodeT = explodeTarget; applyExplode(explodeT); renderNow(); }
+}
+
+let exRaf = 0;
+function explodeLoop(){
+  exRaf = 0;
+  if(Math.abs(explodeT-explodeTarget) > 0.0006){
+    explodeT += (explodeTarget-explodeT)*0.16;
+    applyExplode(explodeT);
+    renderNow();
+    exRaf = requestAnimationFrame(explodeLoop);
+  }else if(explodeT !== explodeTarget){
+    explodeT = explodeTarget;
+    applyExplode(explodeT);
+    renderNow();
+  }
+}
+function kickExplode(){ if(!exRaf) exRaf = requestAnimationFrame(explodeLoop); }
+
+// ---------- 曝光控件绑定 ----------
+(function bindExplodeUI(){
+  const sl = document.getElementById('exSlider');
+  if(sl) sl.addEventListener('input', ()=>{ setExplode(Number(sl.value)/100); kickExplode(); });
+  const map = {exB0:0, exB50:0.5, exB100:1};
+  for(const id in map){
+    const b = document.getElementById(id);
+    if(b) b.onclick = ()=>{ setExplode(map[id]); kickExplode(); };
+  }
+  setExplode(0, true);
+})();
+
+// ---------- 相机控制（球坐标累积器，四向360°无夹取，复用黄金版） ----------
+let thetaUser=0, phiAccum=55, radius=9.5;
+let target=new THREE.Vector3(0,0,0);
+let panX=0, panY=0;
+function folded(){ const n=Math.floor(phiAccum/180); const rem=phiAccum-n*180;
+  const odd=((n%2)+2)%2===1; return { th:thetaUser+(odd?180:0), ph:odd?180-rem:rem }; }
+function applyCam(){
+  const o=folded(); const ph=o.ph*Math.PI/180, th=o.th*Math.PI/180;
+  // CSS 画布平移：用相机 target 偏移实现
+  const t=target.clone();
+  camera.position.set(t.x+radius*Math.sin(ph)*Math.sin(th),
+                      t.y+radius*Math.cos(ph),
+                      t.z+radius*Math.sin(ph)*Math.cos(th));
+  camera.lookAt(t);
+  renderNow();
+}
+// 初始斜俯视
+thetaUser=28; phiAccum=62; applyCam();
+
+const cv=canvas;
+const raycaster=new THREE.Raycaster(), ndc=new THREE.Vector2();
+function screenUV(e){
+  const r=cv.getBoundingClientRect();
+  ndc.x=((e.clientX-r.left)/r.width)*2-1;
+  ndc.y=-(((e.clientY-r.top)/r.height)*2-1);
+  scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
+  raycaster.setFromCamera(ndc,camera);
+  const hits=raycaster.intersectObjects([screen,screenHit],false);
+  if(!hits.length)return null;
+  let px,py;
+  if(hits[0].object===screen&&hits[0].uv){
+    px=hits[0].uv.x*1280; py=(1-hits[0].uv.y)*400;
+  }else{
+    const l=screenHit.worldToLocal(hits[0].point.clone());
+    px=(l.x/(2.24*HIT_SCALE_X)+0.5)*1280;
+    py=(0.5-l.y/(0.74*HIT_SCALE_Y))*400;
+  }
+  return [Math.max(0,Math.min(1279,px)),Math.max(0,Math.min(399,py))];
+}
+let dragging=false, btn=0, lx=0, ly=0, clickCand=null;
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('pointerdown',e=>{
+  dragging=true;btn=e.button;lx=e.clientX;ly=e.clientY;
+  clickCand=(e.button===0)?{x:e.clientX,y:e.clientY,uv:screenUV(e)}:null;
+  cv.setPointerCapture(e.pointerId);cv.classList.add('dragging');
+});
+cv.addEventListener('pointermove',e=>{
+  if(!dragging)return; const dx=e.clientX-lx, dy=e.clientY-ly; lx=e.clientX; ly=e.clientY;
+  if(btn===2){ panX+=dx; panY+=dy; target.x-=dx*0.006; target.y+=dy*0.006; }
+  else { thetaUser-=dx*0.35; phiAccum-=dy*0.35; }
+  applyCam();
+});
+function end(e){
+  if(clickCand&&clickCand.uv&&Math.hypot(e.clientX-clickCand.x,e.clientY-clickCand.y)<=14){
+    UI.click(clickCand.uv[0],clickCand.uv[1]);syncLightFX();
+  }
+  clickCand=null;dragging=false;cv.classList.remove('dragging');
+  try{cv.releasePointerCapture(e.pointerId);}catch(_){}
+}
+cv.addEventListener('pointerup',end); cv.addEventListener('pointercancel',end);
+cv.addEventListener('wheel',e=>{
+  const uv=screenUV(e);
+  if(uv&&UI.wheel(e.deltaY)){e.preventDefault();return;}
+  e.preventDefault();radius=Math.min(20,Math.max(4,radius*(e.deltaY>0?1.08:0.92)));applyCam();
+},{passive:false});
+
+document.getElementById('btnReset').onclick=()=>{thetaUser=28;phiAccum=62;radius=9.5;target.set(0,0,0);panX=panY=0;applyCam();};
+
+// ---------- 调试接口（不影响渲染） ----------
+window.__ex = {
+  set: v => { setExplode(v, true); },
+  get: () => ({t: explodeT, target: explodeTarget}),
+  cam: () => ({thetaUser: thetaUser, phiAccum: phiAccum, radius: radius,
+               target: target.toArray(), panX: panX, panY: panY}),
+  count: () => { let n = 0; scene.traverse(o => { if(o.isMesh) n++; }); return {meshes: n}; },
+  parts: () => innerParts.map(p => ({id: p.id, pos: p.grp.position.toArray()})),
+  shell: () => shellParts.map(s => ({key: s.key, pos: s.group.position.toArray()})),
+  // 穿模排查：合拢态必须返回 0
+  outliers: () => {
+    const bb = new THREE.Box3(), bad = [];
+    scene.traverse(o => {
+      if(!o.isMesh) return;
+      bb.setFromObject(o);
+      if(bb.max.y > 0.64 || bb.min.y < -0.70 || Math.abs(bb.max.x) > 2.02 || Math.abs(bb.max.z) > 1.58){
+        const chain = []; let n = o;
+        while(n && n !== scene){ chain.push(n.name || n.type); n = n.parent; }
+        bad.push({y:[+bb.min.y.toFixed(2), +bb.max.y.toFixed(2)],
+                  x:[+bb.min.x.toFixed(2), +bb.max.x.toFixed(2)],
+                  z:[+bb.min.z.toFixed(2), +bb.max.z.toFixed(2)],
+                  chain: chain.join(' < ')});
+      }
+    });
+    return bad;
+  }
+};
+
+let spin=false,raf;
+document.getElementById('btnSpin').onclick=e=>{spin=!spin;e.target.classList.toggle('on',spin);
+  if(spin){const loop=()=>{if(!spin)return;thetaUser+=0.4;applyCam();raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);}else cancelAnimationFrame(raf);};
+
+// 渲染循环
+function renderNow(){
+  const t=performance.now(), last=renderNow._last||0;
+  if(t-last<12)return;
+  renderNow._last=t;
+  try{renderer.render(scene,camera);}catch(_){}
+}
+let frameNo=0, hudT=0;
+const hudEl=document.getElementById('hud');
+const mirrorEl=document.getElementById('mirror');
+const mirrorCtx=mirrorEl?mirrorEl.getContext('2d'):null;
+// 右下角镜像：直接显示 UI 画布原图，用于区分「画布画错」还是「渲染没跟上」
+function syncMirror(){
+  if(!mirrorCtx||!window.__uiCanvasRef)return;
+  mirrorCtx.clearRect(0,0,800,250);
+  mirrorCtx.drawImage(window.__uiCanvasRef,0,0,800,250);
+}
+function tick(){
+  frameNo++;
+  // 脏标记兜底：确保上一帧画布改动一定在本帧渲染前提交给 GPU
+  if(screenDirty&&screenTexture){screenTexture.needsUpdate=true;screenDirty=false;}
+  renderer.render(scene,camera);
+  renderNow._last=performance.now();
+  if(frameNo%6===0)syncMirror();
+  if(hudEl&&(frameNo%10===0)){
+    let mapTag='?';
+    try{mapTag=(screen&&screen.material&&screen.material.map===screenTexture)?'ok':'BAD';}catch(_){}
+    hudEl.textContent=`page ${UI.S.page}  tex v${screenTexture?screenTexture.version:-1}  f${frameNo}  map:${mapTag}`;
+  }
+  requestAnimationFrame(tick); }
+addEventListener('keydown',e=>{if(e.key==='h'||e.key==='H'){hudEl&&hudEl.classList.toggle('hide');mirrorEl&&mirrorEl.classList.toggle('hide');}});
+syncLightFX();
+tick();
+document.getElementById('status').style.display='none';
+window.__ready=true;
+window.__set=(th,ph,r)=>{thetaUser=th;phiAccum=ph;if(r)radius=r;applyCam();};
+window.__state=()=>({thetaUser,phiAccum,targetX:target.x,targetY:target.y,radius});
+window.__reset=()=>{thetaUser=0;phiAccum=90;radius=9.5;target.set(0,0,0);applyCam();};
+window.__focus=(x,y,z,th,ph,r)=>{target.set(x,y,z);thetaUser=th;phiAccum=ph;if(r)radius=r;applyCam();};
+window.__uiState=()=>JSON.parse(JSON.stringify(UI.S));
+window.__uiDraw=()=>UI.draw();
+window.__screenPoint=(u,v)=>{scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const p=new THREE.Vector3((u-0.5)*2.24,(v-0.5)*0.74,0);screen.localToWorld(p);p.project(camera);const r=cv.getBoundingClientRect();return{x:r.left+(p.x+1)/2*r.width,y:r.top+(1-p.y)/2*r.height};};
+window.__screenClick=(px,py)=>{UI.click(px,py);syncLightFX();};
+window.__uiGoto=(page,sub)=>{UI.S.page=page;if(page==='settings'&&sub!==undefined)UI.S.sub.settings=sub;
+  if(page==='advanced'&&sub!==undefined)UI.S.sub.advanced=sub;UI.draw();UI.buildHot();
+  try{renderer.render(scene,camera);}catch(_){}try{syncMirror();}catch(_){}};
+window.__fx=()=>({beam:beamMat.opacity,light:portLight.intensity,led:UI.S.ledStatus,
+  level:UI.S.ledPowerLevel,pct:UI.S.ledPowerLevel*5,t:ledLevelT(),beamVisible:beam.visible});
+window.__probeUV=(x,y)=>screenUV({clientX:x,clientY:y});
+window.__probeWheel=(d)=>UI.wheel(d);
+window.__uiHit=(x,y)=>{const h=UI.hit(x,y);return h?h.id+':'+h.click:null;};
+window.__hot=()=>UI.getHot();
+window.__texVersion=()=>screenTexture?screenTexture.version:-1;
+
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+</script>
+</body>
+</html>

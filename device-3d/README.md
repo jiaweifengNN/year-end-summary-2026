@@ -108,8 +108,111 @@ for protocol schemes: http, data, chrome-extension, https.
 
 `viewer_render.html` 里挂了 `file-warning.js`：一旦检测到 `file://` 协议会直接弹提示页，不再让人对着黑屏猜。
 
-**改完 `viewer_render.html` 记得重新生成单文件版**：`python build_standalone.py`
-（单文件版是生成物，不要手改；`build_standalone.py` 会自动剔除 `file-warning.js`，否则单文件版自己也会误弹提示）
+**改完页面记得重新生成单文件版**：`python build_standalone.py`
+（可只打包单个页面：`python build_standalone.py render` / `python build_standalone.py explode`。
+单文件版是生成物，不要手改；脚本会自动剔除 `file-warning.js`，否则单文件版自己也会误弹提示）
+
+## 爆炸态查看器 `viewer_explode.html`（2026-11-20）
+
+打开方式同上，单文件版 `viewer_explode.standalone.html`（1.44MB，双击即开）。
+
+### 铁律：只做增量，绝不动外观和交互
+
+`viewer_explode.html` 是 `viewer_render.html` 的**副本**，只做了三件事：
+
+1. 机身几何按 6 个面切开（拆法见下）
+2. 原本挂在 `device` 上的零件归到对应板块的 Group
+3. 追加内部器件 + 爆炸驱动 + 一个滑块
+
+**相机控制（`thetaUser=28, phiAccum=62, radius=9.5` + 四向 360° 折叠球坐标）、灯光、材质、屏幕 UI、点击热区、滚轮翻子页、`btnReset` / `btnSpin` 全部原样保留。**
+
+### 机身拆分方案（关键）
+
+黄金版机身是**一个整体** `RoundedBoxGeometry(W, H, D, 6, 0.14)`。要能爆炸就得拆，但拆得不巧就会有缝、有圆角差异、外观就走样了。
+
+做法是**切分原始几何的三角形**，而不是重新拼 6 个盒子：
+
+```js
+function splitBodyGeometry(geo)   // 按三角形重心判定归属
+```
+
+| 板块 | 判定条件 | 爆炸方向 | 距离 |
+|---|---|---|---|
+| `lid` 上盖 | `gy >= H/2 - 0.115` | +Y | 2.05 |
+| `bottom` 底板 | `gy <= -H/2 + 0.070` | -Y | 0.95 |
+| `front` 前面板 | `gz >= D/2 - 0.062` | (0,-0.18,1) 归一化 | 1.30 |
+| `back` 后面板 | `gz <= -D/2 + 0.062` | (0,0.10,-1) 归一化 | 1.55 |
+| `left` 左侧板 | `gx <= -W/2 + 0.062` | -X | 1.60 |
+| `right` 右侧板 | `gx >= W/2 - 0.062` | +X | 1.60 |
+
+圆角过渡带里的三角形跨区，归给**距离最近**的那个面。
+6 块共用同一份原始几何的顶点数据，拼合后与 `RoundedBoxGeometry` **逐三角形一致** —— 所以合拢态是同材质、同圆角、零缝隙。
+
+材质只在 `explodeT > 0.001` 时才切 `DoubleSide`（炸开后要看内壁），合拢时保持 `FrontSide`，与黄金版渲染路径完全相同。
+
+### 外观零变化怎么证明的
+
+`pwtest/px_diff.js`：两页都隐藏所有 UI 面板 → 同视角同尺寸截图 → 逐像素比对。
+
+```
+1200×780 = 936000 像素
+diffPx = 0   maxD = 0   avgD = 0   →  差异 0.0000%
+```
+
+加内腔钣金之后再测，仍是 0。**这条必须每次改完都跑。**
+
+### 内部结构（8 个器件分区）
+
+坐标由嘉伟提供的内部俯视照片换算：**照片竖直方向 → 机身宽度 W，水平方向 → 前后深度 D，图片下方 = 前面板 = +Z**。
+内腔底面 `FLOOR = -H/2 + 0.070 = -0.505`、顶面 `CEIL = H/2 - 0.115 = 0.460`，所有器件底面贴合 `FLOOR`。
+
+| id | 器件 | 中心 (x, z) | 尺寸 宽×深 |
+|---|---|---|---|
+| `fan` | 散热风扇 + 风道（7 叶，绕 Y 轴转） | (-0.82, -0.31) | 1.24 × 1.00 |
+| `pipe` | 铜热管 ×4 + 铝鳍片 ×16 | (-1.53, -0.12) | 0.22 × 0.64 |
+| `psu` | 电源模组 | ( 0.56, -0.36) | 1.06 × 0.82 |
+| `mainboard` | 主控板 + 黑色鳍片散热器 | ( 1.47, -0.41) | 0.90 × 1.18 |
+| `ledboard` | LED 驱动功率板（12 电容 + 6 电感） | ( 0.95,  0.78) | 1.86 × 1.30 |
+| `engine` | 光源模组（合光引擎 + 准直筒） | (-1.26,  0.78) | 0.64 × 1.10 |
+| `laser` | 激光模组 + 驱动小板 | (-0.55,  1.02) | 0.34 × 0.45 |
+| `frontpcb` | 前面板内侧小板 | (-0.54,  1.36) | 1.28 × 0.24 |
+
+另有 `gInnerFloor` 内腔钣金（底板 + 四角立柱 + 前后横梁 + 加强筋，**固定不爆炸**）和 `gHarness` 三色线束（`explodeT ≥ 0.9` 时隐藏）。
+
+内部器件爆炸时是 `home + dir × dist × 0.55 × t` 再加 `+0.10t` 上浮，形成层次。
+
+### 操作
+
+- 底部橙色滑块拖动 0→100%，或点 `合拢 / 半拆 / 全拆`
+- 其余交互与黄金版完全一致
+- 调试接口：`window.__ex.set(1)` / `.get()` / `.cam()` / `.count()` / `.parts()` / `.shell()` / `.outliers()`
+
+### 已验证（2026-11-20）
+
+| 项 | 结果 |
+|---|---|
+| 合拢态 vs 黄金版逐像素（隐藏 UI） | **diffPx=0 / maxD=0 → 0.0000%** |
+| mesh 总数 | 363（黄金版 353 + 内腔钣金 10） |
+| 页面 runtime 报错 | 0 |
+| 左键环绕 | `thetaUser 28 → -21`，`phiAccum 62 → 83`，radius 不变 |
+| 右键平移 | target `[0,0,0] → [-0.48,0.36,0]`，theta/phi 不变 |
+| 滚轮缩放 | `radius 9.5 → 8.74` |
+| 复位 | 精确回到 `28 / 62 / 9.5 / [0,0,0]` |
+| 单文件版 `file://` | 363 mesh 正常渲染，零错误，无误弹警告 |
+| `viewer_render.html` | md5 始终 `d90ef66235b303aeb6ddd685c03923fa`，全程未被改动 |
+
+### 打包
+
+`build_standalone.py` 支持多页面：
+
+```bash
+python build_standalone.py            # 全部
+python build_standalone.py render     # 只打黄金版
+python build_standalone.py explode    # 只打爆炸态
+```
+
+两个页面都带 `ui_assets_embed.js`（图标包），所以 `PAGES` 里 `embed` 都是 `True`。
+
 
 ## 图片目录（2026-11-18 统一整理）
 
