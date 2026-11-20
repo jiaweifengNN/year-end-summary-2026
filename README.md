@@ -61,20 +61,6 @@
 
 ## 更新日志
 
-### 2026-11-20 14:15 — 新增爆炸态查看器 `viewer_explode.html`（光源主机内部结构）
-- **需求**：嘉伟 11-18 提出"把机器上盖打开，每一边铁皮爆炸开，看内部状态"；11-20 发来内部俯视照片
-- **朝向确认**：照片下方 = 前面板 = 模型 +Z；照片竖直方向 → 机身宽度 W（4.0），水平方向 → 前后深度 D（3.1）
-- **建模**：纯程序化，无贴图。外壳拆成 6 个独立 Group（上盖 / 底板 / 前后面板 / 左右侧板），各自沿法线爆炸，距离 0.95~2.05 错落
-- **内部 8 分区**（坐标由照片换算，全部贴合内腔底面 `FLOOR=-0.505`）：散热风扇+风道（圆形轴流风扇，扇叶绕 Y 轴转）、铜热管+铝鳍片、电源模组、主控板+散热片、LED 驱动功率板、光源模组（合光引擎）、激光模组+驱动板、前面板内侧小板
-- **屏幕**：前面板按 `viewer_render.html` 同尺寸（2.24×0.74 @ x=0.74）建模，贴程序化绘制的 IMX 主界面纹理（环形亮度盘 + 参数条 + 顶栏状态框），`emissiveMap` 自发光
-- **交互**：爆炸程度滑块 0→100% + `合拢/半拆/全拆` 三档 + 自动旋转；左键环绕 360°、右键平移、滚轮缩放；右侧器件清单可聚焦单个器件；`explodeT>0.18` 后 8 个器件 3D 标签逐帧投影浮现
-- **修掉的 3 个问题**：
-  1. 内部器件原本全悬在 `y=0`、离内腔底 0.5，改为逐件算 `y0` 贴底
-  2. 铜热管纺出的光纤束终点 `z=0.94`（世界 1.86）穿出前面板 → 收回到腔内
-  3. **顶盖纵向加强筋**长度 2.836 但中心偏到 0.63，`z` 冲到 2.05 穿出机箱 → 改为两侧各 3 段 0.90 长的对称短筋。**这个靠新增的 `window.__ex.outliers()` 才抓到**（遍历所有 mesh 检测超出包围盒 + 打印父级链）
-- **打包脚本升级**：`build_standalone.py` 支持多页面，`python build_standalone.py [all|render|explode]`，产物 `viewer_explode.standalone.html`（0.70MB）
-- **验证**：465 mesh / 0 runtime 错误 / 9 个标签零异常 / 合拢态 `outliers()` 返回 0 / 三态截图逐张肉眼核过 / 单文件版 `file://` 下正常渲染且无误弹警告 / `viewer_render.standalone.html` 回归 `ready=true`
-
 ### 2026-11-18 16:10 — 修复 `file://` 双击打开黑屏（新增单文件版）
 - **现象**：Edge 里双击 `viewer_render.html` 画面全黑，HTML 外壳和标题面板正常显示
 - **根因**：不是代码 bug。页面用 ES module + importmap 加载 `vendor/three.module.js`，而**浏览器禁止 `file://` 协议加载 ES module**（origin 为 `null`），报 `blocked by CORS policy: Cross origin requests are only supported for protocol schemes: http, data, chrome-extension, https`。结果 `THREE` 是 `undefined`，整个渲染逻辑从未启动
