@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光源主机 · 爆炸态解构</title>
+<style>
+  :root{
+    --bg0:#0a0c10; --bg1:#141922;
+    --fg:#eef2f7; --dim:#8b95a5;
+    --acc:#4fd1b4; --acc2:#69d8c6;
+    --line:rgba(255,255,255,.10);
+    --glass:rgba(20,25,34,.78);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg0);
+    font-family:"Source Han Sans CN","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--fg);-webkit-font-smoothing:antialiased}
+  #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+  #cv.drag{cursor:grabbing}
+
+  /* ---------- 顶部标题 ---------- */
+  #head{position:fixed;left:26px;top:22px;pointer-events:none;z-index:20}
+  #head h1{font-size:19px;font-weight:600;letter-spacing:.10em;color:#f4f8fc}
+  #head .sub{margin-top:6px;font-size:12px;letter-spacing:.05em;color:var(--dim)}
+  #head .bar{margin-top:10px;width:46px;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--acc),transparent)}
+
+  /* ---------- 右侧器件清单 ---------- */
+  #list{position:fixed;right:22px;top:22px;width:212px;z-index:20;
+    background:var(--glass);border:1px solid var(--line);border-radius:14px;
+    padding:14px 14px 10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 44px rgba(0,0,0,.45)}
+  #list .t{font-size:11px;letter-spacing:.16em;color:var(--dim);margin-bottom:10px}
+  #list .it{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:12.5px;
+    color:#cfd8e4;cursor:pointer;transition:color .18s,transform .18s}
+  #list .it:hover{color:#fff;transform:translateX(2px)}
+  #list .it i{width:7px;height:7px;border-radius:50%;background:var(--acc);
+    flex:0 0 auto;opacity:.55;transition:opacity .18s,box-shadow .18s}
+  #list .it.on i{opacity:1;box-shadow:0 0 0 3px rgba(79,209,180,.16)}
+  #list .it.on{color:#fff}
+
+  /* ---------- 底部控制条 ---------- */
+  #ctrl{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:20;
+    display:flex;align-items:center;gap:16px;padding:12px 18px;
+    background:var(--glass);border:1px solid var(--line);border-radius:16px;
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 18px 46px rgba(0,0,0,.5)}
+  #ctrl .lb{font-size:12px;color:var(--dim);letter-spacing:.06em;white-space:nowrap}
+  #ex{-webkit-appearance:none;appearance:none;width:250px;height:4px;border-radius:3px;
+    background:linear-gradient(90deg,var(--acc) 0%,var(--acc) var(--p,0%),#2b323d var(--p,0%),#2b323d 100%);
+    outline:none;cursor:pointer}
+  #ex::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+    background:#fff;border:2px solid var(--acc);box-shadow:0 0 0 4px rgba(79,209,180,.14);cursor:grab}
+  #ex::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;
+    border:2px solid var(--acc);cursor:grab}
+  #pct{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--acc);
+    min-width:38px;text-align:right;letter-spacing:.04em}
+  #ctrl .sep{width:1px;height:22px;background:var(--line)}
+  .btn{font-size:12.5px;padding:7px 13px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:#dfe7f0;cursor:pointer;
+    transition:background .18s,border-color .18s,color .18s;white-space:nowrap;
+    font-family:inherit}
+  .btn:hover{background:rgba(79,209,180,.14);border-color:rgba(79,209,180,.4);color:#fff}
+  .btn.on{background:rgba(79,209,180,.20);border-color:rgba(79,209,180,.55);color:#fff}
+
+  /* ---------- 3D 标签 ---------- */
+  #labels{position:fixed;inset:0;pointer-events:none;z-index:15}
+  .lb{position:absolute;left:0;top:0;white-space:nowrap;font-size:11px;
+    letter-spacing:.05em;color:#dfeaf4;padding:3px 9px;border-radius:20px;
+    background:rgba(12,16,22,.72);border:1px solid rgba(79,209,180,.34);
+    transition:opacity .22s;will-change:transform;opacity:0;
+    text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .lb::before{content:"";position:absolute;left:-4px;top:50%;width:5px;height:5px;
+    border-radius:50%;background:var(--acc);transform:translateY(-50%)}
+
+  /* ---------- 提示 ---------- */
+  #hint{position:fixed;left:26px;bottom:28px;font-size:11.5px;color:#5f6a79;
+    line-height:1.8;z-index:20;letter-spacing:.04em;pointer-events:none}
+  #hint b{color:#8e9aab;font-weight:500}
+
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:var(--bg0);z-index:60;font-size:13px;color:var(--dim);letter-spacing:.14em;
+    transition:opacity .5s}
+  #loading.gone{opacity:0;pointer-events:none}
+
+  @media (max-width:900px){
+    #list{display:none}
+    #ctrl{gap:10px;padding:10px 12px;bottom:16px}
+    #ex{width:130px}
+    #hint{display:none}
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js",
+    "three/addons/": "./vendor/"
+  }
+}
+</script>
+<script src="./file-warning.js"></script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="labels"></div>
+
+<div id="head">
+  <h1>光源主机 · 爆炸态解构</h1>
+  <div class="sub">Light Source Unit / Exploded View</div>
+  <div class="bar"></div>
+</div>
+
+<div id="list">
+  <div class="t">内 部 器 件</div>
+</div>
+
+<div id="ctrl">
+  <span class="lb">爆炸程度</span>
+  <input id="ex" type="range" min="0" max="100" value="0" step="1">
+  <span id="pct">0%</span>
+  <span class="sep"></span>
+  <button class="btn" id="b0">合拢</button>
+  <button class="btn" id="b50">半拆</button>
+  <button class="btn" id="b100">全拆</button>
+  <span class="sep"></span>
+  <button class="btn" id="bspin">自动旋转</button>
+</div>
+
+<div id="hint">
+  <b>左键拖动</b> 环绕旋转 ｜ <b>右键拖动</b> 平移 ｜ <b>滚轮</b> 缩放
+</div>
+
+<div id="loading">正 在 构 建 模 型 …</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
+
+/* ═══════════════════════════════════════════════════════════
+   0. 渲染基础设施
+   ═══════════════════════════════════════════════════════════ */
+const cv = document.getElementById('cv');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.20;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0c10);
+
+// 环境反射（RoomEnvironment 生成 PMREM，金属才有正确表现）
+const pmrem = new THREE.PMREMGenerator(renderer);
+pmrem.compileEquirectangularShader();
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+
+/* ---------- 灯光 ---------- */
+const hemi = new THREE.HemisphereLight(0xdfeaff, 0x1a1f27, 1.25);
+scene.add(hemi);
+
+const key = new THREE.DirectionalLight(0xffffff, 2.9);
+key.position.set(5.2, 8.0, 6.4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.near = 1;
+key.shadow.camera.far = 34;
+key.shadow.camera.left = -6.5;
+key.shadow.camera.right = 6.5;
+key.shadow.camera.top = 6.5;
+key.shadow.camera.bottom = -6.5;
+key.shadow.bias = -0.0007;
+key.shadow.normalBias = 0.022;
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0xbcd4ff, 1.15);
+fill.position.set(-7.0, 3.4, 4.2);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0x8fe6d2, 0.85);
+rim.position.set(-2.4, 2.2, -7.6);
+scene.add(rim);
+
+const under = new THREE.PointLight(0x4a7a9a, 0.55, 14, 2);
+under.position.set(0, -2.6, 1.2);
+scene.add(under);
+
+/* ---------- 地面 ---------- */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(70, 70),
+  new THREE.ShadowMaterial({color:0x000000, opacity:0.42})
+);
+ground.rotation.x = -Math.PI/2;
+ground.position.y = -1.9;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// 地面淡网格，增强空间感
+const grid = new THREE.GridHelper(26, 52, 0x2b3644, 0x1b232d);
+grid.position.y = -1.895;
+grid.material.transparent = true;
+grid.material.opacity = 0.42;
+scene.add(grid);
+
+/* ═══════════════════════════════════════════════════════════
+   1. 材质字典
+   ═══════════════════════════════════════════════════════════ */
+function std(o){ return new THREE.MeshStandardMaterial(o); }
+
+const M = {
+  // 外壳：白色哑光喷涂
+  shell:     std({color:0xeef0f3, metalness:0.18, roughness:0.46}),
+  shellIn:   std({color:0xd8dce2, metalness:0.24, roughness:0.55}),
+  shellEdge: std({color:0xc9cdd4, metalness:0.35, roughness:0.40}),
+  // 内部钣金 / 铝支架
+  alu:       std({color:0xb6bcc4, metalness:0.88, roughness:0.34}),
+  aluDark:   std({color:0x8e959e, metalness:0.85, roughness:0.42}),
+  steel:     std({color:0x9aa1a9, metalness:0.92, roughness:0.28}),
+  steelDark: std({color:0x5c626a, metalness:0.90, roughness:0.36}),
+  // 塑料 / 黑件
+  black:     std({color:0x24282d, metalness:0.10, roughness:0.62}),
+  blackSoft: std({color:0x1b1e22, metalness:0.06, roughness:0.78}),
+  heatsink:  std({color:0x2f3438, metalness:0.72, roughness:0.38}),
+  rubber:    std({color:0x14161a, metalness:0.02, roughness:0.94}),
+  floor:     std({color:0x4e545c, metalness:0.62, roughness:0.56}),
+  // 铜 / 金
+  copper:    std({color:0xb56b3c, metalness:1.00, roughness:0.28}),
+  copperDk:  std({color:0x8a4f2c, metalness:1.00, roughness:0.36}),
+  gold:      std({color:0xc9a63c, metalness:1.00, roughness:0.26}),
+  // PCB
+  pcb:       std({color:0x1e6b45, metalness:0.12, roughness:0.62}),
+  pcbDark:   std({color:0x14472e, metalness:0.12, roughness:0.66}),
+  // 电子元件
+  chip:      std({color:0x1c1f23, metalness:0.28, roughness:0.55}),
+  chipBody:  std({color:0x2a2e34, metalness:0.22, roughness:0.60}),
+  capTop:    std({color:0x9fa6ae, metalness:0.86, roughness:0.30}),
+  // 线束
+  wireRed:   std({color:0xb8382f, metalness:0.10, roughness:0.70}),
+  wireBlue:  std({color:0x2f5f9e, metalness:0.10, roughness:0.70}),
+  wireBlack: std({color:0x181a1d, metalness:0.10, roughness:0.72}),
+  wireWhite: std({color:0xd9dde2, metalness:0.10, roughness:0.70}),
+  // 屏幕
+  glass:     std({color:0x080a0d, metalness:0.42, roughness:0.12}),
+  glassLit:  std({color:0x0e2a30, metalness:0.30, roughness:0.16,
+                  emissive:0x0a4a44, emissiveIntensity:1.0}),
+};
+
+/* ═══════════════════════════════════════════════════════════
+   2. 尺寸常量（与 viewer_render.html 完全一致）
+   ═══════════════════════════════════════════════════════════ */
+const W = 4.00;    // 机身宽度（左右 X）
+const H = 1.15;    // 机身高度（上下 Y）
+const D = 3.10;    // 机身深度（前后 Z）
+const T = 0.062;   // 钣金厚度
+
+const LID_H = 0.115;   // 上盖厚
+const BOT_H = 0.070;   // 底板厚
+const SIDE_H = H - LID_H - BOT_H;              // 0.965
+const SIDE_Y = ((H/2 - LID_H) + (-H/2 + BOT_H)) / 2;  // -0.02
+const CAV_TOP = H/2 - LID_H;   //  0.460
+const CAV_BOT = -H/2 + BOT_H;  // -0.505
+
+const W_IN = W - T*2;   // 内腔宽 3.876
+const D_IN = D - T*2;   // 内腔深 2.976
+
+/* ═══════════════════════════════════════════════════════════
+   2.5 屏幕内容纹理（程序化绘制 IMX 主界面示意，1280×400 比例）
+   ═══════════════════════════════════════════════════════════ */
+function makeScreenTexture(){
+  const CW = 1024, CH = 320;
+  const c = document.createElement('canvas');
+  c.width = CW; c.height = CH;
+  const g = c.getContext('2d');
+
+  // 背景
+  const bg = g.createLinearGradient(0, 0, 0, CH);
+  bg.addColorStop(0, '#0f1d24');
+  bg.addColorStop(0.55, '#0a1419');
+  bg.addColorStop(1, '#060c10');
+  g.fillStyle = bg; g.fillRect(0, 0, CW, CH);
+
+  // 顶栏
+  g.fillStyle = 'rgba(105,216,198,0.09)';
+  g.fillRect(0, 0, CW, 66);
+  g.fillStyle = 'rgba(105,216,198,0.30)';
+  g.fillRect(0, 65, CW, 1);
+
+  // 菜单图标（三道杠）
+  g.fillStyle = '#69d8c6';
+  for(let i = 0; i < 3; i++) g.fillRect(14, 22 + i*9, 28, 4);
+
+  // 标题
+  g.fillStyle = '#8ce8d6';
+  g.font = '500 20px "Microsoft YaHei",sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('SYSTEM', CW/2, 34);
+
+  // 右侧状态框
+  g.strokeStyle = 'rgba(105,216,198,0.45)';
+  g.lineWidth = 1.4;
+  g.strokeRect(812, 18, 88, 30);
+  g.strokeRect(908, 18, 100, 30);
+  g.fillStyle = '#c9e4de';
+  g.font = '400 13px "Microsoft YaHei",sans-serif';
+  g.fillText('FIBER', 856, 34);
+  g.fillText('HOST', 958, 34);
+  // 状态圆点
+  g.fillStyle = '#4fd1b4';
+  g.beginPath(); g.arc(824, 33, 4, 0, 6.284); g.fill();
+  g.beginPath(); g.arc(920, 33, 4, 0, 6.284); g.fill();
+
+  // 中部：环形亮度刻度盘
+  const cx0 = 330, cy0 = 190, r0 = 86;
+  g.strokeStyle = 'rgba(105,216,198,0.16)';
+  g.lineWidth = 12;
+  g.beginPath(); g.arc(cx0, cy0, r0, 0, 6.284); g.stroke();
+  const arc = g.createLinearGradient(cx0 - r0, cy0, cx0 + r0, cy0);
+  arc.addColorStop(0, '#2fbfa5'); arc.addColorStop(1, '#69d8c6');
+  g.strokeStyle = arc; g.lineWidth = 12; g.lineCap = 'round';
+  g.beginPath(); g.arc(cx0, cy0, r0, -Math.PI*0.78, -Math.PI*0.24); g.stroke();
+  g.fillStyle = '#ffffff';
+  g.font = '600 46px "Microsoft YaHei",sans-serif';
+  g.fillText('65', cx0, cy0 - 4);
+  g.fillStyle = '#6f8d92';
+  g.font = '400 15px "Microsoft YaHei",sans-serif';
+  g.fillText('LEVEL', cx0, cy0 + 34);
+
+  // 右侧：三行参数条
+  const bars = [
+    {y: 108, w: 210, lab: 'WHITE'},
+    {y: 168, w: 160, lab: 'LASER'},
+    {y: 228, w: 118, lab: 'STANDBY'}
+  ];
+  for(const b of bars){
+    g.fillStyle = '#6f8d92';
+    g.font = '400 13px "Microsoft YaHei",sans-serif';
+    g.textAlign = 'left';
+    g.fillText(b.lab, 520, b.y - 16);
+    g.fillStyle = 'rgba(255,255,255,0.08)';
+    g.fillRect(520, b.y, 300, 10);
+    const lg = g.createLinearGradient(520, 0, 520 + b.w, 0);
+    lg.addColorStop(0, '#2fbfa5'); lg.addColorStop(1, '#7ce7d2');
+    g.fillStyle = lg;
+    g.fillRect(520, b.y, b.w, 10);
+    g.fillStyle = '#dfeef0';
+    g.font = '500 14px "Microsoft YaHei",sans-serif';
+    g.fillText(Math.round(b.w/3) + '%', 836, b.y + 6);
+  }
+
+  // 底部状态条
+  g.fillStyle = 'rgba(255,255,255,0.05)';
+  g.fillRect(0, CH - 30, CW, 30);
+  g.fillStyle = '#5c7c82';
+  g.font = '400 12px "Microsoft YaHei",sans-serif';
+  g.textAlign = 'left';
+  g.fillText('READY', 22, CH - 15);
+  g.textAlign = 'right';
+  g.fillText('IMX-DLDB  V1.0', CW - 22, CH - 15);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+const SCREEN_TEX = makeScreenTexture();
+const matScreen = std({
+  color: 0xffffff, map: SCREEN_TEX,
+  emissive: 0xffffff, emissiveMap: SCREEN_TEX, emissiveIntensity: 0.90,
+  metalness: 0.0, roughness: 0.18
+});
+
+/* ═══════════════════════════════════════════════════════════
+   3. 建模辅助
+   ═══════════════════════════════════════════════════════════ */
+function mk(geo, mat, x=0, y=0, z=0){
+  const m = new THREE.Mesh(geo, mat);
+  m.position.set(x, y, z);
+  m.castShadow = true;
+  m.receiveShadow = true;
+  return m;
+}
+function box(w, h, d, mat, x=0, y=0, z=0){
+  return mk(new THREE.BoxGeometry(w, h, d), mat, x, y, z);
+}
+function rbox(w, h, d, r, mat, x=0, y=0, z=0){
+  return mk(new RoundedBoxGeometry(w, h, d, 3, r), mat, x, y, z);
+}
+function cyl(rt, rb, h, seg, mat, x=0, y=0, z=0){
+  return mk(new THREE.CylinderGeometry(rt, rb, h, seg), mat, x, y, z);
+}
+// 排针 / 排线：两点之间的细管
+const _vA = new THREE.Vector3(), _vB = new THREE.Vector3();
+function wire(p1, p2, r, mat, seg=3){
+  _vA.set(p1[0], p1[1], p1[2]);
+  _vB.set(p2[0], p2[1], p2[2]);
+  const dir = new THREE.Vector3().subVectors(_vB, _vA);
+  const len = dir.length();
+  const m = mk(new THREE.CylinderGeometry(r, r, len, 6, 1), mat);
+  m.position.copy(_vA).addScaledVector(dir, 0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.normalize());
+  return m;
+}
+// 弯曲管线（铜热管 / 线束）
+function tube(points, r, mat, seg=64){
+  const curve = new THREE.CatmullRomCurve3(
+    points.map(p => new THREE.Vector3(p[0], p[1], p[2]))
+  );
+  return mk(new THREE.TubeGeometry(curve, seg, r, 8, false), mat);
+}
+// 散热鳍片阵列
+function finStack(w, h, d, count, mat, axis='x'){
+  const g = new THREE.Group();
+  const pitch = (axis === 'x' ? w : d) / count;
+  const thick = pitch * 0.42;
+  for(let i = 0; i < count; i++){
+    const off = -((count-1)/2) * pitch + i * pitch;
+    if(axis === 'x'){
+      g.add(box(thick, h, d, mat, off, 0, 0));
+    }else{
+      g.add(box(w, h, thick, mat, 0, 0, off));
+    }
+  }
+  return g;
+}
+// 圆形通风格栅（同心环 + 辐条，避免放射状"蜘蛛网"感）
+function roundGrille(rOut, rIn, count, mat){
+  const g = new THREE.Group();
+  const rings = 3;
+  for(let k = 0; k < rings; k++){
+    const r = rOut * (1 - k * 0.31);
+    if(r <= 0.03) break;
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r, 0.009, 5, 40), mat);
+    t.rotation.x = Math.PI/2;
+    g.add(t);
+  }
+  const spokes = 6;
+  for(let i = 0; i < spokes; i++){
+    const a = (i/spokes) * Math.PI * 2;
+    const bar = box(rOut*2, 0.008, 0.012, mat, 0, 0, 0);
+    bar.rotation.y = a;
+    g.add(bar);
+  }
+  return g;
+}
+// 长条格栅
+function slotGrille(w, h, count, mat, vertical=false){
+  const g = new THREE.Group();
+  for(let i = 0; i < count; i++){
+    if(vertical){
+      const pitch = w / count;
+      g.add(box(pitch*0.46, h, 0.012, mat, -w/2 + pitch*(i+0.5), 0, 0));
+    }else{
+      const pitch = h / count;
+      g.add(box(w, pitch*0.46, 0.012, mat, 0, -h/2 + pitch*(i+0.5), 0));
+    }
+  }
+  return g;
+}
+// PCB 上的贴片元件散布
+function chipField(w, d, count, seed){
+  const g = new THREE.Group();
+  let s = seed || 1;
+  const rnd = () => { s = (s*1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  for(let i = 0; i < count; i++){
+    const cw = 0.022 + rnd()*0.055;
+    const cd = 0.018 + rnd()*0.050;
+    const ch = 0.008 + rnd()*0.020;
+    const x = (rnd()-0.5) * (w-0.10);
+    const z = (rnd()-0.5) * (d-0.10);
+    g.add(box(cw, ch, cd, rnd() > 0.55 ? M.chip : M.chipBody, x, ch/2, z));
+  }
+  return g;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   4. 外壳六大板块（可爆炸）
+   ═══════════════════════════════════════════════════════════ */
+const device = new THREE.Group();
+scene.add(device);
+
+const shellParts = [];   // {grp, base:Vector3, dir:Vector3, dist:number}
+
+function addShell(grp, base, dir, dist){
+  grp.position.copy(base);
+  if(!grp.name) grp.name = 'shell';
+  device.add(grp);
+  shellParts.push({grp, base: base.clone(), dir: dir.clone().normalize(), dist});
+}
+
+/* ---------- 4.1 上盖 ---------- */
+const gLid = new THREE.Group();
+{
+  // 顶壳（白漆，圆角）
+  const top = rbox(W, LID_H, D, 0.030, M.shell, 0, 0, 0);
+  gLid.add(top);
+  // 内侧衬板
+  gLid.add(box(W_IN - 0.04, 0.014, D_IN - 0.04, M.shellIn, 0, -LID_H/2 + 0.010, 0));
+  // 内部加强筋
+  gLid.add(box(W_IN - 0.10, 0.020, 0.028, M.shellEdge, 0, -LID_H/2 + 0.020, -0.62));
+  gLid.add(box(W_IN - 0.10, 0.020, 0.028, M.shellEdge, 0, -LID_H/2 + 0.020,  0.62));
+  gLid.add(box(W_IN - 0.10, 0.020, 0.028, M.shellEdge, 0, -LID_H/2 + 0.020,  0.00));
+  // 内侧加强筋（纵向，长度受 D_IN 约束，不得超出顶盖）
+  for(const x of [-0.95, 0.95]){
+    for(const z of [-0.95, 0.0, 0.95]){
+      gLid.add(box(0.030, 0.026, 0.90, M.shellEdge, x, -LID_H/2 + 0.022, z));
+    }
+  }
+  // 内侧屏蔽/接地弹片
+  for(const x of [-1.55, 1.55]){
+    const sp = box(0.055, 0.030, 0.28, M.copper, x, -LID_H/2 + 0.026, -0.35);
+    gLid.add(sp);
+  }
+  // 内衬泡棉条（防尘/减震）
+  for(const z of [-0.86, 0.86]){
+    gLid.add(box(W_IN - 0.16, 0.016, 0.045, M.rubber, 0, -LID_H/2 + 0.024, z));
+  }
+  // 顶面 logo 铭牌
+  gLid.add(box(0.86, 0.006, 0.10, M.aluDark, 0, LID_H/2 + 0.001, -0.72));
+  gLid.add(box(0.52, 0.006, 0.06, M.alu, 0, LID_H/2 + 0.002, -0.72));
+  // 顶盖固定螺丝
+  const sx = [-1.72, 1.72], sz = [-1.34, 1.34];
+  for(const x of sx) for(const z of sz){
+    const sc = cyl(0.026, 0.026, 0.014, 12, M.steel, x, LID_H/2 + 0.004, z);
+    gLid.add(sc);
+  }
+}
+addShell(gLid, new THREE.Vector3(0, H/2 - LID_H/2, 0), new THREE.Vector3(0, 1, 0), 2.05);
+
+/* ---------- 4.2 底板 ---------- */
+const gBottom = new THREE.Group();
+{
+  gBottom.add(rbox(W, BOT_H, D, 0.022, M.shell, 0, 0, 0));
+  // 内腔底板（深灰钣金）
+  gBottom.add(box(W_IN - 0.02, 0.012, D_IN - 0.02, M.aluDark, 0, BOT_H/2 - 0.008, 0));
+  // 底板加强筋
+  for(let i = -1; i <= 1; i++){
+    gBottom.add(box(W_IN - 0.20, 0.016, 0.030, M.shellEdge, 0, BOT_H/2 - 0.018, i*0.95));
+  }
+  // 四个脚垫
+  const px = [-1.62, 1.62], pz = [-1.20, 1.20];
+  for(const x of px) for(const z of pz){
+    const f = cyl(0.085, 0.075, 0.052, 16, M.rubber, x, -BOT_H/2 - 0.020, z);
+    gBottom.add(f);
+  }
+}
+addShell(gBottom, new THREE.Vector3(0, -H/2 + BOT_H/2, 0), new THREE.Vector3(0, -1, 0), 0.95);
+
+/* ---------- 4.3 前面板（屏幕 + 导光束输出口） ---------- */
+const gFront = new THREE.Group();
+{
+  const fz = T/2;
+  // 面板本体
+  gFront.add(rbox(W, SIDE_H, T, 0.020, M.shell, 0, 0, 0));
+  // 内侧面
+  gFront.add(box(W_IN - 0.02, SIDE_H - 0.05, 0.010, M.shellIn, 0, 0, -T/2 + 0.004));
+
+  // ── 显示屏（右侧大屏，viewer_render: 2.24×0.74, x=0.74, y=-0.02）
+  const SW = 2.24, SH = 0.74, SX = 0.74, SY = -0.02;
+  // 屏幕外框（黑）
+  gFront.add(rbox(SW + 0.10, SH + 0.10, 0.026, 0.012, M.black, SX, SY, fz + 0.006));
+  // 玻璃面（贴 IMX 界面纹理）
+  gFront.add(box(SW, SH, 0.006, matScreen, SX, SY, fz + 0.021));
+
+  // ── 导光束输出口（左侧）
+  const PX = -1.22, PY = 0.01;
+  // 沉台
+  const seat = cyl(0.215, 0.215, 0.030, 32, M.aluDark, PX, PY, fz + 0.008);
+  seat.rotation.x = Math.PI/2;
+  gFront.add(seat);
+  // 金属接口环
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.150, 0.030, 12, 40), M.steel);
+  ring.position.set(PX, PY, fz + 0.024);
+  gFront.add(ring);
+  // 内孔
+  const hole = cyl(0.128, 0.128, 0.030, 32, M.blackSoft, PX, PY, fz + 0.016);
+  hole.rotation.x = Math.PI/2;
+  gFront.add(hole);
+  // 芯体（发光的出光面）
+  const core = cyl(0.085, 0.085, 0.012, 32, M.copper, PX, PY, fz + 0.028);
+  core.rotation.x = Math.PI/2;
+  gFront.add(core);
+  // 锁定螺环
+  const lockRing = new THREE.Mesh(new THREE.TorusGeometry(0.190, 0.016, 10, 32), M.alu);
+  lockRing.position.set(PX, PY, fz + 0.020);
+  gFront.add(lockRing);
+
+  // ── 电源按键 + 指示灯
+  const btn = cyl(0.075, 0.075, 0.026, 24, M.steelDark, -1.68, -0.30, fz + 0.014);
+  btn.rotation.x = Math.PI/2;
+  gFront.add(btn);
+  const led = cyl(0.024, 0.024, 0.010, 16, M.glassLit, -1.50, -0.30, fz + 0.014);
+  led.rotation.x = Math.PI/2;
+  gFront.add(led);
+
+  // ── 底部铭牌
+  gFront.add(box(0.62, 0.075, 0.006, M.aluDark, -1.55, -0.34, fz + 0.008));
+}
+addShell(gFront, new THREE.Vector3(0, SIDE_Y, D/2 - T/2), new THREE.Vector3(0, 0, 1), 1.72);
+
+/* ---------- 4.4 后面板（接口 / 格栅 / 电源） ---------- */
+const gBack = new THREE.Group();
+{
+  const bz = -T/2;
+  gBack.add(rbox(W, SIDE_H, T, 0.020, M.shell, 0, 0, 0));
+  gBack.add(box(W_IN - 0.02, SIDE_H - 0.05, 0.010, M.shellIn, 0, 0, T/2 - 0.004));
+
+  // ── 接口面板（x = 1.28，宽 1.05）
+  const IPX = 1.28, IPW = 1.05;
+  gBack.add(rbox(IPW, 0.44, 0.020, 0.008, M.aluDark, IPX, 0.06, bz - 0.010));
+  // 网口 RJ45 ×1
+  gBack.add(box(0.155, 0.125, 0.030, M.steel, IPX + 0.36, 0.10, bz - 0.022));
+  gBack.add(box(0.115, 0.085, 0.014, M.blackSoft, IPX + 0.36, 0.10, bz - 0.034));
+  // USB ×2
+  for(let i = 0; i < 2; i++){
+    gBack.add(box(0.115, 0.058, 0.026, M.steel, IPX + 0.10, 0.16 - i*0.095, bz - 0.022));
+    gBack.add(box(0.092, 0.036, 0.012, M.blackSoft, IPX + 0.10, 0.16 - i*0.095, bz - 0.032));
+  }
+  // HDMI
+  gBack.add(box(0.135, 0.052, 0.024, M.steel, IPX + 0.10, -0.10, bz - 0.022));
+  // 串口 DB9
+  gBack.add(box(0.150, 0.100, 0.030, M.steelDark, IPX + 0.36, -0.10, bz - 0.022));
+  gBack.add(box(0.105, 0.062, 0.014, M.blackSoft, IPX + 0.36, -0.10, bz - 0.032));
+
+  // ── 接地螺柱（x = 0.70）
+  const gnd = cyl(0.048, 0.048, 0.070, 16, M.copper, 0.70, -0.10, bz - 0.036);
+  gnd.rotation.x = Math.PI/2;
+  gBack.add(gnd);
+  const gndNut = cyl(0.072, 0.072, 0.024, 6, M.steel, 0.70, -0.10, bz - 0.014);
+  gndNut.rotation.x = Math.PI/2;
+  gBack.add(gndNut);
+
+  // ── 散热格栅（x = -0.35，宽 2.0）
+  const GRX = -0.35, GRW = 2.00;
+  gBack.add(box(GRW, 0.34, 0.014, M.blackSoft, GRX, 0.10, bz - 0.008));
+  const gr = slotGrille(GRW - 0.06, 0.30, 14, M.black, true);
+  gr.position.set(GRX, 0.10, bz - 0.018);
+  gBack.add(gr);
+  // 格栅背衬（深色，透出内部）
+  gBack.add(box(GRW - 0.04, 0.32, 0.006, M.rubber, GRX, 0.10, bz + 0.008));
+
+  // ── 电源插座（x = -1.70，宽 0.50）
+  const PUX = -1.70;
+  gBack.add(rbox(0.50, 0.40, 0.018, 0.008, M.aluDark, PUX, -0.06, bz - 0.010));
+  // IEC 品字插座
+  gBack.add(rbox(0.235, 0.160, 0.034, 0.012, M.blackSoft, PUX, -0.06, bz - 0.028));
+  gBack.add(box(0.150, 0.100, 0.012, M.steelDark, PUX, -0.06, bz - 0.046));
+  // 保险丝座
+  const fuse = cyl(0.045, 0.045, 0.048, 16, M.blackSoft, PUX - 0.16, 0.10, bz - 0.030);
+  fuse.rotation.x = Math.PI/2;
+  gBack.add(fuse);
+  // 电源开关
+  gBack.add(rbox(0.075, 0.070, 0.040, 0.010, M.steelDark, PUX + 0.16, 0.10, bz - 0.030));
+
+  // ── 后部风扇网孔（内部风扇对应位置）
+  const bg = roundGrille(0.36, 0.06, 22, M.blackSoft);
+  bg.position.set(-0.95, 0.02, bz + 0.005);
+  gBack.add(bg);
+}
+addShell(gBack, new THREE.Vector3(0, SIDE_Y, -D/2 + T/2), new THREE.Vector3(0, 0, -1), 1.72);
+
+/* ---------- 4.5 / 4.6 左右侧板 ---------- */
+function makeSide(sign){
+  const g = new THREE.Group();
+  g.add(rbox(T, SIDE_H, D, 0.018, M.shell, 0, 0, 0));
+  g.add(box(0.010, SIDE_H - 0.05, D_IN - 0.02, M.shellIn, -sign*(T/2 - 0.004), 0, 0));
+
+  // 侧面散热格栅（前后各一组）
+  for(const zc of [-0.72, 0.72]){
+    const gw = 0.86, gh = 0.42;
+    g.add(box(0.012, gh, gw, M.blackSoft, sign*(T/2 + 0.002), 0.075, zc));
+    const sg = slotGrille(gw - 0.05, gh - 0.05, 11, M.black, true);
+    sg.rotation.y = Math.PI/2;
+    sg.position.set(sign*(T/2 + 0.010), 0.075, zc);
+    g.add(sg);
+  }
+  // 侧板固定螺丝
+  for(const z of [-1.36, 1.36]){
+    for(const y of [0.34, -0.36]){
+      const sc = cyl(0.025, 0.025, 0.012, 12, M.steel, sign*(T/2 + 0.005), y, z);
+      sc.rotation.z = Math.PI/2;
+      g.add(sc);
+    }
+  }
+  return g;
+}
+addShell(makeSide(-1), new THREE.Vector3(-W/2 + T/2, SIDE_Y, 0), new THREE.Vector3(-1, 0, 0), 1.60);
+addShell(makeSide( 1), new THREE.Vector3( W/2 - T/2, SIDE_Y, 0), new THREE.Vector3( 1, 0, 0), 1.60);
+
+/* ---------- 4.7 内部钣金框架（不爆炸，作为内腔骨架） ---------- */
+const frame = new THREE.Group();
+{
+  // 底板（内腔底面）
+  frame.add(box(W_IN, 0.016, D_IN, M.floor, 0, CAV_BOT + 0.008, 0));
+  // 前后横梁
+  frame.add(box(W_IN, 0.055, 0.050, M.alu, 0, CAV_TOP - 0.028, D_IN/2 - 0.025));
+  frame.add(box(W_IN, 0.055, 0.050, M.alu, 0, CAV_TOP - 0.028, -D_IN/2 + 0.025));
+  // 四角立柱
+  const cx = W_IN/2 - 0.030, cz = D_IN/2 - 0.030;
+  for(const x of [-cx, cx]) for(const z of [-cz, cz]){
+    frame.add(box(0.042, SIDE_H - 0.10, 0.042, M.alu, x, SIDE_Y, z));
+  }
+  // 底部走线槽（替代整片隔断，避免遮挡视线）
+  frame.add(box(W_IN - 0.30, 0.026, 0.060, M.blackSoft, 0, CAV_BOT + 0.030, D_IN/2 - 0.14));
+  // 左右两侧的窄导轨
+  frame.add(box(0.026, 0.070, D_IN - 0.20, M.alu, -W_IN/2 + 0.014, CAV_BOT + 0.035, 0));
+  frame.add(box(0.026, 0.070, D_IN - 0.20, M.alu,  W_IN/2 - 0.014, CAV_BOT + 0.035, 0));
+}
+device.add(frame);
+
+/* ═══════════════════════════════════════════════════════════
+   5. 内部器件（8 个分区，坐标由内部俯视照片换算）
+   ═══════════════════════════════════════════════════════════ */
+const parts = [];      // {id, name, grp, base:Vector3, dir:Vector3, dist, labelY}
+const PARTS_META = []; // 给右侧清单用
+
+function addPart(id, name, grp, cx, cz, y0, dir, dist, labelY){
+  grp.name = id;
+  grp.position.set(cx, y0, cz);
+  device.add(grp);
+  const item = {
+    id, name, grp,
+    base: new THREE.Vector3(cx, y0, cz),
+    dir: dir.clone().normalize(),
+    dist, labelY: labelY === undefined ? 0.30 : labelY
+  };
+  parts.push(item);
+  PARTS_META.push({id, name});
+  return item;
+}
+
+// 内腔底面高度（所有器件贴此面安装）
+const FLOOR = CAV_BOT;
+
+/* ---------- 5.1 散热风扇 + 风道 ---------- */
+const gFan = new THREE.Group();
+{
+  const FW = 1.24, FD = 1.00;
+  // 风道外框（只做四边框，中间留空让风扇露出）
+  const wallT = 0.055, wallH = 0.17;
+  gFan.add(box(FW, wallH, wallT, M.blackSoft, 0, wallH/2, -FD/2 + wallT/2));
+  gFan.add(box(FW, wallH, wallT, M.blackSoft, 0, wallH/2,  FD/2 - wallT/2));
+  gFan.add(box(wallT, wallH, FD - wallT*2, M.blackSoft, -FW/2 + wallT/2, wallH/2, 0));
+  gFan.add(box(wallT, wallH, FD - wallT*2, M.blackSoft,  FW/2 - wallT/2, wallH/2, 0));
+  // 风道底板
+  gFan.add(box(FW, 0.016, FD, M.blackSoft, 0, 0.008, 0));
+
+  // 轴流风扇（轴朝 Y，俯视为明显圆形）
+  const fanR = 0.435;
+  const hub = new THREE.Group();
+  hub.position.set(0, 0.075, 0);
+
+  // 外框圆环
+  const outer = new THREE.Mesh(new THREE.TorusGeometry(fanR, 0.032, 10, 52), M.chipBody);
+  outer.rotation.x = Math.PI/2;
+  outer.castShadow = true;
+  hub.add(outer);
+  // 内框圆环
+  const inner = new THREE.Mesh(new THREE.TorusGeometry(fanR*0.94, 0.012, 8, 44), M.rubber);
+  inner.rotation.x = Math.PI/2;
+  hub.add(inner);
+  // 电机轮毂
+  hub.add(cyl(fanR*0.23, fanR*0.23, 0.085, 24, M.chipBody, 0, 0.006, 0));
+  hub.add(cyl(fanR*0.15, fanR*0.15, 0.012, 20, M.aluDark, 0, 0.052, 0));
+  // 七片扇叶（绕 Y 轴旋转）
+  const blades = new THREE.Group();
+  for(let i = 0; i < 7; i++){
+    const a = (i/7) * Math.PI * 2;
+    const bl = box(fanR*0.80, 0.014, fanR*0.40, M.chipBody, 0, 0, 0);
+    bl.position.set(Math.cos(a)*fanR*0.52, 0.008, Math.sin(a)*fanR*0.52);
+    bl.rotation.y = -a;
+    bl.rotation.x = 0.26;
+    blades.add(bl);
+  }
+  hub.add(blades);
+  gFan.add(hub);
+  gFan.userData.blades = blades;
+
+  // 风扇四角固定螺钉
+  for(const x of [-FW/2 + 0.09, FW/2 - 0.09]){
+    for(const z of [-FD/2 + 0.09, FD/2 - 0.09]){
+      gFan.add(cyl(0.022, 0.022, wallH + 0.02, 10, M.steel, x, wallH/2 + 0.01, z));
+    }
+  }
+  // 顶部导风圈（示意风道出口）
+  const hood = new THREE.Mesh(new THREE.TorusGeometry(fanR*1.02, 0.018, 8, 44), M.blackSoft);
+  hood.rotation.x = Math.PI/2;
+  hood.position.y = wallH;
+  gFan.add(hood);
+}
+addPart('fan', '散热风扇 + 风道', gFan, -0.82, -0.31, FLOOR + 0.005, new THREE.Vector3(-0.6, 1, -0.6), 0.34, 0.42);
+
+/* ---------- 5.2 铜热管 + 铝鳍片 ---------- */
+const gPipe = new THREE.Group();
+{
+  // 铜热管 × 4（沿 Z 向弯曲，贴着左侧）
+  for(let i = 0; i < 4; i++){
+    const x0 = -0.075 + i*0.050;
+    const pts = [
+      [x0, 0.02, -0.36],
+      [x0, 0.14, -0.10],
+      [x0, 0.20,  0.14],
+      [x0, 0.10,  0.30],
+      [x0, -0.02, 0.38]
+    ];
+    gPipe.add(tube(pts, 0.017, M.copper, 40));
+  }
+  // 铝鳍片组
+  const fins = finStack(0.20, 0.30, 0.62, 16, M.alu, 'z');
+  fins.position.set(0, 0.10, 0.02);
+  gPipe.add(fins);
+  // 上下压板
+  gPipe.add(box(0.22, 0.014, 0.64, M.aluDark, 0, 0.26, 0.02));
+  gPipe.add(box(0.22, 0.014, 0.64, M.aluDark, 0, -0.06, 0.02));
+  // 热管根部铜块
+  gPipe.add(box(0.20, 0.10, 0.16, M.copperDk, 0, 0.02, -0.38));
+}
+addPart('pipe', '铜热管 + 铝鳍片', gPipe, -1.53, -0.12, FLOOR + 0.07, new THREE.Vector3(-1, 0.7, 0), 0.26, 0.40);
+
+/* ---------- 5.3 电源模组 ---------- */
+const gPsu = new THREE.Group();
+{
+  const PW = 1.06, PD = 0.82, PH = 0.32;
+  // 黑色电源盒体
+  gPsu.add(rbox(PW, PH, PD, 0.015, M.blackSoft, 0, 0.16, 0));
+  // 顶部铭牌
+  gPsu.add(box(PW*0.62, 0.006, PD*0.44, M.aluDark, 0, 0.16 + PH/2 + 0.002, 0.02));
+  gPsu.add(box(PW*0.44, 0.005, PD*0.20, M.alu, 0, 0.16 + PH/2 + 0.004, 0.02));
+  // 侧面散热孔
+  const pv = slotGrille(PD*0.66, 0.16, 10, M.black, true);
+  pv.rotation.y = Math.PI/2;
+  pv.position.set(PW/2 + 0.002, 0.16, 0);
+  gPsu.add(pv);
+  // 高压滤波电容 ×2
+  for(let i = 0; i < 2; i++){
+    gPsu.add(cyl(0.062, 0.062, 0.14, 20, M.chipBody, -0.30 + i*0.16, 0.16 + PH/2 + 0.075, -0.22));
+    gPsu.add(cyl(0.060, 0.060, 0.008, 20, M.alu, -0.30 + i*0.16, 0.16 + PH/2 + 0.148, -0.22));
+  }
+  // 输出接线端子
+  const term = box(0.30, 0.070, 0.075, M.aluDark, 0.28, 0.16, PD/2 + 0.032);
+  gPsu.add(term);
+  for(let i = 0; i < 4; i++){
+    gPsu.add(cyl(0.014, 0.014, 0.030, 10, M.steel, 0.16 + i*0.075, 0.16 + 0.040, PD/2 + 0.032));
+  }
+  // 输出线束
+  gPsu.add(wire([0.16, 0.19, PD/2 + 0.05], [0.10, 0.30, PD/2 + 0.22], 0.011, M.wireRed));
+  gPsu.add(wire([0.24, 0.19, PD/2 + 0.05], [0.22, 0.28, PD/2 + 0.24], 0.011, M.wireBlack));
+  gPsu.add(wire([0.32, 0.19, PD/2 + 0.05], [0.34, 0.26, PD/2 + 0.26], 0.011, M.wireBlue));
+  // 底部绝缘垫
+  gPsu.add(box(PW*0.94, 0.014, PD*0.94, M.rubber, 0, 0.007, 0));
+}
+addPart('psu', '电源模组', gPsu, 0.56, -0.36, FLOOR + 0.01, new THREE.Vector3(0.4, 1, -0.5), 0.30, 0.46);
+
+/* ---------- 5.4 主控板 + 散热片 ---------- */
+const gMain = new THREE.Group();
+{
+  const BW = 0.90, BD = 1.18;
+  // 绿色 PCB
+  gMain.add(box(BW, 0.026, BD, M.pcb, 0, 0.048, 0));
+  // PCB 底面走线示意
+  gMain.add(box(BW - 0.06, 0.004, BD - 0.06, M.pcbDark, 0, 0.033, 0));
+  // 主芯片 + 黑色散热片（大）
+  gMain.add(box(0.28, 0.030, 0.30, M.chip, 0.02, 0.076, -0.06));
+  const hs = finStack(0.30, 0.115, 0.32, 11, M.heatsink, 'x');
+  hs.position.set(0.02, 0.150, -0.06);
+  gMain.add(hs);
+  gMain.add(box(0.34, 0.014, 0.36, M.heatsink, 0.02, 0.094, -0.06));
+  // 内存 / 存储颗粒
+  for(let i = 0; i < 4; i++){
+    gMain.add(box(0.085, 0.020, 0.115, M.chipBody, -0.28 + i*0.19, 0.071, 0.28));
+  }
+  // 贴片元件散布
+  gMain.add(chipField(BW, BD, 42, 7));
+  // 板边接插件
+  gMain.add(box(0.055, 0.075, 0.36, M.aluDark, BW/2 - 0.030, 0.098, 0.24));
+  gMain.add(box(0.30, 0.070, 0.050, M.aluDark, -0.10, 0.096, BD/2 - 0.030));
+  // 电容
+  for(let i = 0; i < 5; i++){
+    gMain.add(cyl(0.028, 0.028, 0.070, 14, M.capTop, -0.32 + i*0.15, 0.095, 0.44));
+  }
+  // 支撑铜柱
+  const bpx = [-BW/2 + 0.06, BW/2 - 0.06], bpz = [-BD/2 + 0.06, BD/2 - 0.06];
+  for(const x of bpx) for(const z of bpz){
+    gMain.add(cyl(0.028, 0.028, 0.075, 10, M.steel, x, 0.012, z));
+  }
+}
+addPart('mainboard', '主控板 + 散热片', gMain, 1.47, -0.41, FLOOR + 0.028, new THREE.Vector3(1, 1, -0.4), 0.32, 0.44);
+
+/* ---------- 5.5 LED 驱动功率板 ---------- */
+const gLed = new THREE.Group();
+{
+  const BW = 1.86, BD = 1.38;
+  // 大块绿色 PCB（双层，中间夹铜排）
+  gLed.add(box(BW, 0.026, BD, M.pcb, 0, 0.046, 0));
+  gLed.add(box(BW - 0.08, 0.004, BD - 0.08, M.pcbDark, 0, 0.031, 0));
+  // 铜排（大电流路径）
+  gLed.add(box(BW - 0.16, 0.010, 0.055, M.copper, 0, 0.064, 0.10));
+  gLed.add(box(0.055, 0.010, BD - 0.20, M.copper, -0.30, 0.064, 0.02));
+  // 黑色电感 / 功率磁件阵列
+  for(let i = 0; i < 3; i++){
+    for(let j = 0; j < 2; j++){
+      gLed.add(box(0.155, 0.105, 0.135, M.chipBody, -0.62 + i*0.24, 0.112, -0.30 + j*0.26));
+    }
+  }
+  // 电解电容阵列（照片中大量银色圆柱）
+  for(let i = 0; i < 12; i++){
+    const x = -0.60 + (i % 4) * 0.21;
+    const z = 0.16 + Math.floor(i / 4) * 0.26;
+    gLed.add(cyl(0.058, 0.058, 0.135, 18, M.chipBody, x, 0.126, z));
+    gLed.add(cyl(0.056, 0.056, 0.007, 18, M.capTop, x, 0.197, z));
+  }
+  // MOS 管 + 小散热片
+  for(let i = 0; i < 4; i++){
+    gLed.add(box(0.095, 0.048, 0.075, M.chip, 0.42 + (i%2)*0.16, 0.084, -0.42 + Math.floor(i/2)*0.16));
+  }
+  // 接线端子排
+  gLed.add(box(0.34, 0.075, 0.080, M.aluDark, 0.62, 0.096, 0.52));
+  for(let i = 0; i < 5; i++){
+    gLed.add(cyl(0.013, 0.013, 0.032, 8, M.steel, 0.48 + i*0.070, 0.132, 0.52));
+  }
+  // 排线接口
+  gLed.add(box(0.16, 0.062, 0.036, M.aluDark, -0.78, 0.090, 0.56));
+  // 贴片元件
+  gLed.add(chipField(BW, BD, 58, 31));
+  // 支撑柱
+  const bpx = [-BW/2 + 0.07, 0, BW/2 - 0.07], bpz = [-BD/2 + 0.07, BD/2 - 0.07];
+  for(const x of bpx) for(const z of bpz){
+    gLed.add(cyl(0.026, 0.026, 0.075, 10, M.steel, x, 0.010, z));
+  }
+}
+addPart('ledboard', 'LED 驱动功率板', gLed, 0.95, 0.86, FLOOR + 0.030, new THREE.Vector3(0.8, 1, 0.6), 0.30, 0.42);
+
+/* ---------- 5.6 光源模组（白/激光合光引擎） ---------- */
+const gEngine = new THREE.Group();
+{
+  // 铝基座
+  gEngine.add(rbox(0.64, 0.24, 1.10, 0.020, M.alu, 0, 0.14, 0));
+  // 铜散热块
+  gEngine.add(box(0.28, 0.16, 0.42, M.copperDk, 0, 0.34, -0.16));
+  const ef = finStack(0.30, 0.14, 0.16, 8, M.alu, 'z');
+  ef.position.set(0, 0.50, -0.16);
+  gEngine.add(ef);
+  // LED 灯珠座
+  gEngine.add(cyl(0.075, 0.075, 0.09, 20, M.copper, 0, 0.34, 0.20));
+  gEngine.add(cyl(0.052, 0.052, 0.012, 20, M.glassLit, 0, 0.388, 0.20));
+  // 出光准直筒
+  const col = cyl(0.062, 0.075, 0.30, 24, M.steelDark, 0, 0.24, 0.44);
+  col.rotation.x = Math.PI/2;
+  gEngine.add(col);
+  // 光纤耦合口
+  const fc = cyl(0.098, 0.098, 0.075, 24, M.steel, 0, 0.24, 0.58);
+  fc.rotation.x = Math.PI/2;
+  gEngine.add(fc);
+  // 耦合口到驱动小板的短光纤（保持在腔内，不穿出前面板）
+  gEngine.add(tube([
+    [0, 0.24, 0.58], [0.00, 0.17, 0.58], [0.00, 0.09, 0.44]
+  ], 0.024, M.wireBlack, 20));
+  // 下部驱动小板
+  gEngine.add(box(0.40, 0.020, 0.30, M.pcb, 0, 0.030, 0.34));
+  gEngine.add(box(0.10, 0.030, 0.10, M.chip, 0, 0.055, 0.34));
+  // 侧面固定螺钉
+  for(const z of [-0.46, 0.40]){
+    gEngine.add(cyl(0.024, 0.024, 0.014, 10, M.steel, 0.32, 0.14, z));
+  }
+}
+addPart('engine', '光源模组', gEngine, -1.26, 0.78, FLOOR - 0.02, new THREE.Vector3(-0.8, 1, 0.7), 0.34, 0.46);
+
+/* ---------- 5.7 激光模组 + 驱动小板 ---------- */
+const gLaser = new THREE.Group();
+{
+  // 激光器金属筒
+  const barrel = cyl(0.088, 0.088, 0.34, 24, M.steelDark, 0, 0.16, -0.02);
+  barrel.rotation.x = Math.PI/2;
+  gLaser.add(barrel);
+  gLaser.add(cyl(0.072, 0.072, 0.030, 24, M.steel, 0, 0.16, 0.16));
+  // 前部准直
+  const col2 = cyl(0.048, 0.062, 0.16, 20, M.alu, 0, 0.16, 0.28);
+  col2.rotation.x = Math.PI/2;
+  gLaser.add(col2);
+  // 尾纤
+  gLaser.add(tube([
+    [0, 0.16, -0.18], [0.02, 0.14, -0.30], [0.04, 0.08, -0.38]
+  ], 0.017, M.wireBlack, 24));
+  // 绿色驱动小板（照片中带"NVFY"标签）
+  const drv = box(0.34, 0.020, 0.30, M.pcb, 0, 0.026, 0.30);
+  drv.rotation.y = 0.10;
+  gLaser.add(drv);
+  gLaser.add(box(0.12, 0.034, 0.10, M.chip, 0.02, 0.056, 0.30));
+  gLaser.add(box(0.055, 0.020, 0.055, M.chipBody, -0.10, 0.050, 0.34));
+  // 白色标贴
+  gLaser.add(box(0.115, 0.004, 0.075, M.wireWhite, -0.09, 0.040, 0.24));
+  // 连接线
+  gLaser.add(wire([0.06, 0.05, 0.30], [0.10, 0.12, 0.06], 0.010, M.wireWhite));
+  gLaser.add(wire([-0.06, 0.05, 0.30], [-0.10, 0.14, 0.00], 0.010, M.wireBlack));
+  // 安装支架
+  gLaser.add(box(0.44, 0.018, 0.14, M.aluDark, 0, 0.006, 0.10));
+}
+addPart('laser', '激光模组 + 驱动板', gLaser, -0.55, 1.02, FLOOR + 0.004, new THREE.Vector3(-0.3, 1, 1), 0.36, 0.44);
+
+/* ---------- 5.8 前面板内侧小板 ---------- */
+const gFrontPcb = new THREE.Group();
+{
+  gFrontPcb.add(box(1.28, 0.020, 0.24, M.pcb, 0, 0.030, 0));
+  gFrontPcb.add(chipField(1.20, 0.20, 16, 53));
+  // 按键排线接口
+  gFrontPcb.add(box(0.075, 0.055, 0.075, M.aluDark, -0.36, 0.068, 0));
+  gFrontPcb.add(box(0.075, 0.055, 0.075, M.aluDark, 0.42, 0.068, 0));
+  // 排线
+  gFrontPcb.add(wire([-0.36, 0.10, 0], [-0.36, 0.24, -0.06], 0.020, M.wireWhite));
+  // 屏幕供电排线
+  gFrontPcb.add(wire([0.30, 0.045, 0], [0.52, 0.10, -0.02], 0.024, M.wireBlack));
+}
+addPart('frontpcb', '前面板内侧小板', gFrontPcb, -0.54, 1.36, FLOOR + 0.055, new THREE.Vector3(-0.2, 0.9, 1), 0.30, 0.30);
+
+/* ---------- 5.9 补充：内部线束束扎 ---------- */
+const gWires = new THREE.Group();
+{
+  gWires.add(tube([
+    [-0.90, 0.24, -0.42], [-0.50, 0.28, -0.70], [0.10, 0.26, -0.86],
+    [0.70, 0.24, -0.78], [1.20, 0.20, -0.55]
+  ], 0.026, M.wireBlack, 48));
+  gWires.add(tube([
+    [-0.86, 0.30, -0.30], [-0.40, 0.34, -0.62], [0.20, 0.32, -0.72],
+    [0.80, 0.28, -0.62], [1.30, 0.22, -0.42]
+  ], 0.018, M.wireRed, 48));
+  gWires.add(tube([
+    [-0.88, 0.36, -0.20], [-0.35, 0.40, -0.54], [0.30, 0.36, -0.62],
+    [0.90, 0.30, -0.50], [1.35, 0.24, -0.34]
+  ], 0.018, M.wireBlue, 48));
+  // 扎带
+  for(const x of [-0.5, 0.2, 0.9]){
+    gWires.add(box(0.030, 0.075, 0.030, M.wireWhite, x, 0.28, -0.72));
+  }
+}
+// 线束整体压到内腔上部（器件顶面之上，贴顶盖下方走线）
+gWires.position.y = FLOOR + 0.26;
+device.add(gWires);
+
+/* ═══════════════════════════════════════════════════════════
+   6. 爆炸驱动
+   ═══════════════════════════════════════════════════════════ */
+let explodeT = 0;
+let explodeTarget = 0;
+const TEMP_V = new THREE.Vector3();
+
+function applyExplode(t){
+  for(const s of shellParts){
+    s.grp.position.copy(s.base).addScaledVector(s.dir, s.dist * t);
+  }
+  for(const p of parts){
+    // 内部器件：轻微外扩 + 整体上浮，保持层次
+    p.grp.position.copy(p.base)
+      .addScaledVector(p.dir, p.dist * t * 0.55);
+    p.grp.position.y += 0.10 * t;
+  }
+  gWires.visible = t < 0.85;
+  gWires.scale.setScalar(1 - 0.25 * t);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   7. 相机控制（左键环绕 / 右键平移 / 滚轮缩放）
+   ═══════════════════════════════════════════════════════════ */
+let theta = -0.66;          // 水平角
+let phi = 1.00;             // 极角（从 +Y 起算）
+let radius = 8.6;           // 距离
+const target = new THREE.Vector3(0, 0.02, 0);
+
+const HOME = {theta:-0.66, phi:1.00, radius:8.6, target:new THREE.Vector3(0,0.02,0)};
+
+function applyCam(){
+  phi = Math.max(0.06, Math.min(Math.PI - 0.06, phi));
+  radius = Math.max(3.2, Math.min(26, radius));
+  const sp = Math.sin(phi);
+  camera.position.set(
+    target.x + radius * sp * Math.sin(theta),
+    target.y + radius * Math.cos(phi),
+    target.z + radius * sp * Math.cos(theta)
+  );
+  camera.lookAt(target);
+}
+applyCam();
+
+/* ---------- 指针交互 ---------- */
+let dragging = 0;          // 0 无 / 1 左键环绕 / 2 右键平移
+let lastX = 0, lastY = 0;
+let moved = 0;
+const pR = new THREE.Vector3(), pU = new THREE.Vector3();
+
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+cv.addEventListener('pointerdown', e => {
+  cv.setPointerCapture(e.pointerId);
+  cv.classList.add('drag');
+  dragging = (e.button === 2 || e.shiftKey) ? 2 : 1;
+  lastX = e.clientX; lastY = e.clientY; moved = 0;
+});
+
+cv.addEventListener('pointermove', e => {
+  if(!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  moved += Math.abs(dx) + Math.abs(dy);
+
+  if(dragging === 1){
+    // 左键：绕 target 全向 360° 环绕
+    theta -= dx * 0.0062;
+    phi   -= dy * 0.0055;
+  }else{
+    // 右键：沿相机右/上向量平移画布
+    const k = radius * 0.0016;
+    pR.set(1, 0, 0).applyQuaternion(camera.quaternion);
+    pU.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    target.addScaledVector(pR, -dx * k);
+    target.addScaledVector(pU,  dy * k);
+  }
+  applyCam();
+});
+
+function endDrag(e){
+  if(dragging){
+    dragging = 0;
+    cv.classList.remove('drag');
+    if(cv.hasPointerCapture && cv.hasPointerCapture(e.pointerId)){
+      cv.releasePointerCapture(e.pointerId);
+    }
+  }
+}
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const d = Math.sign(e.deltaY) * Math.min(Math.abs(e.deltaY), 120);
+  radius *= Math.exp(d * 0.0011);
+  applyCam();
+}, {passive:false});
+
+// 触摸双指缩放
+let pinch0 = 0;
+cv.addEventListener('touchstart', e => {
+  if(e.touches.length === 2){
+    pinch0 = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+  }
+}, {passive:true});
+cv.addEventListener('touchmove', e => {
+  if(e.touches.length === 2 && pinch0 > 0){
+    const d = Math.hypot(
+      e.touches[0].clientX - e.touches[1].clientX,
+      e.touches[0].clientY - e.touches[1].clientY
+    );
+    radius *= pinch0 / d;
+    pinch0 = d;
+    applyCam();
+    e.preventDefault();
+  }
+}, {passive:false});
+
+/* ═══════════════════════════════════════════════════════════
+   8. UI 绑定
+   ═══════════════════════════════════════════════════════════ */
+const elEx   = document.getElementById('ex');
+const elPct  = document.getElementById('pct');
+const elB0   = document.getElementById('b0');
+const elB50  = document.getElementById('b50');
+const elB100 = document.getElementById('b100');
+const elSpin = document.getElementById('bspin');
+
+let autoSpin = false;
+
+function setExplode(v){
+  explodeTarget = Math.max(0, Math.min(1, v));
+  elEx.value = Math.round(explodeTarget * 100);
+  paintSlider();
+}
+function paintSlider(){
+  elPct.textContent = Math.round(explodeTarget * 100) + '%';
+  elEx.style.setProperty('--p', (explodeTarget * 100) + '%');
+}
+
+elEx.addEventListener('input', () => {
+  explodeTarget = Number(elEx.value) / 100;
+  paintSlider();
+});
+elB0.addEventListener('click',   () => setExplode(0));
+elB50.addEventListener('click',  () => setExplode(0.5));
+elB100.addEventListener('click', () => setExplode(1));
+
+elSpin.addEventListener('click', () => {
+  autoSpin = !autoSpin;
+  elSpin.classList.toggle('on', autoSpin);
+});
+
+// 器件清单
+const elList = document.getElementById('list');
+const listItems = {};
+for(const p of PARTS_META){
+  const d = document.createElement('div');
+  d.className = 'it';
+  d.innerHTML = '<i></i><span>' + p.name + '</span>';
+  d.addEventListener('click', () => focusPart(p.id, d));
+  elList.appendChild(d);
+  listItems[p.id] = d;
+}
+let focusedId = null;
+function focusPart(id, el){
+  const p = parts.find(x => x.id === id);
+  if(!p) return;
+  if(focusedId === id){
+    focusedId = null;
+    Object.values(listItems).forEach(n => n.classList.remove('on'));
+    target.copy(HOME.target);
+    applyCam();
+    return;
+  }
+  focusedId = id;
+  Object.values(listItems).forEach(n => n.classList.remove('on'));
+  if(el) el.classList.add('on');
+  p.grp.getWorldPosition(TEMP_V);
+  target.copy(TEMP_V);
+  target.y += 0.05;
+  radius = 4.6;
+  applyCam();
+}
+
+paintSlider();
+
+/* ---------- 3D 标签 ---------- */
+const elLabels = document.getElementById('labels');
+const labelEls = {};
+for(const p of PARTS_META){
+  const d = document.createElement('div');
+  d.className = 'lb';
+  d.textContent = p.name;
+  elLabels.appendChild(d);
+  labelEls[p.id] = d;
+}
+const projV = new THREE.Vector3();
+let vw = 1, vh = 1;
+
+function updateLabels(){
+  const show = explodeT > 0.18;
+  for(const p of parts){
+    const el = labelEls[p.id];
+    if(!show){ el.style.opacity = 0; continue; }
+    p.grp.getWorldPosition(projV);
+    projV.y += p.labelY;
+    projV.project(camera);
+    if(projV.z > 1 || projV.z < -1){ el.style.opacity = 0; continue; }
+    const sx = (projV.x * 0.5 + 0.5) * vw;
+    const sy = (-projV.y * 0.5 + 0.5) * vh;
+    el.style.opacity = Math.min(1, (explodeT - 0.18) / 0.30);
+    el.style.transform = 'translate(-50%,-50%) translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px)';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   9. 尺寸 / 渲染循环
+   ═══════════════════════════════════════════════════════════ */
+function resize(){
+  vw = window.innerWidth;
+  vh = window.innerHeight;
+  camera.aspect = vw / vh;
+  camera.updateProjectionMatrix();
+  renderer.setSize(vw, vh, false);
+}
+window.addEventListener('resize', resize);
+resize();
+
+const clock = new THREE.Clock();
+let firstFrame = true;
+
+function tick(){
+  const dt = Math.min(clock.getDelta(), 0.05);
+
+  // 爆炸量缓动
+  if(Math.abs(explodeT - explodeTarget) > 0.0005){
+    explodeT += (explodeTarget - explodeT) * Math.min(1, dt * 9.0);
+    applyExplode(explodeT);
+  }else if(explodeT !== explodeTarget){
+    explodeT = explodeTarget;
+    applyExplode(explodeT);
+  }
+
+  // 风扇旋转
+  if(gFan.userData.blades){
+    gFan.userData.blades.rotation.y += dt * 4.6;
+  }
+
+  // 自动旋转
+  if(autoSpin && !dragging){
+    theta += dt * 0.22;
+    applyCam();
+  }
+
+  updateLabels();
+  renderer.render(scene, camera);
+
+  if(firstFrame){
+    firstFrame = false;
+    document.getElementById('loading').classList.add('gone');
+  }
+  requestAnimationFrame(tick);
+}
+
+applyExplode(0);
+tick();
+
+/* ---------- 调试接口 ---------- */
+window.__ex = {
+  set: v => { setExplode(v); explodeT = v; applyExplode(v); },
+  get: () => ({t: explodeT, target: explodeTarget}),
+  cam: () => ({theta, phi, radius, target: target.toArray()}),
+  parts: () => parts.map(p => ({id: p.id, pos: p.grp.position.toArray()})),
+  shell: () => shellParts.map(s => ({pos: s.grp.position.toArray()})),
+  count: () => ({meshes: (() => { let n = 0; scene.traverse(o => { if(o.isMesh) n++; }); return n; })()}),
+  // 找出突破顶盖/底板范围的网格，用于排查穿模
+  outliers: () => {
+    const bb = new THREE.Box3(), bad = [];
+    scene.traverse(o => {
+      if(!o.isMesh) return;
+      bb.setFromObject(o);
+      if(bb.max.y > 0.63 || bb.min.y < -1.05 || Math.abs(bb.max.x) > 2.35 || Math.abs(bb.max.z) > 1.95){
+        const chain = [];
+        let n = o;
+        while(n && n !== scene){ chain.push(n.name || n.type); n = n.parent; }
+        bad.push({
+          y:[+bb.min.y.toFixed(2), +bb.max.y.toFixed(2)],
+          x:[+bb.min.x.toFixed(2), +bb.max.x.toFixed(2)],
+          z:[+bb.min.z.toFixed(2), +bb.max.z.toFixed(2)],
+          chain: chain.join(' < ')
+        });
+      }
+    });
+    return bad.slice(0, 25);
+  }
+};
+console.log('[explode] ready, meshes =', window.__ex.count().meshes);
+</script>
+</body>
+</html>
