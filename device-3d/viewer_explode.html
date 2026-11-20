@@ -71,7 +71,7 @@
   <canvas id="cv"></canvas>
   <div class="panel" id="title">
     <h1>光源主机 · 爆炸态解构</h1>
-    <p>拖动「爆炸程度」把六面钣金向外拆开，露出内腔 8 个器件分区：散热风扇 · 铜热管 · 电源模组 · 主控板 · LED 驱动板 · 光源模组 · 激光模组 · 前面板小板。</p>
+    <p>拖动「爆炸程度」把六面钣金向外拆开，露出内腔 8 个器件分区：主控板 · 电源模组 · 风冷塔 · 铜热管组 · 光源模组 · 激光模组 · 侧壁立式小板 · 前面板小板。</p>
     <span class="tag">Three.js 实时渲染 · 六面爆炸解构 · 四向 360°</span>
   </div>
   <div class="panel btns">
@@ -1415,340 +1415,394 @@ function addInner(id, name, grp, cx, cz, y0, dir, dist){
   INNER_META.push({id:id, name:name});
 }
 
-// ── 1. 散热风扇 + 风道（对照实物：方形黑罩 + 内部大圆风扇，圆框上有 4 个螺丝凹坑）
+// ── 1. 主控板（实物：一整块超大绿板占据一侧全长；电容阵列 + 高黑鳍散热器 + 纽扣电池 + 板边连接器）
+const gMain = new THREE.Group();
+{
+  const BW = 2.02, BD = 2.38;          // 板尺寸（实物约占 2/3 面积）
+  const PB = 0.026;                     // 板厚
+  const LIFT = 0.100;                   // 板架高（铜柱离地）
+  const PY = LIFT + PB;                 // 板顶面局部高度
+
+  // 板体 + 板边露铜
+  gMain.add(ibox(BW, PB, BD, iMat.pcb, 0, LIFT + PB/2, 0));
+  gMain.add(ibox(BW - 0.06, 0.004, BD - 0.06, iMat.pcbDark, 0, LIFT + 0.006, 0));
+
+  // 支撑铜柱（四角 + 中部）
+  for(const x of [-BW/2+0.080, 0, BW/2-0.080]){
+    for(const z of [-BD/2+0.080, BD/2-0.080]){
+      gMain.add(icyl(0.032, 0.032, LIFT, 10, iMat.steel, x, LIFT/2, z));
+      gMain.add(icyl(0.046, 0.046, 0.012, 6, iMat.steel, x, LIFT - 0.006, z));
+    }
+  }
+
+  // 大电流铜排
+  gMain.add(ibox(BW - 0.30, 0.010, 0.058, iMat.copper, 0, PY + 0.006, -BD/2 + 0.20));
+  gMain.add(ibox(0.058, 0.010, BD - 0.40, iMat.copper, -BW/2 + 0.16, PY + 0.006, 0.10));
+
+  // 银色铝电解电容阵列 4 行 × 6 列（实物最显眼特征，成排立着）
+  for(let row = 0; row < 4; row++){
+    for(let col = 0; col < 6; col++){
+      const x = -0.62 + col*0.250;
+      const z = -0.30 + row*0.250;
+      gMain.add(icyl(0.064, 0.064, 0.150, 18, iMat.chipBd, x, PY + 0.075, z));
+      gMain.add(icyl(0.062, 0.062, 0.008, 18, iMat.capTop, x, PY + 0.154, z));
+    }
+  }
+
+  // 高黑鳍散热片（实物：中部一块很高的竖鳍片组，非常高）
+  gMain.add(ibox(0.34, 0.014, 0.86, iMat.hsink, 0.42, PY + 0.007, 0.62));
+  const hs = ifins(0.34, 0.230, 0.88, 14, iMat.hsink, 'x');
+  hs.position.set(0.42, PY + 0.128, 0.62); gMain.add(hs);
+  gMain.add(ibox(0.38, 0.016, 0.90, iMat.hsink, 0.42, PY + 0.250, 0.62));
+
+  // 纽扣电池（实物：板右侧银色圆片）
+  gMain.add(icyl(0.085, 0.085, 0.014, 26, iMat.capTop, 0.78, PY + 0.008, 0.12));
+  gMain.add(icyl(0.074, 0.074, 0.006, 26, iMat.steel, 0.78, PY + 0.018, 0.12));
+
+  // 板边接口（贴后面板一侧：RJ45 + USB×2 + 串口）
+  const iz = -BD/2 + 0.028;
+  gMain.add(ibox(0.170, 0.140, 0.058, iMat.steel, 0.60, PY + 0.070, iz));
+  gMain.add(ibox(0.128, 0.094, 0.020, iMat.blackSf, 0.60, PY + 0.070, iz - 0.020));
+  for(let i = 0; i < 2; i++){
+    gMain.add(ibox(0.128, 0.064, 0.058, iMat.steel, 0.86, PY + 0.104 - i*0.080, iz));
+    gMain.add(ibox(0.102, 0.044, 0.020, iMat.blackSf, 0.86, PY + 0.104 - i*0.080, iz - 0.020));
+  }
+  // 板边其余连接器
+  gMain.add(ibox(0.075, 0.062, 0.070, iMat.wWhite, -0.62, PY + 0.031, iz + 0.010));
+  gMain.add(ibox(0.075, 0.062, 0.070, iMat.wWhite, -0.42, PY + 0.031, iz + 0.010));
+
+  // 立式排线座 + 黑色电感块
+  gMain.add(ibox(0.060, 0.080, 0.42, iMat.aluDark, -BW/2 + 0.036, PY + 0.040, 0.48));
+  for(let i = 0; i < 3; i++){
+    gMain.add(ibox(0.150, 0.105, 0.140, iMat.chipBd, 0.10 + i*0.21, PY + 0.052, -0.86));
+  }
+  // 绿色电源指示灯（实物板上有多点绿光）
+  for(const p of [[-0.30,-0.60],[0.02,0.30],[0.55,-0.20],[0.90,0.86]]){
+    gMain.add(icyl(0.014, 0.014, 0.008, 10, iMat.glow, p[0], PY + 0.005, p[1]));
+  }
+  // 贴片元件
+  gMain.add(iChipField(BW - 0.10, BD - 0.10, 78, 17));
+  // 贴片整体抬到板面
+  gMain.children[gMain.children.length-1].position.y = PY;
+}
+addInner('mainboard', '主控板 + 高鳍散热器', gMain, 0.70, -0.16, FLOOR,
+  new THREE.Vector3(1, 0.9, -0.2), 0.34);
+
+// ── 2. 电源模组（实物：黑方盒用铜柱架在主控板后段之上，四周露出板面与白连接器）
+const gPsu = new THREE.Group();
+{
+  const PY = 0.126;                    // 主控板顶面（与 gMain 一致）
+  const PW = 0.62, PD = 0.80, PH = 0.30;
+  const LIFT = 0.090;
+  const BOX_Y = PY + LIFT;
+
+  // 盒体四周的板面元件：白色插接件 + 标签
+  gPsu.add(ibox(0.090, 0.075, 0.080, iMat.wWhite, -PW/2 - 0.075, PY + 0.038, -0.26));
+  gPsu.add(ibox(0.090, 0.075, 0.080, iMat.wWhite, -PW/2 - 0.075, PY + 0.038,  0.02));
+  gPsu.add(ibox(0.075, 0.070, 0.090, iMat.wWhite,  PW/2 + 0.070, PY + 0.035, -0.10));
+  gPsu.add(ibox(0.100, 0.002, 0.058, iMat.wWhite, -PW/2 - 0.075, PY + 0.078, -0.12));
+
+  // 四角铜柱把盒架起来（含上下螺母）
+  const cx = PW/2 - 0.060, cz = PD/2 - 0.070;
+  for(const x of [-cx, cx]) for(const z of [-cz, cz]){
+    gPsu.add(icyl(0.026, 0.026, LIFT, 12, iMat.steel, x, PY + LIFT/2, z));
+    gPsu.add(icyl(0.038, 0.038, 0.010, 6, iMat.steel, x, PY + LIFT - 0.006, z));
+    gPsu.add(icyl(0.038, 0.038, 0.010, 6, iMat.steel, x, PY + 0.008, z));
+  }
+
+  // 电源盒本体
+  gPsu.add(imk(new RoundedBoxGeometry(PW, PH, PD, 3, 0.012), iMat.blackSf, 0, BOX_Y + PH/2, 0));
+  // 顶面折边凹线
+  gPsu.add(ibox(PW*0.92, 0.004, 0.012, iMat.chip, 0, BOX_Y + PH + 0.002, -PD*0.20));
+  // 侧面细散热格栅
+  const pv = iSlotGrille(PD*0.52, 0.12, 9, iMat.black);
+  pv.rotation.y = Math.PI/2; pv.position.set(PW/2 + 0.002, BOX_Y + PH*0.52, 0); gPsu.add(pv);
+  // 盒顶四角螺钉
+  for(const x of [-PW/2+0.060, PW/2-0.060]) for(const z of [-PD/2+0.060, PD/2-0.060]){
+    gPsu.add(icyl(0.018, 0.018, 0.010, 10, iMat.steel, x, BOX_Y + PH + 0.004, z));
+  }
+  // 盒底绝缘垫
+  gPsu.add(ibox(PW*0.96, 0.012, PD*0.96, iMat.rubber, 0, BOX_Y + 0.006, 0));
+
+  // 盒到板面的功率连线（红黑白）
+  gPsu.add(iwire([ PW/2-0.12, BOX_Y+0.01, PD/2-0.10], [ PW/2+0.02, PY+0.02, PD/2-0.02], 0.011, iMat.wRed));
+  gPsu.add(iwire([ PW/2-0.05, BOX_Y+0.01, PD/2-0.10], [ PW/2+0.06, PY+0.02, PD/2-0.08], 0.011, iMat.wBlack));
+  gPsu.add(iwire([-PW/2+0.10, BOX_Y+0.01, PD/2-0.10], [-PW/2-0.02, PY+0.02, PD/2-0.14], 0.011, iMat.wWhite));
+}
+addInner('psu', '电源模组（架于主控板之上）', gPsu, 0.18, -0.60, FLOOR,
+  new THREE.Vector3(0.25, 1, -0.6), 0.40);
+
+// ── 3. 风冷塔（实物：高大的黑色鳍片塔，大风扇坐在塔顶上，风扇圆框有 4 个螺丝凹坑）
 const gFan = new THREE.Group();
 {
-  const FW = 1.24, FD = 1.00, wallT = 0.052, wallH = 0.20;
-  // 方形风道底板
-  gFan.add(ibox(FW, 0.016, FD, iMat.blackSf, 0, 0.008, 0));
-  // 四边框
-  gFan.add(ibox(FW, wallH, wallT, iMat.blackSf, 0, wallH/2, -FD/2 + wallT/2));
-  gFan.add(ibox(FW, wallH, wallT, iMat.blackSf, 0, wallH/2,  FD/2 - wallT/2));
-  gFan.add(ibox(wallT, wallH, FD - wallT*2, iMat.blackSf, -FW/2 + wallT/2, wallH/2, 0));
-  gFan.add(ibox(wallT, wallH, FD - wallT*2, iMat.blackSf,  FW/2 - wallT/2, wallH/2, 0));
+  const TW = 1.02, TD = 1.02;          // 鳍片塔截面
+  const TY = 0.020;                     // 塔底
+  const TH = 0.300;                     // 塔高（实物很高）
+  const FH = 0.150;                     // 风扇厚度
+  const FY = TY + TH;                   // 风扇底面
 
-  // 内部大圆风扇（直径占方罩约 78%）
-  const fanR = 0.480;
+  // 塔基座 + 散热鳍片（沿 Z 排布，气流从侧向穿过）
+  gFan.add(ibox(TW + 0.06, 0.020, TD + 0.06, iMat.blackSf, 0, TY + 0.010, 0));
+  const tower = ifins(TW, TH, TD, 22, iMat.hsink, 'z');
+  tower.position.set(0, TY + 0.020 + TH/2, 0); gFan.add(tower);
+  // 塔顶承压板
+  gFan.add(ibox(TW + 0.04, 0.018, TD + 0.04, iMat.blackSf, 0, FY - 0.009, 0));
+  // 塔底热源铜块（接铜热管端头）
+  gFan.add(ibox(TD*0.70, 0.115, 0.28, iMat.copperDk, 0.10, TY + 0.078, -TD/2 - 0.075));
+
+  // 顶置大风扇：方形黑框 + 内部圆扇
+  const fanR = 0.415;
   const hub = new THREE.Group();
-  hub.position.set(0, 0.090, 0);
+  hub.position.set(0, FY + FH/2, 0);
 
-  const outer = new THREE.Mesh(new THREE.TorusGeometry(fanR, 0.042, 12, 56), iMat.chipBd);
+  // 风扇外框：四条边（中间镂空，扇叶可见）
+  const fw2 = TW/2 + 0.01, fd2 = TD/2 + 0.01, ft2 = 0.070;
+  gFan.add(ibox(TW + 0.02, FH, ft2, iMat.blackSf, 0, FY + FH/2,  fd2 - ft2/2));
+  gFan.add(ibox(TW + 0.02, FH, ft2, iMat.blackSf, 0, FY + FH/2, -fd2 + ft2/2));
+  gFan.add(ibox(ft2, FH, TD + 0.02 - ft2*2, iMat.blackSf,  fw2 - ft2/2, FY + FH/2, 0));
+  gFan.add(ibox(ft2, FH, TD + 0.02 - ft2*2, iMat.blackSf, -fw2 + ft2/2, FY + FH/2, 0));
+  // 四角安装耳 + 螺钉
+  for(const sx of [-1, 1]) for(const sz of [-1, 1]){
+    gFan.add(ibox(0.10, FH, 0.10, iMat.blackSf, sx*(fw2 - 0.03), FY + FH/2, sz*(fd2 - 0.03)));
+    gFan.add(icyl(0.020, 0.020, 0.010, 10, iMat.steel, sx*(fw2 - 0.03), FY + FH + 0.002, sz*(fd2 - 0.03)));
+  }
+  const outer = new THREE.Mesh(new THREE.TorusGeometry(fanR, 0.040, 12, 56), iMat.chipBd);
   outer.rotation.x = Math.PI/2; outer.castShadow = true; hub.add(outer);
   const inner = new THREE.Mesh(new THREE.TorusGeometry(fanR*0.93, 0.014, 8, 48), iMat.rubber);
   inner.rotation.x = Math.PI/2; hub.add(inner);
 
-  // 圆框上的 4 个螺丝凹坑（十字分布，实物很明显）
+  // 圆框上的 4 个螺丝凹坑（实物很明显，十字分布）
   for(let i = 0; i < 4; i++){
     const a = Math.PI/4 + i*Math.PI/2;
-    hub.add(icyl(0.038, 0.038, 0.016, 14, iMat.rubber,
-      Math.cos(a)*fanR*0.78, 0.022, Math.sin(a)*fanR*0.78));
-    hub.add(icyl(0.020, 0.020, 0.008, 10, iMat.chipBd,
-      Math.cos(a)*fanR*0.78, 0.032, Math.sin(a)*fanR*0.78));
+    hub.add(icyl(0.036, 0.036, 0.016, 14, iMat.rubber,
+      Math.cos(a)*fanR*0.80, 0.024, Math.sin(a)*fanR*0.80));
+    hub.add(icyl(0.019, 0.019, 0.008, 10, iMat.chipBd,
+      Math.cos(a)*fanR*0.80, 0.034, Math.sin(a)*fanR*0.80));
   }
 
-  // 电机轮毂
-  hub.add(icyl(fanR*0.22, fanR*0.22, 0.092, 24, iMat.chipBd, 0, 0.010, 0));
-  hub.add(icyl(fanR*0.13, fanR*0.13, 0.014, 18, iMat.aluDark, 0, 0.060, 0));
+  hub.add(icyl(fanR*0.24, fanR*0.24, 0.086, 24, iMat.chipBd, 0, 0.008, 0));
+  hub.add(icyl(fanR*0.14, fanR*0.14, 0.014, 18, iMat.aluDark, 0, 0.056, 0));
 
-  // 七片扇叶（绕 Y 轴旋转）
+  // 七片扇叶
   const blades = new THREE.Group();
   for(let i = 0; i < 7; i++){
     const a = (i/7) * Math.PI * 2;
-    const bl = ibox(fanR*0.78, 0.014, fanR*0.40, iMat.chipBd, 0, 0, 0);
-    bl.position.set(Math.cos(a)*fanR*0.50, 0.010, Math.sin(a)*fanR*0.50);
+    const bl = ibox(fanR*0.76, 0.014, fanR*0.38, iMat.chipBd, 0, 0, 0);
+    bl.position.set(Math.cos(a)*fanR*0.48, 0.008, Math.sin(a)*fanR*0.48);
     bl.rotation.y = -a; bl.rotation.x = 0.26;
     blades.add(bl);
   }
   hub.add(blades);
   gFan.add(hub);
   gFan.userData.blades = blades;
-
-  // 罩体四角固定螺钉
-  for(const x of [-FW/2+0.075, FW/2-0.075]){
-    for(const z of [-FD/2+0.075, FD/2-0.075]){
-      gFan.add(icyl(0.024, 0.024, wallH+0.020, 10, iMat.steel, x, wallH/2+0.01, z));
-    }
-  }
-  // 风扇罩前侧导风挡板（实物：风扇靠下侧有一块黑色挡风片）
-  gFan.add(ibox(FW*0.88, 0.009, 0.20, iMat.blackSf, 0, 0.200, -FD/2 + 0.11));
 }
-addInner('fan', '散热风扇 + 风道', gFan, -0.82, -0.31, FLOOR + 0.005,
-  new THREE.Vector3(-0.6, 1, -0.6), 0.34);
+addInner('fan', '风冷塔 + 顶置风扇', gFan, -0.90, -0.44, FLOOR,
+  new THREE.Vector3(-0.8, 1, -0.4), 0.36);
 
-// ── 2. 不锈钢热管 ×3 + 铝鳍片（实物：最左侧几根粗银管纵向走，穿过鳍片组）
+// ── 4. 铜热管组（实物：多层 U 型铜管叠压成束，沿后侧壁横向走，末端穿进密鳍片冷凝器）
 const gPipe = new THREE.Group();
 {
-  // 三根贯穿式粗银管（实物：沿左侧壁纵向走，末端弯折）
-  for(let i = 0; i < 3; i++){
-    const x0 = -0.095 + i*0.078;
+  const TY = 0.150;                     // 首层管心高度
+  const LAY = 0.048;                    // 层间距
+  const XA = -0.62;                     // 热端（远端 U 弯）
+  const XB =  0.56;                     // 冷端（进鳍片组）
+  const R  = 0.030;                     // 管半径
+
+  // 3 根循环管 → 6 条直管段 + 3 个 U 弯
+  for(let k = 0; k < 3; k++){
+    const y1 = TY + (2*k) * LAY;
+    const y2 = TY + (2*k+1) * LAY;
+    const zz = 0.030 + k*0.030;
     gPipe.add(itube([
-      [x0, 0.010, -0.86],
-      [x0, 0.060, -0.62],
-      [x0, 0.115, -0.26],
-      [x0, 0.115,  0.20],
-      [x0, 0.060,  0.54],
-      [x0,-0.010,  0.82]
-    ], 0.042, iMat.tube, 72));
-  }
-  // 热管穿过的铝鳍片组（实物：一组密集鳍片夹在管上）
-  const fins = ifins(0.28, 0.30, 0.90, 22, iMat.alu, 'z');
-  fins.position.set(0, 0.105, 0.02); gPipe.add(fins);
-  // 上下夹板
-  gPipe.add(ibox(0.30, 0.014, 0.92, iMat.aluDark, 0, 0.262, 0.02));
-  gPipe.add(ibox(0.30, 0.014, 0.92, iMat.aluDark, 0, -0.052, 0.02));
-  // 卡箍
-  for(const z of [-0.30, 0.02, 0.34]) gPipe.add(ibox(0.32, 0.032, 0.044, iMat.steel, 0, 0.105, z));
-  // 热管根部铜块（接光源模组）
-  gPipe.add(ibox(0.26, 0.12, 0.16, iMat.copperDk, 0, 0.030, 0.72));
-}
-addInner('pipe', '不锈钢热管 + 铝鳍片', gPipe, -1.62, 0.42, FLOOR + 0.10,
-  new THREE.Vector3(-1, 0.7, 0), 0.26);
-
-// ── 3. 电源模组（实物：整块 PCB 在下，电源方盒用铜柱架在 PCB 之上）
-const gPsu = new THREE.Group();
-{
-  const BW = 1.02, BD = 0.88;          // 下层 PCB（比电源盒每边宽出 0.09，露出绿边）
-  const PW = 0.84, PD = 0.70, PH = 0.32;  // 电源盒
-  const PCBT = 0.026;                  // PCB 厚度
-  const LIFT = 0.080;                  // 电源盒架高（铜柱高度）
-  const BOX_Y = PCBT + LIFT;           // 电源盒底面
-
-  // ① 下层 PCB（电源安装基板）
-  gPsu.add(ibox(BW, PCBT, BD, iMat.pcb, 0, PCBT/2, 0));
-  gPsu.add(ibox(BW - 0.05, 0.004, BD - 0.05, iMat.pcbDark, 0, 0.004, 0));
-
-  // PCB 上的元件：大电流铜排 + 滤波电容 + 电感 + 贴片
-  gPsu.add(ibox(BW - 0.14, 0.012, 0.070, iMat.copper, 0, PCBT + 0.006, -BD/2 + 0.075));
-  gPsu.add(ibox(BW - 0.14, 0.012, 0.070, iMat.copper, 0, PCBT + 0.006,  BD/2 - 0.075));
-  for(let i = 0; i < 4; i++){
-    const x = -0.36 + i*0.235;
-    // 电源盒外围露出的滤波电容（左右两侧各 2 个）
-    gPsu.add(icyl(0.048, 0.048, 0.105, 16, iMat.chipBd, x, PCBT + 0.053, -BD/2 + 0.020));
-    gPsu.add(icyl(0.046, 0.046, 0.007, 16, iMat.capTop, x, PCBT + 0.108, -BD/2 + 0.020));
-  }
-  // 电感黑块
-  gPsu.add(ibox(0.13, 0.085, 0.11, iMat.chipBd, -0.40, PCBT + 0.043, BD/2 - 0.020));
-  gPsu.add(ibox(0.13, 0.085, 0.11, iMat.chipBd,  0.40, PCBT + 0.043, BD/2 - 0.020));
-  // 贴片元件（PCB 边缘露出部分）
-  gPsu.add(iChipField(BW - 0.04, BD - 0.04, 22, 91));
-
-  // ② 四角铜柱，把电源盒架起来
-  const cx = PW/2 - 0.070, cz = PD/2 - 0.070;
-  for(const x of [-cx, cx]) for(const z of [-cz, cz]){
-    gPsu.add(icyl(0.030, 0.030, LIFT, 12, iMat.steel, x, PCBT + LIFT/2, z));
-    // 上下螺母
-    gPsu.add(icyl(0.040, 0.040, 0.010, 6, iMat.steel, x, PCBT + LIFT - 0.006, z));
-    gPsu.add(icyl(0.040, 0.040, 0.010, 6, iMat.steel, x, PCBT + 0.008, z));
+      [XB, y1, 0],
+      [XA + 0.24, y1, 0],
+      [XA, y1 + (y2-y1)*0.34, 0],
+      [XA - 0.030, y1 + (y2-y1)*0.66, zz],
+      [XA + 0.20, y2, zz],
+      [XB, y2, zz]
+    ], R, iMat.copper, 96));
   }
 
-  // ③ 电源盒（架在 PCB 之上）
-  gPsu.add(imk(new RoundedBoxGeometry(PW, PH, PD, 3, 0.012), iMat.blackSf, 0, BOX_Y + PH/2, 0));
-  // 顶面折边凹线
-  gPsu.add(ibox(PW*0.92, 0.004, 0.012, iMat.chip, 0, BOX_Y + PH + 0.002, -PD*0.20));
-  // 侧面细散热格栅
-  const pv = iSlotGrille(PD*0.52, 0.13, 9, iMat.black);
-  pv.rotation.y = Math.PI/2; pv.position.set(PW/2 + 0.002, BOX_Y + PH*0.52, 0); gPsu.add(pv);
-  // 盒顶四角螺钉
-  for(const x of [-PW/2+0.070, PW/2-0.070]) for(const z of [-PD/2+0.070, PD/2-0.070]){
-    gPsu.add(icyl(0.020, 0.020, 0.010, 10, iMat.steel, x, BOX_Y + PH + 0.004, z));
+  // 密鳍片冷凝器（热管穿入的高密度铝鳍片组，位于管束 −X 端）
+  const cond = ifins(0.42, 0.350, 0.34, 26, iMat.alu, 'x');
+  cond.position.set(-0.48, 0.180, 0.015); gPipe.add(cond);
+  gPipe.add(ibox(0.44, 0.016, 0.36, iMat.aluDark, -0.48, 0.362, 0.015));
+  gPipe.add(ibox(0.44, 0.016, 0.36, iMat.aluDark, -0.48, -0.006, 0.015));
+  // 管卡箍
+  for(const x of [0.06, 0.44]){
+    gPipe.add(ibox(0.036, 0.290, 0.10, iMat.steel, x, 0.190, 0.015));
   }
-  // 盒底绝缘垫
-  gPsu.add(ibox(PW*0.96, 0.012, PD*0.96, iMat.rubber, 0, BOX_Y + 0.006, 0));
-
-  // ④ 电源盒到 PCB 的功率连线
-  gPsu.add(iwire([ PW/2-0.14, BOX_Y+0.01, PD/2-0.10], [ PW/2-0.10, PCBT+0.02, PD/2-0.02], 0.011, iMat.wRed));
-  gPsu.add(iwire([ PW/2-0.06, BOX_Y+0.01, PD/2-0.10], [ PW/2-0.02, PCBT+0.02, PD/2-0.06], 0.011, iMat.wBlack));
-  gPsu.add(iwire([-PW/2+0.10, BOX_Y+0.01, PD/2-0.10], [-BW/2+0.14, PCBT+0.02, BD/2-0.16], 0.011, iMat.wWhite));
-}
-addInner('psu', '电源模组', gPsu, 0.48, -0.36, FLOOR + 0.01,
-  new THREE.Vector3(0.4, 1, -0.5), 0.30);
-
-// ── 4. 主控板 + 大散热片 + 网口/USB（实物：右上方绿板，中部一块大黑色竖鳍散热片）
-const gMain = new THREE.Group();
-{
-  const BW = 0.92, BD = 1.20;
-  gMain.add(ibox(BW, 0.026, BD, iMat.pcb, 0, 0.048, 0));
-  gMain.add(ibox(BW-0.06, 0.004, BD-0.06, iMat.pcbDark, 0, 0.033, 0));
-
-  // 大黑色竖鳍散热片（实物特征很明显）
-  gMain.add(ibox(0.32, 0.012, 0.58, iMat.hsink, 0.06, 0.070, -0.04));
-  const hs = ifins(0.32, 0.135, 0.60, 13, iMat.hsink, 'x');
-  hs.position.set(0.06, 0.148, -0.04); gMain.add(hs);
-  gMain.add(ibox(0.36, 0.014, 0.62, iMat.hsink, 0.06, 0.086, -0.04));
-
-  // 银色圆柱晶振
-  gMain.add(icyl(0.046, 0.046, 0.030, 20, iMat.capTop, -0.20, 0.076, -0.10));
-
-  // 靠后面板一侧的接口：RJ45 + USB×2 + 串口
-  const iz = -BD/2 + 0.030;
-  gMain.add(ibox(0.165, 0.135, 0.055, iMat.steel, -0.24, 0.118, iz));
-  gMain.add(ibox(0.125, 0.092, 0.020, iMat.blackSf, -0.24, 0.118, iz - 0.020));
-  for(let i = 0; i < 2; i++){
-    gMain.add(ibox(0.125, 0.062, 0.055, iMat.steel, 0.10, 0.150 - i*0.078, iz));
-    gMain.add(ibox(0.100, 0.042, 0.020, iMat.blackSf, 0.10, 0.150 - i*0.078, iz - 0.020));
-  }
-
-  // 贴片元件 + 排针座
-  gMain.add(iChipField(BW, BD, 46, 7));
-  gMain.add(ibox(0.055, 0.075, 0.38, iMat.aluDark, BW/2 - 0.032, 0.100, 0.26));
-  gMain.add(ibox(0.32, 0.070, 0.050, iMat.aluDark, -0.08, 0.098, BD/2 - 0.032));
-  for(let i = 0; i < 5; i++) gMain.add(icyl(0.028, 0.028, 0.070, 14, iMat.capTop, -0.32 + i*0.15, 0.095, 0.46));
-
-  // 支撑铜柱
-  for(const x of [-BW/2+0.06, BW/2-0.06]) for(const z of [-BD/2+0.06, BD/2-0.06]){
-    gMain.add(icyl(0.028, 0.028, 0.075, 10, iMat.steel, x, 0.012, z));
+  // 冷端铜块（接风冷塔底）
+  gPipe.add(ibox(0.22, 0.140, 0.24, iMat.copperDk, XB + 0.02, 0.075, 0.02));
+  // 冷端到风冷塔的过渡铜块（斜跨）
+  gPipe.add(ibox(0.16, 0.110, 0.30, iMat.copperDk, XB + 0.06, 0.080, 0.20));
+  // 管束底部支撑座（避免悬空感）
+  for(const x of [-0.34, 0.30]){
+    gPipe.add(ibox(0.060, 0.130, 0.13, iMat.steelDk, x, 0.065, 0.015));
   }
 }
-addInner('mainboard', '主控板 + 散热片', gMain, 1.46, -0.41, FLOOR + 0.028,
-  new THREE.Vector3(1, 1, -0.4), 0.32);
+addInner('pipe', '铜热管组 + 鳍片冷凝器', gPipe, -1.10, -1.14, FLOOR + 0.005,
+  new THREE.Vector3(-0.4, 0.9, -1), 0.30);
 
-// ── 5. LED 驱动功率板（实物：右下大片绿板，成排银色铝电解电容 + 黑色 MOS/电感）
-const gLed = new THREE.Group();
-{
-  const BW = 1.86, BD = 1.30;
-  gLed.add(ibox(BW, 0.026, BD, iMat.pcb, 0, 0.046, 0));
-  gLed.add(ibox(BW-0.08, 0.004, BD-0.08, iMat.pcbDark, 0, 0.031, 0));
-
-  // 铜排（大电流路径）
-  gLed.add(ibox(BW-0.18, 0.010, 0.055, iMat.copper, 0, 0.064, -0.52));
-  gLed.add(ibox(0.055, 0.010, BD-0.24, iMat.copper, -0.80, 0.064, 0.02));
-
-  // 银色铝电解电容阵列 4 行 × 6 列（实物最显眼的特征）
-  for(let row = 0; row < 4; row++){
-    for(let col = 0; col < 6; col++){
-      const x = -0.70 + col*0.238;
-      const z = -0.34 + row*0.215;
-      gLed.add(icyl(0.062, 0.062, 0.145, 18, iMat.chipBd, x, 0.126, z));
-      gLed.add(icyl(0.060, 0.060, 0.008, 18, iMat.capTop, x, 0.202, z));
-    }
-  }
-
-  // 黑色 MOS / 电感块
-  for(let i = 0; i < 4; i++){
-    gLed.add(ibox(0.135, 0.100, 0.125, iMat.chipBd, 0.60 + (i%2)*0.20, 0.110, -0.36 + Math.floor(i/2)*0.24));
-  }
-  for(let i = 0; i < 2; i++){
-    gLed.add(ibox(0.165, 0.105, 0.145, iMat.chipBd, 0.58, 0.112, 0.10 + i*0.26));
-  }
-
-  // 白色接线端子排（实物：带红黑白线）
-  gLed.add(ibox(0.36, 0.078, 0.085, iMat.wWhite, 0.62, 0.098, 0.56));
-  for(let i = 0; i < 5; i++) gLed.add(icyl(0.013, 0.013, 0.034, 8, iMat.steel, 0.48 + i*0.070, 0.136, 0.56));
-  gLed.add(iwire([0.50, 0.10, 0.60], [0.42, 0.20, 0.70], 0.010, iMat.wRed));
-  gLed.add(iwire([0.57, 0.10, 0.60], [0.56, 0.18, 0.72], 0.010, iMat.wBlack));
-  gLed.add(iwire([0.64, 0.10, 0.60], [0.70, 0.16, 0.74], 0.010, iMat.wWhite));
-
-  // 立式排线座
-  gLed.add(ibox(0.18, 0.070, 0.040, iMat.aluDark, -0.80, 0.092, 0.42));
-  // 贴片元件
-  gLed.add(iChipField(BW, BD, 64, 31));
-  // 支撑柱
-  for(const x of [-BW/2+0.07, 0, BW/2-0.07]) for(const z of [-BD/2+0.07, BD/2-0.07]){
-    gLed.add(icyl(0.026, 0.026, 0.075, 10, iMat.steel, x, 0.010, z));
-  }
-}
-addInner('ledboard', 'LED 驱动功率板', gLed, 0.95, 0.78, FLOOR + 0.030,
-  new THREE.Vector3(0.8, 1, 0.6), 0.30);
-
-// ── 6. 光源模组（实物：左中下一块银色 CNC 铝块 + 下方并排金属螺纹接头）
+// ── 5. 光源模组（实物：一块 CNC 银铝基座 + 3 个抛光银色圆柱炮管并排，炮管朝前面板）
 const gEngine = new THREE.Group();
 {
-  // 铝合金主体
-  gEngine.add(imk(new RoundedBoxGeometry(0.40, 0.30, 0.76, 3, 0.018), iMat.alu, 0, 0.160, 0.02));
-  // 顶面加工纹
-  gEngine.add(ibox(0.33, 0.012, 0.68, iMat.aluDark, 0, 0.312, 0.02));
-  // 侧向黑色夹块
-  gEngine.add(ibox(0.105, 0.245, 0.30, iMat.blackSf, -0.225, 0.160, -0.18));
-  // 下方 3 个金属螺纹接头（实物特征）
-  for(let i = 0; i < 3; i++){
-    const zz = -0.24 + i*0.16;
-    const t = icyl(0.052, 0.052, 0.17, 20, iMat.steel, -0.30, 0.160, zz);
-    t.rotation.z = Math.PI/2; gEngine.add(t);
-    const cap = icyl(0.036, 0.036, 0.045, 16, iMat.aluDark, -0.405, 0.160, zz);
-    cap.rotation.z = Math.PI/2; gEngine.add(cap);
-    // 接头螺纹圈
-    const th = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.009, 6, 20), iMat.steelDk);
-    th.rotation.y = Math.PI/2; th.position.set(-0.38, 0.160, zz); gEngine.add(th);
+  // CNC 铝合金基座（带侧向铣削槽与倒角台阶）
+  gEngine.add(imk(new RoundedBoxGeometry(0.78, 0.180, 0.62, 3, 0.014), iMat.alu, 0, 0.110, 0.02));
+  // 基座侧面铣削槽（实物：侧面有明显的加工纹路）
+  for(let i = 0; i < 5; i++){
+    gEngine.add(ibox(0.006, 0.110, 0.026, iMat.aluDark, -0.392, 0.105, -0.20 + i*0.11));
   }
-  // 底部黑色发光模块
-  gEngine.add(ibox(0.26, 0.120, 0.24, iMat.blackSf, 0.02, 0.070, 0.34));
-  gEngine.add(icyl(0.048, 0.048, 0.012, 20, iMat.glow, 0.02, 0.135, 0.34));
-  // 顶部固定螺钉
-  for(const z of [-0.34, 0.38]) gEngine.add(icyl(0.022, 0.022, 0.012, 10, iMat.steel, 0.15, 0.320, z));
-  // 到激光模组的短光纤
-  gEngine.add(itube([[0.06, 0.20, 0.40], [0.14, 0.16, 0.52], [0.20, 0.10, 0.60]], 0.020, iMat.wBlack, 20));
-}
-addInner('engine', '光源模组', gEngine, -1.24, 0.74, FLOOR - 0.02,
-  new THREE.Vector3(-0.8, 1, 0.7), 0.34);
+  for(let i = 0; i < 4; i++){
+    gEngine.add(ibox(0.070, 0.110, 0.006, iMat.aluDark, -0.25 + i*0.16, 0.105, -0.292));
+  }
+  // 二级台阶（顶面收窄）
+  gEngine.add(ibox(0.66, 0.055, 0.52, iMat.alu, 0, 0.226, 0.02));
+  // 基座四角固定螺钉
+  for(const sx of [-1, 1]) for(const sz of [-1, 1]){
+    gEngine.add(icyl(0.022, 0.022, 0.012, 10, iMat.steel, sx*0.32, 0.256, 0.02 + sz*0.24));
+  }
+  // 基座顶部加工纹（细凹槽）
+  for(let i = 0; i < 4; i++){
+    gEngine.add(ibox(0.60, 0.006, 0.014, iMat.aluDark, 0, 0.256, -0.16 + i*0.14));
+  }
+  // 侧向黑色夹块（实物：基座侧面夹着黑色块）
+  gEngine.add(ibox(0.110, 0.230, 0.44, iMat.blackSf, -0.470, 0.130, -0.10));
 
-// ── 7. 激光模组 + 立式驱动小板（实物：黑色方块 + 白色 NVFY 标签 + 竖立绿色小板）
+  // 3 个抛光银色炮管（朝 +Z 前方，前端有螺纹接头）
+  for(let i = 0; i < 3; i++){
+    const bx = -0.28 + i*0.28;
+    const by = 0.300;
+    // 炮管主体
+    const barrel = icyl(0.106, 0.106, 0.40, 28, iMat.tube, bx, by, 0.28);
+    barrel.rotation.x = Math.PI/2; gEngine.add(barrel);
+    // 前端凸台 + 螺纹接头
+    const nose = icyl(0.078, 0.078, 0.11, 24, iMat.steel, bx, by, 0.535);
+    nose.rotation.x = Math.PI/2; gEngine.add(nose);
+    const th = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.012, 6, 24), iMat.steelDk);
+    th.rotation.y = Math.PI/2; th.position.set(bx, by, 0.480); gEngine.add(th);
+    // 尾部锁紧环
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.110, 0.014, 6, 28), iMat.steelDk);
+    ring.rotation.y = Math.PI/2; ring.position.set(bx, by, 0.080); gEngine.add(ring);
+    // 炮管支柱
+    gEngine.add(ibox(0.170, 0.160, 0.120, iMat.aluDark, bx, 0.230, 0.220));
+    // 出光孔（暗面 + 微光）
+    gEngine.add(icyl(0.036, 0.036, 0.010, 16, iMat.glow, bx, by, 0.592));
+  }
+  // 顶部固定螺钉
+  for(const z of [-0.36, 0.24]) gEngine.add(icyl(0.020, 0.020, 0.012, 10, iMat.steel, 0.32, 0.204, z));
+  // 底部软管（到激光模组）
+  gEngine.add(itube([[-0.26, 0.16, -0.30], [-0.30, 0.12, -0.42], [-0.34, 0.08, -0.52]], 0.020, iMat.wBlack, 20));
+}
+addInner('engine', '光源模组（3 路炮管）', gEngine, -0.86, 0.62, FLOOR + 0.01,
+  new THREE.Vector3(-0.6, 1, 0.7), 0.34);
+
+// ── 6. 激光模组 + 竖立驱动小板（实物：黑方块 + 白色 NVFY 标签 + 竖立绿色小板，元件朝外）
 const gLaser = new THREE.Group();
 {
   // 黑色主体
-  gLaser.add(imk(new RoundedBoxGeometry(0.30, 0.26, 0.30, 3, 0.012), iMat.blackSf, 0, 0.150, 0.02));
+  gLaser.add(imk(new RoundedBoxGeometry(0.34, 0.240, 0.34, 3, 0.012), iMat.blackSf, 0, 0.132, 0.02));
   // 白色标签（NVFY）
-  gLaser.add(ibox(0.19, 0.004, 0.095, iMat.wWhite, 0.01, 0.288, 0.02));
+  gLaser.add(ibox(0.21, 0.004, 0.105, iMat.wWhite, 0.01, 0.254, 0.02));
   // 顶部金属圆盖
-  gLaser.add(icyl(0.062, 0.062, 0.030, 20, iMat.steel, -0.06, 0.275, -0.06));
+  gLaser.add(icyl(0.070, 0.070, 0.026, 22, iMat.steel, -0.07, 0.258, -0.07));
+  // 散热银块
+  gLaser.add(ibox(0.160, 0.060, 0.180, iMat.alu, 0.10, 0.256, -0.02));
 
-  // 竖立的绿色驱动小板（实物很清楚是立着的）
+  // 竖立的绿色驱动小板（实物很清楚是立着的，元件朝外）
   const vp = new THREE.Group();
-  vp.position.set(0.01, 0.245, 0.20);
-  vp.rotation.x = -0.16;
-  vp.add(ibox(0.30, 0.21, 0.014, iMat.pcb, 0, 0, 0));
-  vp.add(ibox(0.30, 0.21, 0.004, iMat.pcbDark, 0, 0, -0.008));
-  // 立板上的元件（贴在板面上）
-  for(let i = 0; i < 7; i++){
-    const ex = -0.11 + (i%3)*0.11, ey = 0.06 - Math.floor(i/3)*0.075;
-    vp.add(ibox(0.045, 0.032, 0.020, i > 4 ? iMat.chip : iMat.chipBd, ex, ey, 0.014));
+  vp.position.set(0.02, 0.300, 0.24);
+  vp.rotation.x = -0.14;
+  vp.add(ibox(0.32, 0.230, 0.014, iMat.pcb, 0, 0, 0));
+  vp.add(ibox(0.32, 0.230, 0.004, iMat.pcbDark, 0, 0, -0.008));
+  for(let i = 0; i < 8; i++){
+    const ex = -0.115 + (i%3)*0.115, ey = 0.070 - Math.floor(i/3)*0.070;
+    vp.add(ibox(0.048, 0.034, 0.020, i > 5 ? iMat.chip : iMat.chipBd, ex, ey, 0.014));
   }
-  vp.add(ibox(0.065, 0.075, 0.030, iMat.aluDark, 0.10, 0.03, 0.022));
+  vp.add(ibox(0.068, 0.078, 0.030, iMat.aluDark, 0.105, 0.036, 0.022));
+  // 立板白色排线座
+  vp.add(ibox(0.085, 0.048, 0.026, iMat.wWhite, -0.105, -0.086, 0.016));
   gLaser.add(vp);
-  // 立板与主体的连接线
-  gLaser.add(iwire([0.01, 0.16, 0.20], [0.01, 0.27, 0.05], 0.010, iMat.wWhite));
-  gLaser.add(iwire([-0.04, 0.16, 0.20], [-0.06, 0.26, 0.02], 0.010, iMat.wBlack));
+  // 立板连接线
+  gLaser.add(iwire([0.02, 0.20, 0.24], [0.02, 0.29, 0.06], 0.010, iMat.wWhite));
+  gLaser.add(iwire([-0.05, 0.20, 0.24], [-0.07, 0.28, 0.03], 0.010, iMat.wBlack));
 
   // 底部安装板
-  gLaser.add(ibox(0.42, 0.018, 0.30, iMat.aluDark, 0, 0.008, 0.06));
-  // 尾部光纤
-  gLaser.add(itube([[0, 0.14, -0.13], [0.02, 0.11, -0.24], [0.03, 0.06, -0.30]], 0.016, iMat.wBlack, 22));
+  gLaser.add(ibox(0.46, 0.018, 0.34, iMat.aluDark, 0, 0.009, 0.04));
+  // 尾部黑色光纤束
+  gLaser.add(itube([[0, 0.14, -0.14], [0.02, 0.11, -0.26], [0.03, 0.07, -0.34]], 0.018, iMat.wBlack, 22));
 }
-addInner('laser', '激光模组 + 驱动板', gLaser, -0.55, 1.02, FLOOR + 0.004,
-  new THREE.Vector3(-0.3, 1, 1), 0.36);
+addInner('laser', '激光模组 + 立式驱动板', gLaser, -1.60, 1.00, FLOOR + 0.005,
+  new THREE.Vector3(-0.7, 1, 0.9), 0.34);
 
-// ── 8. 前面板内侧小板（实物：最下沿一条横贯的小绿板 + 走线）
+// ── 7. 侧壁立式小板（实物：左侧内壁贴一块竖立绿色小板，白色连接器朝内）
+const gSide = new THREE.Group();
+{
+  // 贴壁安装支架（浅灰钣金折弯件，把立板托在内壁上）
+  gSide.add(ibox(0.020, 0.360, 0.80, iMat.sheet, -0.032, 0.560, 0));
+  gSide.add(ibox(0.055, 0.030, 0.80, iMat.sheet, -0.010, 0.385, 0));
+  gSide.add(ibox(0.055, 0.030, 0.80, iMat.sheet, -0.010, 0.735, 0));
+  // 竖立绿板（法线朝 +X）
+  const bd = new THREE.Group();
+  bd.position.set(0, 0.560, 0);
+  bd.rotation.y = Math.PI/2;
+  bd.add(ibox(0.72, 0.300, 0.014, iMat.pcb, 0, 0, 0));
+  bd.add(ibox(0.72, 0.300, 0.004, iMat.pcbDark, 0, 0, -0.008));
+  // 板面元件
+  for(let i = 0; i < 9; i++){
+    const ex = -0.28 + (i%3)*0.24, ey = 0.095 - Math.floor(i/3)*0.090;
+    bd.add(ibox(0.060, 0.048, 0.022, i > 6 ? iMat.chip : iMat.chipBd, ex, ey, 0.016));
+  }
+  bd.add(ibox(0.090, 0.060, 0.028, iMat.wWhite,  0.26, -0.108, 0.018));
+  bd.add(ibox(0.090, 0.060, 0.028, iMat.wWhite, -0.26, -0.108, 0.018));
+  gSide.add(bd);
+  // 白色塑料支柱
+  for(const z of [-0.28, 0.28]) for(const y of [0.44, 0.68]){
+    const post = icyl(0.018, 0.018, 0.055, 8, iMat.wWhite, -0.014, y, z);
+    post.rotation.z = Math.PI/2;
+    gSide.add(post);
+  }
+}
+addInner('sidepcb', '侧壁立式小板', gSide, -1.82, 0.20, FLOOR,
+  new THREE.Vector3(-1, 0.6, 0), 0.28);
+
+// ── 8. 前面板内侧小板（实物：最前一条横贯的小绿板 + 白色排线座）
 const gFrontPcb = new THREE.Group();
 {
-  gFrontPcb.add(ibox(1.28, 0.020, 0.24, iMat.pcb, 0, 0.030, 0));
-  gFrontPcb.add(iChipField(1.20, 0.20, 18, 53));
-  gFrontPcb.add(ibox(0.075, 0.058, 0.075, iMat.wWhite, -0.36, 0.070, 0));
-  gFrontPcb.add(ibox(0.075, 0.058, 0.075, iMat.wWhite,  0.42, 0.070, 0));
-  gFrontPcb.add(iwire([-0.36, 0.10, 0], [-0.36, 0.24, -0.06], 0.020, iMat.wWhite));
-  gFrontPcb.add(iwire([ 0.30, 0.045, 0], [ 0.52, 0.10, -0.02], 0.024, iMat.wBlack));
+  gFrontPcb.add(ibox(1.30, 0.020, 0.24, iMat.pcb, 0, 0.030, 0));
+  gFrontPcb.add(ibox(1.22, 0.004, 0.20, iMat.pcbDark, 0, 0.021, 0));
+  gFrontPcb.add(iChipField(1.22, 0.20, 20, 53));
+  gFrontPcb.children[gFrontPcb.children.length-1].position.y = 0.040;
+  gFrontPcb.add(ibox(0.080, 0.060, 0.080, iMat.wWhite, -0.38, 0.070, 0));
+  gFrontPcb.add(ibox(0.080, 0.060, 0.080, iMat.wWhite,  0.44, 0.070, 0));
+  gFrontPcb.add(iwire([-0.38, 0.10, 0], [-0.38, 0.24, -0.08], 0.020, iMat.wWhite));
+  gFrontPcb.add(iwire([ 0.32, 0.045, 0], [ 0.54, 0.10, -0.04], 0.024, iMat.wBlack));
+  // 支撑柱
+  for(const x of [-0.56, 0, 0.56]) gFrontPcb.add(icyl(0.022, 0.022, 0.032, 8, iMat.steel, x, 0.010, 0));
 }
-addInner('frontpcb', '前面板内侧小板', gFrontPcb, -0.54, 1.36, FLOOR + 0.055,
+addInner('frontpcb', '前面板内侧小板', gFrontPcb, -0.54, 1.30, FLOOR + 0.055,
   new THREE.Vector3(-0.2, 0.9, 1), 0.30);
 
-// ---------- 内部线束（实物：大量黑白线束扎，沿内腔边缘走） ----------
+// ---------- 内部线束（实物：大量黑白线束扎沿内腔边缘走，前面板处最密） ----------
 const gHarness = new THREE.Group();
 {
-  // 主束：从电源后部绕到右侧板卡
-  gHarness.add(itube([[-0.60, 0.30, -0.44],[-0.20, 0.34, -0.66],[0.30, 0.32, -0.80],
-                      [0.90, 0.28, -0.72],[1.30, 0.24, -0.52]], 0.028, iMat.wBlack, 48));
-  gHarness.add(itube([[-0.56, 0.36, -0.32],[-0.14, 0.40, -0.58],[0.36, 0.38, -0.68],
-                      [0.95, 0.32, -0.58],[1.35, 0.26, -0.40]], 0.020, iMat.wWhite, 48));
-  gHarness.add(itube([[-0.52, 0.42, -0.22],[-0.08, 0.44, -0.50],[0.40, 0.42, -0.58],
-                      [1.00, 0.34, -0.46],[1.38, 0.28, -0.32]], 0.018, iMat.wRed, 48));
-  // 前沿横贯线束（实物最下沿很明显）
-  gHarness.add(itube([[-1.30, 0.16, 1.16],[-0.60, 0.20, 1.24],[0.20, 0.18, 1.26],
-                      [0.80, 0.16, 1.20]], 0.026, iMat.wBlack, 40));
-  gHarness.add(itube([[-1.24, 0.20, 1.04],[-0.55, 0.24, 1.14],[0.25, 0.22, 1.16],
-                      [0.75, 0.20, 1.10]], 0.018, iMat.wWhite, 40));
+  // 主束：从光源模组绕左侧到主控板
+  gHarness.add(itube([[-0.50, 0.34, 0.34],[-1.10, 0.40, 0.10],[-1.30, 0.38, -0.40],
+                      [-0.90, 0.34, -0.86],[0.10, 0.30, -0.94],[0.60, 0.26, -0.80]], 0.026, iMat.wBlack, 56));
+  gHarness.add(itube([[-0.46, 0.40, 0.24],[-1.06, 0.46, 0.02],[-1.26, 0.44, -0.44],
+                      [-0.86, 0.40, -0.82],[0.14, 0.36, -0.90],[0.64, 0.32, -0.76]], 0.018, iMat.wWhite, 56));
+  gHarness.add(itube([[-0.42, 0.46, 0.14],[-1.00, 0.52, -0.06],[-1.20, 0.50, -0.48],
+                      [-0.82, 0.46, -0.78],[0.18, 0.42, -0.86],[0.68, 0.38, -0.72]], 0.016, iMat.wRed, 56));
+  // 前沿横贯线束（实物最前沿很明显）
+  gHarness.add(itube([[-1.40, 0.20, 1.14],[-0.70, 0.24, 1.22],[0.10, 0.22, 1.24],
+                      [0.80, 0.20, 1.18]], 0.026, iMat.wBlack, 44));
+  gHarness.add(itube([[-1.34, 0.24, 1.02],[-0.65, 0.28, 1.12],[0.15, 0.26, 1.14],
+                      [0.74, 0.24, 1.08]], 0.018, iMat.wWhite, 44));
   // 扎带
-  for(const x of [-0.35, 0.25, 0.85]) gHarness.add(ibox(0.032, 0.080, 0.032, iMat.wWhite, x, 0.22, -0.76));
-  for(const x of [-1.0, -0.2, 0.5]) gHarness.add(ibox(0.032, 0.075, 0.032, iMat.wWhite, x, 0.20, 1.22));
+  for(const x of [-0.88, 0.06, 0.58]) gHarness.add(ibox(0.032, 0.080, 0.032, iMat.wWhite, x, 0.28, -0.92));
+  for(const x of [-1.10, -0.26, 0.42]) gHarness.add(ibox(0.032, 0.075, 0.032, iMat.wWhite, x, 0.24, 1.20));
 }
-gHarness.position.y = FLOOR + 0.26;
+gHarness.position.y = FLOOR + 0.10;
 device.add(gHarness);
 
 // ═══════════════════════════════════════════════════════════
@@ -1908,6 +1962,23 @@ window.__ex = {
     });
     return bad;
   }
+};
+window.__exCam = (th, ph, r, tx, ty, tz) => {
+  thetaUser = th; phiAccum = ph; radius = r;
+  target.set(tx || 0, ty || 0, tz || 0);
+  applyCam(); renderNow();
+};
+window.__hideShell = b => { for(const s of shellParts) s.group.visible = !b; renderNow(); };
+window.__bounds = () => {
+  const bb = new THREE.Box3(), out = [];
+  for(const p of innerParts){
+    bb.setFromObject(p.grp);
+    out.push({id: p.id,
+      x: [+bb.min.x.toFixed(2), +bb.max.x.toFixed(2)],
+      y: [+bb.min.y.toFixed(2), +bb.max.y.toFixed(2)],
+      z: [+bb.min.z.toFixed(2), +bb.max.z.toFixed(2)]});
+  }
+  return out;
 };
 
 let spin=false,raf;
