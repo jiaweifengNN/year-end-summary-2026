@@ -1856,28 +1856,63 @@ const gPipe = new THREE.Group();
 addInner('pipe', '不锈钢热管 + 铝鳍片', gPipe, -1.62, 0.42, FLOOR + 0.10,
   new THREE.Vector3(-1, 0.7, 0), 0.26);
 
-// ── 3. 电源模组（实物：中上部一个深灰黑大方盒，表面平整，仅一道凹线）
+// ── 3. 电源模组（实物：整块 PCB 在下，电源方盒用铜柱架在 PCB 之上）
 const gPsu = new THREE.Group();
 {
-  const PW = 1.10, PD = 0.86, PH = 0.34;
-  gPsu.add(imk(new RoundedBoxGeometry(PW, PH, PD, 3, 0.012), iMat.blackSf, 0, PH/2 + 0.010, 0));
-  // 顶面凹线（金属壳体折边痕）
-  gPsu.add(ibox(PW*0.92, 0.004, 0.012, iMat.chip, 0, PH + 0.012, -PD*0.20));
+  const BW = 1.02, BD = 0.88;          // 下层 PCB（比电源盒每边宽出 0.09，露出绿边）
+  const PW = 0.84, PD = 0.70, PH = 0.32;  // 电源盒
+  const PCBT = 0.026;                  // PCB 厚度
+  const LIFT = 0.080;                  // 电源盒架高（铜柱高度）
+  const BOX_Y = PCBT + LIFT;           // 电源盒底面
+
+  // ① 下层 PCB（电源安装基板）
+  gPsu.add(ibox(BW, PCBT, BD, iMat.pcb, 0, PCBT/2, 0));
+  gPsu.add(ibox(BW - 0.05, 0.004, BD - 0.05, iMat.pcbDark, 0, 0.004, 0));
+
+  // PCB 上的元件：大电流铜排 + 滤波电容 + 电感 + 贴片
+  gPsu.add(ibox(BW - 0.14, 0.012, 0.070, iMat.copper, 0, PCBT + 0.006, -BD/2 + 0.075));
+  gPsu.add(ibox(BW - 0.14, 0.012, 0.070, iMat.copper, 0, PCBT + 0.006,  BD/2 - 0.075));
+  for(let i = 0; i < 4; i++){
+    const x = -0.36 + i*0.235;
+    // 电源盒外围露出的滤波电容（左右两侧各 2 个）
+    gPsu.add(icyl(0.048, 0.048, 0.105, 16, iMat.chipBd, x, PCBT + 0.053, -BD/2 + 0.020));
+    gPsu.add(icyl(0.046, 0.046, 0.007, 16, iMat.capTop, x, PCBT + 0.108, -BD/2 + 0.020));
+  }
+  // 电感黑块
+  gPsu.add(ibox(0.13, 0.085, 0.11, iMat.chipBd, -0.40, PCBT + 0.043, BD/2 - 0.020));
+  gPsu.add(ibox(0.13, 0.085, 0.11, iMat.chipBd,  0.40, PCBT + 0.043, BD/2 - 0.020));
+  // 贴片元件（PCB 边缘露出部分）
+  gPsu.add(iChipField(BW - 0.04, BD - 0.04, 22, 91));
+
+  // ② 四角铜柱，把电源盒架起来
+  const cx = PW/2 - 0.070, cz = PD/2 - 0.070;
+  for(const x of [-cx, cx]) for(const z of [-cz, cz]){
+    gPsu.add(icyl(0.030, 0.030, LIFT, 12, iMat.steel, x, PCBT + LIFT/2, z));
+    // 上下螺母
+    gPsu.add(icyl(0.040, 0.040, 0.010, 6, iMat.steel, x, PCBT + LIFT - 0.006, z));
+    gPsu.add(icyl(0.040, 0.040, 0.010, 6, iMat.steel, x, PCBT + 0.008, z));
+  }
+
+  // ③ 电源盒（架在 PCB 之上）
+  gPsu.add(imk(new RoundedBoxGeometry(PW, PH, PD, 3, 0.012), iMat.blackSf, 0, BOX_Y + PH/2, 0));
+  // 顶面折边凹线
+  gPsu.add(ibox(PW*0.92, 0.004, 0.012, iMat.chip, 0, BOX_Y + PH + 0.002, -PD*0.20));
   // 侧面细散热格栅
   const pv = iSlotGrille(PD*0.52, 0.13, 9, iMat.black);
-  pv.rotation.y = Math.PI/2; pv.position.set(PW/2 + 0.002, PH*0.52, 0); gPsu.add(pv);
-  // 四角螺钉
-  for(const x of [-PW/2+0.075, PW/2-0.075]) for(const z of [-PD/2+0.075, PD/2-0.075]){
-    gPsu.add(icyl(0.020, 0.020, 0.010, 10, iMat.steel, x, PH + 0.014, z));
+  pv.rotation.y = Math.PI/2; pv.position.set(PW/2 + 0.002, BOX_Y + PH*0.52, 0); gPsu.add(pv);
+  // 盒顶四角螺钉
+  for(const x of [-PW/2+0.070, PW/2-0.070]) for(const z of [-PD/2+0.070, PD/2-0.070]){
+    gPsu.add(icyl(0.020, 0.020, 0.010, 10, iMat.steel, x, BOX_Y + PH + 0.004, z));
   }
-  // 底部绝缘垫
-  gPsu.add(ibox(PW*0.96, 0.014, PD*0.96, iMat.rubber, 0, 0.007, 0));
-  // 输出线束（实物：从右下角引出黑白红线）
-  gPsu.add(iwire([PW/2-0.16, PH+0.02, PD/2-0.12], [PW/2-0.10, PH+0.15, PD/2+0.18], 0.011, iMat.wRed));
-  gPsu.add(iwire([PW/2-0.07, PH+0.02, PD/2-0.12], [PW/2-0.02, PH+0.13, PD/2+0.20], 0.011, iMat.wBlack));
-  gPsu.add(iwire([PW/2-0.12, PH+0.02, PD/2-0.12], [PW/2-0.06, PH+0.12, PD/2+0.22], 0.011, iMat.wWhite));
+  // 盒底绝缘垫
+  gPsu.add(ibox(PW*0.96, 0.012, PD*0.96, iMat.rubber, 0, BOX_Y + 0.006, 0));
+
+  // ④ 电源盒到 PCB 的功率连线
+  gPsu.add(iwire([ PW/2-0.14, BOX_Y+0.01, PD/2-0.10], [ PW/2-0.10, PCBT+0.02, PD/2-0.02], 0.011, iMat.wRed));
+  gPsu.add(iwire([ PW/2-0.06, BOX_Y+0.01, PD/2-0.10], [ PW/2-0.02, PCBT+0.02, PD/2-0.06], 0.011, iMat.wBlack));
+  gPsu.add(iwire([-PW/2+0.10, BOX_Y+0.01, PD/2-0.10], [-BW/2+0.14, PCBT+0.02, BD/2-0.16], 0.011, iMat.wWhite));
 }
-addInner('psu', '电源模组', gPsu, 0.56, -0.36, FLOOR + 0.01,
+addInner('psu', '电源模组', gPsu, 0.48, -0.36, FLOOR + 0.01,
   new THREE.Vector3(0.4, 1, -0.5), 0.30);
 
 // ── 4. 主控板 + 大散热片 + 网口/USB（实物：右上方绿板，中部一块大黑色竖鳍散热片）
@@ -1916,7 +1951,7 @@ const gMain = new THREE.Group();
     gMain.add(icyl(0.028, 0.028, 0.075, 10, iMat.steel, x, 0.012, z));
   }
 }
-addInner('mainboard', '主控板 + 散热片', gMain, 1.44, -0.41, FLOOR + 0.028,
+addInner('mainboard', '主控板 + 散热片', gMain, 1.46, -0.41, FLOOR + 0.028,
   new THREE.Vector3(1, 1, -0.4), 0.32);
 
 // ── 5. LED 驱动功率板（实物：右下大片绿板，成排银色铝电解电容 + 黑色 MOS/电感）
