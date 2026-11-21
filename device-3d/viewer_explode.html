@@ -71,7 +71,7 @@
   <canvas id="cv"></canvas>
   <div class="panel" id="title">
     <h1>光源主机 · 爆炸态解构</h1>
-    <p>拖动「爆炸程度」把六面钣金向外拆开，露出内腔 <b>14 个器件分区</b>：重点件 <b>散热模块</b> · <b>电源模块</b> · <b>IMX 主控单元</b> · 主控板（含<b>两颗 MCU</b>）；另含铜热管组 · 光源模组 · FY 驱动模块 · 继电器/接触器组 · 后壁接线端子排 · 前左温控小板 · 光源散热座 · 侧壁立板 · 右侧扩展背板 · 前面板小板。</p>
+    <p>拖动「爆炸程度」把六面钣金向外拆开，露出内腔 <b>13 个器件分区</b>：重点件 <b>散热模块</b> · <b>电源模块</b> · <b>IMX 主控单元</b> · 主控板（含<b>两颗 MCU</b>）；另含铜热管组 · <b>光源模组</b>（抛光铝块 + 3 路滚花光纤接头）· FY 驱动模块 · 继电器/接触器组 · 后壁接线端子排 · 前左温控小板 · 侧壁立板 · 右侧扩展背板 · 前面板小板。</p>
     <span class="tag">Three.js 实时渲染 · 六面爆炸解构 · 四向 360°</span>
   </div>
   <div class="panel btns">
@@ -1701,104 +1701,108 @@ gPipe.rotation.y = Math.PI/2;   // 管束改为沿 Z 竖直走向（贴 -X 内�
 addInner('pipe', '铜热管组 + 鳍片冷凝器', gPipe, -1.64, -0.76, FLOOR + 0.005,
   new THREE.Vector3(-0.4, 0.9, -1), 0.30);
 
-// ── 5. 光源模组（对照实物：一整块镜面抛光楔形金属块，顶面开长槽，槽内 3 个滚花圆柱接头斜向前伸出，末端接黑色光纤）
-// 滚花环辅助（沿 Z 轴）
-function iknurl(r, h, n, mat, bx, by, bz, parent){
-  for(let i = 0; i < n; i++){
-    const a = i / n * Math.PI * 2;
-    const rib = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, h), mat);
-    rib.position.set(bx + Math.cos(a)*r, by + Math.sin(a)*r, bz);
-    rib.rotation.z = a;
-    parent.add(rib);
-  }
-}
+// ── 5. 光源模组（对照实物：厚长方形镜面抛光铝块，−X 侧面开矩形腔，腔内 3 个滚花圆柱接头沿 Z 并排、朝 −X 水平伸出；顶面盖黑色压板；铝块坐在黑色滑台底板上）
 const gEngine = new THREE.Group();
 {
-  const MW = 0.420, MH = 0.290, MD = 0.780;   // 主块：宽 × 高 × 长（长轴沿 Z）
-  const MY0 = 0.062;                           // 主块底面高度
-  const MTop = MY0 + MH;                       // 主块顶面 = 0.352
-  const GX = 0.155, GZ0 = -0.330, GZ1 = -0.170; // 槽：靠后段，x±GX，z 从 GZ0 到 GZ1
-  const GY = 0.110;                            // 围框高度（槽深）
+  const BW = 0.500, BH = 0.340, BD = 0.920;   // 铝块外形：宽(X) × 高(Y) × 长(Z，长轴沿 Z)
+  const SK = 0.052;                            // 黑色滑台底板厚度
+  const Y0 = SK;                               // 铝块底面
+  const Y1 = SK + BH;                          // 铝块顶面
+  const CAV_X = -0.250, CAV_X2 = 0.100;        // 腔口 / 腔内壁
+  const CAV_Y0 = Y0 + 0.085, CAV_Y1 = Y1 - 0.135;
+  const CAV_YC = (CAV_Y0 + CAV_Y1) / 2;
 
-  // ── ① 主块：镜面抛光楔形块（底面向前缘内收 → 前侧面成为大斜面；右端顶部微降 → 圆角感）
-  const mg = new THREE.BoxGeometry(MW, MH, MD, 1, 1, 1);
-  {
-    const pos = mg.attributes.position;
-    for(let i = 0; i < pos.count; i++){
-      const y = pos.getY(i), z = pos.getZ(i), x = pos.getX(i);
-      if(y < 0 && z > 0) pos.setZ(i, z - 0.090);   // 前斜面
-      if(x > 0 && y > 0) pos.setY(i, y - 0.030);   // 右端收顶
-      if(x > 0 && y < 0) pos.setY(i, y + 0.010);
+  // ── ① 黑色滑台底板（铝块坐在上面，实物下面还有导轨滑台）
+  gEngine.add(imk(new RoundedBoxGeometry(0.560, SK, 0.980, 2, 0.008), iMat.anode, 0, SK/2, 0));
+  // 横穿滑台的镀镍圆销 ×2（实物两端各一根）
+  for(const z of [-0.300, 0.300]){
+    const pin = icyl(0.026, 0.026, 0.620, 16, iMat.steel, 0, SK/2, z);
+    pin.rotation.z = Math.PI/2; gEngine.add(pin);
+    for(const sx of [-1, 1]){
+      const cap = icyl(0.034, 0.034, 0.016, 16, iMat.steel, sx*0.310, SK/2, z);
+      cap.rotation.z = Math.PI/2; gEngine.add(cap);
     }
-    mg.computeVertexNormals();
   }
-  const mainBody = new THREE.Mesh(mg, iMat.aluPol);
-  mainBody.position.set(0, MY0 + MH/2, 0);
-  mainBody.castShadow = true; mainBody.receiveShadow = true;
-  gEngine.add(mainBody);
 
-  // ── ② 顶面靠后的长槽（前方留出一大片平面，接头越过平面从前缘伸出）
-  const GZC = (GZ0 + GZ1) / 2, GZD = GZ1 - GZ0;
-  gEngine.add(ibox(GX*2, 0.014, GZD, iMat.aluDark, 0, MTop - 0.005, GZC));                     // 槽底
-  gEngine.add(ibox(MW, GY, 0.080, iMat.aluPol, 0, MTop + GY/2, GZ0 - 0.040));                  // 槽后壁
-  gEngine.add(ibox((MW/2 - GX), GY, GZD, iMat.aluPol, -(GX + MW/2)/2, MTop + GY/2, GZC));       // 左边条
-  gEngine.add(ibox((MW/2 - GX), GY, GZD, iMat.aluPol,  (GX + MW/2)/2, MTop + GY/2, GZC));       // 右边条
-  // 槽壁暗带
-  for(const sx of [-1, 1]) gEngine.add(ibox(0.008, GY - 0.020, GZD - 0.010, iMat.steelDk, sx*GX, MTop + GY/2, GZC));
-
-  // ── ③ 顶面内六角螺栓 + 右端圆角台阶 + 左端竖直端面凸台
-  for(const sx of [-1, 1]) for(const z of [-0.030, 0.120, 0.270]){
-    gEngine.add(icyl(0.023, 0.023, 0.014, 12, iMat.steel, sx*0.168, MTop - 0.002, z));
-    gEngine.add(icyl(0.013, 0.013, 0.008, 6, iMat.steelDk, sx*0.168, MTop + 0.006, z));
+  // ── ② 抛光铝块：U 形截面（下板 + 上盖 + +X 侧壁围出朝 −X 开口的矩形腔）
+  gEngine.add(ibox(BW, 0.100, BD, iMat.aluPol, 0, Y0 + 0.050, 0));                    // 下板
+  gEngine.add(ibox(BW, 0.090, BD, iMat.aluPol, 0, Y1 - 0.045, 0));                     // 上盖
+  gEngine.add(ibox(0.150, CAV_Y1 - CAV_Y0, BD, iMat.aluPol, 0.175, CAV_YC, 0));        // +X 侧壁
+  // 腔内衬板（深灰，让开口有层次）
+  gEngine.add(ibox(0.340, 0.010, BD - 0.020, iMat.aluDark, -0.075, CAV_Y0 + 0.005, 0));
+  // 铝块棱边倒角亮边（实物棱边是一圈亮倒角）
+  for(const z of [-BD/2 - 0.001, BD/2 + 0.001]){
+    gEngine.add(ibox(BW - 0.016, 0.010, 0.006, iMat.aluPol, 0, Y1 - 0.004, z));
+    gEngine.add(ibox(BW - 0.016, 0.010, 0.006, iMat.aluPol, 0, Y0 + 0.004, z));
   }
-  // 右端竖直面上的一排小螺栓（实物右端有大圆角，这里用竖向螺栓列表达）
-  for(let i = 0; i < 3; i++) gEngine.add(icyl(0.017, 0.017, 0.014, 10, iMat.steelDk, MW/2 - 0.006, MY0 + 0.045 + i*0.052, -0.100 + i*0.090));
-  // 左端竖直端面 + 圆柱凸台
-  gEngine.add(ibox(0.028, MH, MD - 0.040, iMat.aluPol, -MW/2 - 0.012, MY0 + MH/2, -0.014));
-  gEngine.add(ibox(0.090, 0.105, 0.090, iMat.aluPol, -MW/2 - 0.040, MY0 + 0.105, 0.020));
-  {
-    const bb = icyl(0.034, 0.034, 0.055, 18, iMat.aluPol, -MW/2 - 0.092, MY0 + 0.115, 0.020);
-    bb.rotation.z = Math.PI/2; gEngine.add(bb);
-    const bt = icyl(0.026, 0.026, 0.016, 14, iMat.rubber, -MW/2 - 0.120, MY0 + 0.115, 0.020);
-    bt.rotation.z = Math.PI/2; gEngine.add(bt);
+  for(const sx of [-1, 1]){
+    gEngine.add(ibox(0.008, 0.010, BD - 0.016, iMat.aluPol, sx*(BW/2 - 0.004), Y1 - 0.004, 0));
   }
-  // 前侧面上的圆形安放孔（实物：斜面上一排圆孔）
+  // +X 侧面散热沟（实物：侧面数道竖直细沟）
   for(let i = 0; i < 3; i++){
-    gEngine.add(icyl(0.020, 0.020, 0.010, 14, iMat.aluDark, -0.19 + i*0.19, MY0 + 0.052, MD/2 - 0.086));
+    gEngine.add(ibox(0.005, BH - 0.140, 0.018, iMat.aluDark, BW/2 + 0.001, Y0 + BH/2, -0.240 + i*0.240));
   }
-  // 左端侧面黑色小盖板
-  gEngine.add(ibox(0.030, 0.115, 0.130, iMat.anode, -MW/2 - 0.004, MY0 + 0.085, -0.108));
+  // −X 侧下方黑色固定板（实物铝块左下方压着一块黑件）
+  gEngine.add(ibox(0.034, 0.190, 0.620, iMat.anode, -0.262, Y0 + 0.095, 0));
+  // 腔口下沿的深灰台阶
+  gEngine.add(ibox(0.034, 0.018, BD - 0.040, iMat.aluPol, CAV_X - 0.006, CAV_Y0 + 0.009, 0));
 
-  // ── ④ 槽内 3 个滚花圆柱接头，共同朝 +Z 斜向下伸出（实物核心特征）
+  // ── ③ 顶面：黑色压板只占靠 −X 的一条（其余露出抛光铝）+ 银色窄凸条 + 内六角螺钉
+  gEngine.add(ibox(0.300, 0.020, 0.760, iMat.anode, -0.090, Y1 + 0.010, 0));            // 黑压板（窄条）
+  gEngine.add(ibox(0.286, 0.006, 0.740, iMat.chip, -0.090, Y1 + 0.022, 0));             // 压板顶面深灰
+  gEngine.add(ibox(0.130, 0.018, 0.340, iMat.aluPol, 0.135, Y1 + 0.009, 0));            // +X 侧银色窄凸条
+  for(const z of [-0.310, 0.310]){
+    gEngine.add(icyl(0.024, 0.024, 0.016, 14, iMat.steel, 0.135, Y1 + 0.024, z));
+    gEngine.add(icyl(0.014, 0.014, 0.008, 6, iMat.steelDk, 0.135, Y1 + 0.032, z));
+  }
+  // 黑压板上的内六角螺钉
+  for(const sx of [-0.180, -0.010]){
+    for(const z of [-0.320, 0.000, 0.320]){
+      gEngine.add(icyl(0.024, 0.024, 0.016, 14, iMat.steel, sx, Y1 + 0.026, z));
+      gEngine.add(icyl(0.014, 0.014, 0.008, 6, iMat.steelDk, sx, Y1 + 0.034, z));
+    }
+  }
+
+  // ── ④ 腔内 3 个滚花圆柱接头：沿 Z 并排，轴线沿 X 朝 −X 水平伸出（实物核心特征）
+  const NOZ = [-0.290, 0, 0.290];
+  const NY = CAV_YC;
   for(let i = 0; i < 3; i++){
-    const bx = -0.125 + i*0.125;
     const cg = new THREE.Group();
-    cg.position.set(bx, MTop + 0.048, GZ0 + 0.030);
-    cg.rotation.x = 0.19;                       // 基本平行顶面，仅略向下约 11°
-    // 支座法兰
-    const fl = icyl(0.049, 0.052, 0.030, 20, iMat.aluPol, 0, 0, -0.006);
-    fl.rotation.x = Math.PI/2; cg.add(fl);
+    cg.position.set(-0.200, NY, NOZ[i]);
+    const ax = (mesh, x) => { mesh.rotation.z = Math.PI/2; mesh.position.x = x; return mesh; };
+
+    // 支座法兰（贴腔口）
+    cg.add(ax(icyl(0.060, 0.062, 0.028, 20, iMat.aluPol, 0, 0, 0), -0.012));
     // 圆柱主体
-    const cyl = icyl(0.033, 0.033, 0.135, 20, iMat.aluPol, 0, 0, 0.072);
-    cyl.rotation.x = Math.PI/2; cg.add(cyl);
-    // 滚花锁紧段
-    const kn = icyl(0.043, 0.043, 0.062, 18, iMat.steel, 0, 0, 0.168);
-    kn.rotation.x = Math.PI/2; cg.add(kn);
-    iknurl(0.045, 0.060, 10, iMat.steelDk, 0, 0, 0.168, cg);
+    cg.add(ax(icyl(0.042, 0.042, 0.130, 20, iMat.aluPol, 0, 0, 0), -0.088));
+    // 滚花锁紧段（10 道棱）
+    cg.add(ax(icyl(0.048, 0.048, 0.076, 20, iMat.steel, 0, 0, 0), -0.190));
+    for(let k = 0; k < 10; k++){
+      const a = k / 10 * Math.PI * 2;
+      const rib = ibox(0.074, 0.009, 0.009, iMat.steelDk, -0.190, Math.cos(a)*0.046, Math.sin(a)*0.046);
+      rib.rotation.x = a; cg.add(rib);
+    }
     // 黑色橡胶护套
-    const bt2 = icyl(0.030, 0.037, 0.058, 16, iMat.rubber, 0, 0, 0.228);
-    bt2.rotation.x = Math.PI/2; cg.add(bt2);
+    cg.add(ax(icyl(0.038, 0.044, 0.058, 16, iMat.rubber, 0, 0, 0), -0.256));
     // 白色热缩标签
-    const tg = icyl(0.031, 0.031, 0.022, 16, iMat.wWhite, 0, 0, 0.266);
-    tg.rotation.x = Math.PI/2; cg.add(tg);
-    // 黑色光纤从端口弯出
-    cg.add(itube([[0, 0, 0.276], [-0.02, 0.008, 0.330], [-0.06, 0.030, 0.372], [-0.11, 0.050, 0.396]], 0.016, iMat.wBlack, 22));
+    cg.add(ax(icyl(0.040, 0.040, 0.026, 16, iMat.wWhite, 0, 0, 0), -0.296));
+    // 黑色光纤：从端口沿 −X 弯出，再折向 −Z 汇入线束
+    cg.add(itube([[-0.306, 0, 0], [-0.380, 0.006, -0.020], [-0.440, 0.020, -0.080],
+                  [-0.430, 0.040, -0.180], [-0.424, 0.055, -0.290]], 0.017, iMat.wBlack, 30));
+
     gEngine.add(cg);
   }
+  // 腔口上下沿的黑色卡箍
+  for(const z of [-0.435, 0.435]){
+    gEngine.add(ibox(0.060, CAV_Y1 - CAV_Y0 + 0.030, 0.030, iMat.anode, CAV_X + 0.010, CAV_YC, z));
+  }
+  // 腔内引出的一小束白线
+  gEngine.add(itube([[-0.180, CAV_Y1 - 0.020, 0.220], [-0.240, CAV_Y1 + 0.030, 0.320],
+                     [-0.260, CAV_Y1 + 0.060, 0.420]], 0.013, iMat.wWhite, 22));
 }
 
-addInner('engine', '光源模组（抛光楔形主块 + 3 路光纤接头）', gEngine, -1.32, 0.29, FLOOR + 0.010,
-  new THREE.Vector3(-0.6, 1, 0.7), 0.34);
+addInner('engine', '光源模组（抛光铝主块 + 3 路滚花光纤接头）', gEngine, -1.195, 0.400, FLOOR,
+  new THREE.Vector3(-0.7, 0.9, 0.5), 0.34);
 
 // ── 6. FY 驱动模块（实物：黑色阳极氧化长方块，顶面斜置银色三角盖板 + 两块斜 30° 绿色小板，底部两条抛光亮导轨 + FY 丝印）
 const gLaser = new THREE.Group();
@@ -1867,7 +1871,7 @@ const gLaser = new THREE.Group();
   // 模块引出的黑色线束
   gLaser.add(itube([[0.120, 0.130, FD/2 - 0.020], [0.150, 0.100, FD/2 + 0.070], [0.160, 0.060, FD/2 + 0.140]], 0.018, iMat.wBlack, 22));
 }
-addInner('laser', 'FY 驱动模块', gLaser, -0.60, 0.80, FLOOR + 0.020,
+addInner('laser', 'FY 驱动模块', gLaser, -0.60, 0.44, FLOOR + 0.020,
   new THREE.Vector3(-0.4, 1, 0.9), 0.36);
 
 // ── 7. 侧壁立式小板（实物：左侧内壁贴一块竖立绿色小板，白色连接器朝内）
@@ -2006,7 +2010,7 @@ addInner('terminal', '后壁接线端子排', gTerm, -0.720, -1.375, FLOOR,
 // ── 12. 前左温控 / 接插件小板组（填光源模组前方的大空位）
 const gSens = new THREE.Group();
 {
-  const BW = 0.660, BD = 0.480, PB = 0.024, LIFT = 0.048;
+  const BW = 0.600, BD = 0.400, PB = 0.024, LIFT = 0.048;
   const PY = LIFT + PB;
   gSens.add(ibox(BW, PB, BD, iMat.pcb, 0, LIFT + PB/2, 0));
   gSens.add(ibox(BW - 0.04, 0.004, BD - 0.04, iMat.pcbDark, 0, LIFT + 0.006, 0));
@@ -2033,7 +2037,7 @@ const gSens = new THREE.Group();
   // 进线束
   gSens.add(itube([[-0.320, 0.090, 0.180],[-0.120, 0.110, 0.215],[0.180, 0.100, 0.200]], 0.020, iMat.wBlack, 32));
 }
-addInner('sensor', '前左温控 / 接插件小板', gSens, -1.320, 0.980, FLOOR,
+addInner('sensor', '前左温控 / 接插件小板', gSens, -1.320, 1.080, FLOOR,
   new THREE.Vector3(-0.3, 0.9, 1), 0.30);
 
 // ── 13. 右侧立式扩展背板（架在主控板 +X 边缘，竖立填充右侧纵向空间）
@@ -2067,47 +2071,7 @@ const gRiser = new THREE.Group();
 addInner('riser', '右侧立式扩展背板', gRiser, 1.790, 0.300, FLOOR + 0.126,
   new THREE.Vector3(1, 0.9, 0.2), 0.34);
 
-// ── 14. 光源散热座 + 局部鼓风机组（填光源模组与继电器板之间的空位）
-const gDuct = new THREE.Group();
-{
-  // 底板条（贴在内腔底板上）
-  gDuct.add(ibox(0.780, 0.020, 0.480, iMat.sheet, 0, 0.010, 0));
-  // 抛光铝散热座（光源模组的热端底座）
-  gDuct.add(imk(new RoundedBoxGeometry(0.340, 0.300, 0.230, 2, 0.010), iMat.aluPol, -0.130, 0.170, -0.070));
-  gDuct.add(ibox(0.300, 0.014, 0.200, iMat.aluDark, -0.130, 0.322, -0.070));
-  // 散热座上的密鳍片
-  const dfin = ifins(0.300, 0.120, 0.190, 11, iMat.hsink, 'x');
-  dfin.position.set(-0.130, 0.392, -0.070); gDuct.add(dfin);
-  // 铜块到散热座的过渡
-  gDuct.add(ibox(0.120, 0.090, 0.130, iMat.copperDk, -0.290, 0.150, -0.070));
-  // 立式小轴流风机（方框 + 圆扇）
-  const fx = 0.205, fz = -0.055;
-  gDuct.add(icyl(0.130, 0.130, 0.075, 24, iMat.blackSf, fx, 0.100, fz));
-  gDuct.add(icyl(0.112, 0.112, 0.060, 24, iMat.rubber, fx, 0.118, fz));
-  for(let i = 0; i < 5; i++){
-    const bl = ibox(0.100, 0.008, 0.048, iMat.chipBd, fx, 0.150, fz);
-    bl.position.set(fx + Math.cos(i/5*Math.PI*2)*0.055, 0.150, fz + Math.sin(i/5*Math.PI*2)*0.055);
-    bl.rotation.y = -i/5*Math.PI*2; gDuct.add(bl);
-  }
-  gDuct.add(icyl(0.034, 0.034, 0.030, 14, iMat.aluDark, fx, 0.158, fz));
-  for(const sx of [-1, 1]) for(const sz of [-1, 1]){
-    gDuct.add(ibox(0.036, 0.075, 0.036, iMat.blackSf, fx + sx*0.120, 0.048, fz + sz*0.120));
-  }
-  // 白色接插件排（前沿）
-  for(let i = 0; i < 4; i++){
-    gDuct.add(ibox(0.090, 0.070, 0.075, iMat.wWhite, -0.290 + i*0.130, 0.055, 0.185));
-    gDuct.add(ibox(0.070, 0.012, 0.030, iMat.chipBd, -0.290 + i*0.130, 0.048, 0.230));
-  }
-  // 板边电容与贴片
-  for(let i = 0; i < 4; i++){
-    gDuct.add(icyl(0.026, 0.026, 0.072, 12, iMat.chipBd, 0.300, 0.056, -0.150 + i*0.085));
-  }
-  // 走线
-  gDuct.add(itube([[0.140, 0.190, 0.130],[0.020, 0.210, 0.150],[-0.140, 0.200, 0.120]], 0.016, iMat.wBlack, 26));
-  gDuct.add(itube([[-0.020, 0.240, 0.055],[-0.040, 0.260, -0.060],[-0.010, 0.270, -0.140]], 0.012, iMat.wWhite, 22));
-}
-addInner('duct', '光源散热座 + 局部鼓风机', gDuct, -0.660, 0.160, FLOOR + 0.004,
-  new THREE.Vector3(-0.4, 1, 0.5), 0.30);
+// （原「光源散热座 + 局部鼓风机组」分区已删除：光源模组与 FY 模块摆正后该处已无空位）
 
 // ---------- 底板压花筋 + 接地螺柱（固定件，让内腔底不显空） ----------
 const gRibs = new THREE.Group();
