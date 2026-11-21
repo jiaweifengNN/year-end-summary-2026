@@ -1786,9 +1786,6 @@ const gEngine = new THREE.Group();
     cg.add(ax(icyl(0.038, 0.044, 0.058, 16, iMat.rubber, 0, 0, 0), -0.256));
     // 白色热缩标签
     cg.add(ax(icyl(0.040, 0.040, 0.026, 16, iMat.wWhite, 0, 0, 0), -0.296));
-    // 黑色光纤：从端口沿 −X 弯出，再折向 −Z 汇入线束
-    cg.add(itube([[-0.306, 0, 0], [-0.380, 0.006, -0.020], [-0.440, 0.020, -0.080],
-                  [-0.430, 0.040, -0.180], [-0.424, 0.055, -0.290]], 0.017, iMat.wBlack, 30));
 
     gEngine.add(cg);
   }
@@ -2087,6 +2084,85 @@ const gRibs = new THREE.Group();
   gRibs.add(ibox(0.900, 0.048, 0.016, iMat.sheet, -0.300, FLOOR + 0.050, 0.814));
 }
 device.add(gRibs);
+
+// ---------- 出光孔内侧耦合座（属于前面板总成，随前面板一起爆炸） ----------
+// 实物：面板出光口背面是一个带调整环的法兰座，导光柱直通孔口，光纤束从内腔插进法兰
+const gPortIn = new THREE.Group();
+{
+  const PX = -0.72, PYp = 0.0, PZ = D / 2;   // 与外观 port 同轴（x=-0.72, y=0）
+
+  // 法兰盘（贴前面板内表面，z 1.436..1.480）
+  const fl = icyl(0.124, 0.124, 0.044, 32, iMat.aluDark, PX, PYp, PZ - 0.092);
+  fl.rotation.x = Math.PI / 2; gPortIn.add(fl);
+  // 法兰外圈亮边
+  const fr = icyl(0.130, 0.130, 0.014, 32, iMat.alu, PX, PYp, PZ - 0.116);
+  fr.rotation.x = Math.PI / 2; gPortIn.add(fr);
+  // 聚焦调整环（实物出光口背面有一圈可调环）
+  const adj = new THREE.Mesh(new THREE.TorusGeometry(0.080, 0.013, 8, 32), iMat.steel);
+  adj.position.set(PX, PYp, PZ - 0.122); gPortIn.add(adj);
+  // 导光柱：从法兰穿过前面板孔，被外观 pHole 完全包住（合拢时不可见）
+  const lc = icyl(0.048, 0.048, 0.172, 24, iMat.tube, PX, PYp, PZ - 0.028);
+  lc.rotation.x = Math.PI / 2; gPortIn.add(lc);
+  // 柱端出光面
+  const lf = icyl(0.046, 0.046, 0.008, 24, iMat.wWhite, PX, PYp, PZ + 0.058);
+  lf.rotation.x = Math.PI / 2; gPortIn.add(lf);
+  // 法兰四颗螺钉
+  for(const sx of [-1, 1]) for(const sy of [-1, 1]){
+    const sc = icyl(0.018, 0.018, 0.014, 10, iMat.steel, PX + sx * 0.100, PYp + sy * 0.100, PZ - 0.106);
+    sc.rotation.x = Math.PI / 2; gPortIn.add(sc);
+  }
+  // 法兰侧向的两个固定耳（让法兰看上去是拧在钣金上的）
+  for(const sx of [-1, 1]){
+    const ear = ibox(0.046, 0.084, 0.040, iMat.alu, PX + sx * 0.126, PYp, PZ - 0.096);
+    gPortIn.add(ear);
+  }
+  // 法兰中央的光纤束插孔座
+  const sock = icyl(0.070, 0.070, 0.030, 20, iMat.anode, PX, PYp, PZ - 0.128);
+  sock.rotation.x = Math.PI / 2; gPortIn.add(sock);
+}
+gFront.add(gPortIn);
+
+// ---------- 光源模组 → 出光孔 的光纤束（内腔固定件；爆炸时两端自然断开） ----------
+const gLightPath = new THREE.Group();
+{
+  const TZ = [0.110, 0.400, 0.690];        // 3 个滚花接头端口的世界 z
+  for(let i = 0; i < 3; i++){
+    const z0 = TZ[i];
+    gLightPath.add(itube([
+      [-1.700, -0.308, z0],                // 接头端口
+      [-1.748, -0.252, z0 - 0.016],        // 向左上方让出去
+      [-1.752, -0.130, z0 + 0.020],        // 贴 −X 内壁上升
+      [-1.746, -0.062, z0 + 0.070],        // 到铝块顶面之上
+      [-1.620, -0.028, z0 + 0.110],        // 横跨铝块顶
+      [-1.400,  0.006, z0 + 0.140],
+      [-1.120,  0.028, z0 + 0.165],        // FY 模块上方
+      [-0.920,  0.030, z0 + 0.200],
+      [-0.828,  0.024, 0.980 + (z0 - 0.400) * 0.40],
+      [-0.788,  0.016, 1.285]              // 汇束点
+    ], 0.017, iMat.wBlack, 64));
+  }
+  // 三根汇成一束（黑色束套）→ 插入法兰插孔
+  gLightPath.add(itube([
+    [-0.788, 0.016, 1.285],
+    [-0.766, 0.010, 1.352],
+    [-0.734, 0.003, 1.412],
+    [-0.720, 0.000, 1.462]
+  ], 0.054, iMat.rubber, 26));
+  // 束套上的白色扎带 + 标签
+  const ty = ibox(0.108, 0.028, 0.030, iMat.wWhite, -0.745, 0.006, 1.395);
+  gLightPath.add(ty);
+  const tg = ibox(0.030, 0.030, 0.090, iMat.wWhite, -0.775, 0.026, 1.330);
+  gLightPath.add(tg);
+  // 束套与法兰之间的金属压环
+  const crm = icyl(0.062, 0.062, 0.020, 20, iMat.steel, -0.720, 0.000, 1.446);
+  crm.rotation.x = Math.PI / 2; gLightPath.add(crm);
+  // 前段的两处线夹（钉在内腔底/侧）
+  for(const p of [[-0.800, 0.040, 1.150], [-1.700, -0.180, 0.300]]){
+    gLightPath.add(ibox(0.060, 0.026, 0.060, iMat.steelDk, p[0], p[1], p[2]));
+  }
+}
+// 挂到前面板总成：爆炸时整条光路跟着出光孔一起走，避免孔口一侧又变悬空
+gFront.add(gLightPath);
 
 
 // ---------- 内部线束（实物：黑白线束扎沿内腔前沿、右侧与后壁走线，密集且带扎带与黄热缩管） ----------
