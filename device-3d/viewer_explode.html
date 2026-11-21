@@ -1782,10 +1782,10 @@ const gEngine = new THREE.Group();
       const rib = ibox(0.074, 0.009, 0.009, iMat.steelDk, -0.190, Math.cos(a)*0.046, Math.sin(a)*0.046);
       rib.rotation.x = a; cg.add(rib);
     }
-    // 黑色橡胶护套
-    cg.add(ax(icyl(0.038, 0.044, 0.058, 16, iMat.rubber, 0, 0, 0), -0.256));
-    // 白色热缩标签
-    cg.add(ax(icyl(0.040, 0.040, 0.026, 16, iMat.wWhite, 0, 0, 0), -0.296));
+    // 金属护套（实物是车纹不锈钢，不是黑橡胶）
+    cg.add(ax(icyl(0.040, 0.046, 0.058, 18, iMat.steelDk, 0, 0, 0), -0.256));
+    // 端头金属环
+    cg.add(ax(icyl(0.042, 0.042, 0.026, 18, iMat.capTop, 0, 0, 0), -0.296));
 
     gEngine.add(cg);
   }
@@ -2101,7 +2101,7 @@ const gPortIn = new THREE.Group();
   const adj = new THREE.Mesh(new THREE.TorusGeometry(0.080, 0.013, 8, 32), iMat.steel);
   adj.position.set(PX, PYp, PZ - 0.122); gPortIn.add(adj);
   // 导光柱：从法兰穿过前面板孔，被外观 pHole 完全包住（合拢时不可见）
-  const lc = icyl(0.048, 0.048, 0.172, 24, iMat.tube, PX, PYp, PZ - 0.028);
+  const lc = icyl(0.052, 0.052, 0.172, 24, iMat.aluPol, PX, PYp, PZ - 0.028);
   lc.rotation.x = Math.PI / 2; gPortIn.add(lc);
   // 柱端出光面
   const lf = icyl(0.046, 0.046, 0.008, 24, iMat.wWhite, PX, PYp, PZ + 0.058);
@@ -2122,46 +2122,58 @@ const gPortIn = new THREE.Group();
 }
 gFront.add(gPortIn);
 
-// ---------- 光源模组 → 出光孔 的光纤束（内腔固定件；爆炸时两端自然断开） ----------
+// ---------- 光源模组 → 出光孔 的金属光导管（实物是刚性金属管，不是线束） ----------
 const gLightPath = new THREE.Group();
 {
-  const TZ = [0.110, 0.400, 0.690];        // 3 个滚花接头端口的世界 z
-  for(let i = 0; i < 3; i++){
-    const z0 = TZ[i];
-    gLightPath.add(itube([
-      [-1.700, -0.308, z0],                // 接头端口
-      [-1.748, -0.252, z0 - 0.016],        // 向左上方让出去
-      [-1.752, -0.130, z0 + 0.020],        // 贴 −X 内壁上升
-      [-1.746, -0.062, z0 + 0.070],        // 到铝块顶面之上
-      [-1.620, -0.028, z0 + 0.110],        // 横跨铝块顶
-      [-1.400,  0.006, z0 + 0.140],
-      [-1.120,  0.028, z0 + 0.165],        // FY 模块上方
-      [-0.920,  0.030, z0 + 0.200],
-      [-0.828,  0.024, 0.980 + (z0 - 0.400) * 0.40],
-      [-0.788,  0.016, 1.285]              // 汇束点
-    ], 0.017, iMat.wBlack, 64));
-  }
-  // 三根汇成一束（黑色束套）→ 插入法兰插孔
+  const R = 0.072;                       // 光导管半径（实物粗壮，约 φ0.145）
+  // 光导管专用亮不锈钢：这个场景偏暗，高 metalness 必须配高 envMapIntensity 才不会发死
+  const matPipe = new THREE.MeshStandardMaterial({
+    color: 0xdfe6ee, metalness: 0.90, roughness: 0.16, envMapIntensity: 3.6
+  });
+  // 管体：从法兰出口一路弯到光源模组前端面
   gLightPath.add(itube([
-    [-0.788, 0.016, 1.285],
-    [-0.766, 0.010, 1.352],
-    [-0.734, 0.003, 1.412],
-    [-0.720, 0.000, 1.462]
-  ], 0.054, iMat.rubber, 26));
-  // 束套上的白色扎带 + 标签
-  const ty = ibox(0.108, 0.028, 0.030, iMat.wWhite, -0.745, 0.006, 1.395);
-  gLightPath.add(ty);
-  const tg = ibox(0.030, 0.030, 0.090, iMat.wWhite, -0.775, 0.026, 1.330);
-  gLightPath.add(tg);
-  // 束套与法兰之间的金属压环
-  const crm = icyl(0.062, 0.062, 0.020, 20, iMat.steel, -0.720, 0.000, 1.446);
+    [-0.720,  0.000, 1.446],
+    [-0.720, -0.004, 1.386],
+    [-0.722, -0.012, 1.320],
+    [-0.730, -0.026, 1.252],
+    [-0.748, -0.048, 1.182],
+    [-0.774, -0.080, 1.114],
+    [-0.808, -0.120, 1.050],
+    [-0.850, -0.164, 0.994],
+    [-0.898, -0.206, 0.948],
+    [-0.950, -0.244, 0.912],
+    [-1.000, -0.274, 0.906],
+    [-1.020, -0.283, 0.918]
+  ], R, matPipe, 96));
+
+  // 管上三道卡箍（金属抱箍 + 螺钉），像实物那样把刚性光导管固定在机架上
+  for(const c of [[-0.734, -0.032, 1.286, 0.18], [-0.816, -0.132, 1.062, 0.55], [-0.944, -0.238, 0.918, 0.80]]){
+    const cr = new THREE.Mesh(new THREE.TorusGeometry(0.084, 0.015, 8, 28), iMat.steel);
+    cr.position.set(c[0], c[1], c[2]);
+    cr.rotation.x = Math.PI / 2; cr.rotation.z = c[3];
+    gLightPath.add(cr);
+    gLightPath.add(ibox(0.040, 0.052, 0.034, iMat.steelDk, c[0], c[1] + 0.090, c[2]));
+  }
+  // 光源模组前端面的出光耦合座（光导管插进去的金属座）
+  // 耦合座：坐在光源模组前端面外侧（z 0.854~0.906），光导管插进它
+  const cpl = icyl(0.122, 0.122, 0.052, 28, matPipe, -1.020, -0.283, 0.880);
+  cpl.rotation.x = Math.PI / 2; gLightPath.add(cpl);
+  const cpl2 = icyl(0.086, 0.086, 0.030, 24, iMat.steel, -1.020, -0.283, 0.916);
+  cpl2.rotation.x = Math.PI / 2; gLightPath.add(cpl2);
+  for(const sx of [-1, 1]) for(const sy of [-1, 1]){
+    const sc = icyl(0.017, 0.017, 0.016, 10, iMat.steel,
+      -1.020 + sx * 0.090, -0.283 + sy * 0.090, 0.898);
+    sc.rotation.x = Math.PI / 2; gLightPath.add(sc);
+  }
+  // 管口与法兰之间的金属压环
+  const crm = icyl(0.088, 0.088, 0.024, 24, iMat.steel, -0.720, 0.000, 1.448);
   crm.rotation.x = Math.PI / 2; gLightPath.add(crm);
-  // 前段的两处线夹（钉在内腔底/侧）
-  for(const p of [[-0.800, 0.040, 1.150], [-1.700, -0.180, 0.300]]){
-    gLightPath.add(ibox(0.060, 0.026, 0.060, iMat.steelDk, p[0], p[1], p[2]));
+  // 管身两处固定线夹（钉在内腔底 / 侧）
+  for(const p of [[-0.792, -0.088, 1.140], [-0.966, -0.230, 0.930]]){
+    gLightPath.add(ibox(0.052, 0.030, 0.052, iMat.steelDk, p[0], p[1] + 0.075, p[2]));
   }
 }
-// 挂到前面板总成：爆炸时整条光路跟着出光孔一起走，避免孔口一侧又变悬空
+// 挂到前面板总成：爆炸时整根光导管跟着出光孔一起走，避免孔口一侧又变悬空
 gFront.add(gLightPath);
 
 
@@ -2386,6 +2398,10 @@ window.__exCam = (th, ph, r, tx, ty, tz) => {
   thetaUser = th; phiAccum = ph; radius = r;
   target.set(tx || 0, ty || 0, tz || 0);
   applyCam(); renderNow();
+};
+window.__hideShellExcept = keep => {
+  for(const sp of shellParts) sp.group.visible = keep.indexOf(sp.key) >= 0;
+  renderNow();
 };
 window.__hideShell = b => { for(const s of shellParts) s.group.visible = !b; renderNow(); };
 window.__bounds = () => {
