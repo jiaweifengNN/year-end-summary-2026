@@ -61,6 +61,15 @@
 
 ## 更新日志
 
+### 2026-11-21 15:00 — 存下「含内部结构」的爆炸态黄金版
+- 嘉伟要求：之前存过一版**没有内部结构**的黄金版（`viewer_render.golden.html` / tag `viewer-render-golden-20261118`），现在内部接口（13 个器件分区）已做完，**再存一版含内部结构的黄金版**
+- 新增两个副本，内容与当前工作版 **MD5 逐一一致**：
+  - `viewer_explode.golden.html`（开发版，md5 `d5cd658758d98efe8c27b960e70f87da`）
+  - `viewer_explode.standalone.golden.html`（单文件版，md5 `fc944cbf6777a9eff30d652e7767967e`，1.47MB）
+- 打 tag **`explode-golden-20261121`**，注释里记明：878 mesh / 13 分区 / 光导管严丝合缝 / diffPx=4 / 交互全保留
+- README 新增「**黄金版登记表**」，三代黄金版一览（通用查看器 → 渲染版无内部 → 爆炸态含内部），含回退命令 `cp xxx.golden.html xxx.html`
+- 校验：单文件黄金版 `file://` 打开 **878 mesh / 13 分区 / 零错误**；开发版 `file://` 会 CORS 失败（ES module 限制，与 `viewer_render.golden.html` 同理，须走本地服务）
+
 ### 2026-11-21 11:50 — 光导管与光源模组接合修正（消间隙）
 - 嘉伟指出：**设备里面的导光束和光源模组之间还是存在差异和间隙**
 - 定位到**两个根因**：

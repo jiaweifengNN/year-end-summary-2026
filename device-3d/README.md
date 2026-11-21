@@ -3,6 +3,18 @@
 目标：把真实内窥镜平台从多视角照片生成 3D 模型，最终做成可旋转、可拆分装机的爆炸查看器。
 查看器主体见 `viewer.html`（黄金基准备份 `viewer.golden.html`，tag `viewer-golden-20261116`）。
 
+## 黄金版登记表
+
+改崩了就把 `.golden.html` 覆盖回去掉 `.golden` 的同名文件（`cp xxx.golden.html xxx.html`）。
+
+| # | 黄金版 | 文件 | tag | 内容 |
+|---|---|---|---|---|
+| 1 | 通用查看器 | `viewer.golden.html` | `viewer-golden-20261116` | 左键 orbit 锁 target / 右键 CSS 平移画布 / 滚轮缩放 / 四向 360° |
+| 2 | **渲染版（无内部结构）** | `viewer_render.golden.html` | `viewer-render-golden-20261118` | 光源主机外观定稿 + IMX 界面复刻；md5 `c5b370f0f97e62a17d5bb2ef442b9c32` |
+| 3 | **爆炸态版（含内部结构）** | `viewer_explode.golden.html`<br>`viewer_explode.standalone.golden.html` | **`explode-golden-20261121`** | 黄金版外观 **零变化**（diffPx=4）+ **13 个内部器件分区 / 878 mesh** + 爆炸滑块 + 光导管对接；开发版 md5 `d5cd658758d98efe8c27b960e70f87da`，单文件版 md5 `fc944cbf6777a9eff30d652e7767967e` |
+
+> **注意**：`viewer_explode.golden.html` 是开发版（ES module + importmap），`file://` 双击必定 CORS 失败，要走 `启动本地预览.bat` / `python -m http.server`。要双击就开 `viewer_explode.standalone.golden.html`。
+
 ## 设备结构分解（嘉伟 2026-11-16 确认）
 
 整台内窥镜平台从上到下：
