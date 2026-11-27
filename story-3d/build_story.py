@@ -19,6 +19,12 @@ PAGES = {
         "title_from": "专属算力 · 3D 叙事",
         "title_to": "专属算力 · 3D 叙事（单文件版）",
     },
+    "deck": {
+        "src": "deck.html",
+        "out": "deck.standalone.html",
+        "title_from": "2026 年终总结",
+        "title_to": "2026 年终总结 · 3D 版",
+    },
 }
 
 
