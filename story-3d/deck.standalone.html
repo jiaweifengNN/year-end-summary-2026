@@ -10,8 +10,7 @@
   body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
   canvas#c{position:absolute;inset:0;width:100%;height:100%;display:block}
 
-  #vignette{position:absolute;inset:0;pointer-events:none;z-index:5;
-    background:radial-gradient(ellipse at 50% 45%,transparent 38%,rgba(5,7,10,.72) 100%)}
+  #vignette{display:none}
   #bottom{position:absolute;left:0;right:0;bottom:0;height:44%;pointer-events:none;z-index:6;
     background:linear-gradient(to top,rgba(5,7,10,.95) 14%,rgba(5,7,10,.5) 55%,transparent 100%)}
 
@@ -342,10 +341,18 @@ PAGES.push((function () {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const cloud = new THREE.Points(geo, new THREE.PointsMaterial({
-    color: 0x8fdcc2, size: 0.235, map: DOT_TEX, transparent: true, opacity: 0.62,
+    color: 0xa8e8d2, size: 0.26, map: DOT_TEX, transparent: true, opacity: 0.72,
     blending: THREE.AdditiveBlending, depthWrite: false
   }));
   g.add(cloud);
+
+  const nebula = [];
+  for (let i = 0; i < 6; i++) {
+    const sp = glowSprite(i % 2 ? 0x2f9f80 : 0x3f7fbf, 13 + Math.random() * 13,
+      rnd(-16, 16), rnd(-9, 9), rnd(-26, -9), g);
+    sp.material.opacity = 0.05 + Math.random() * 0.045;
+    nebula.push(sp);
+  }
 
   const halo = ball(1.5, new THREE.MeshBasicMaterial({
     color: 0x1d9e75, transparent: true, opacity: 0.1, depthWrite: false
@@ -360,6 +367,9 @@ PAGES.push((function () {
       cloud.rotation.y += dt * 0.045;
       cloud.rotation.x = Math.sin(t * 0.16) * 0.05;
       halo.scale.setScalar(1 + Math.sin(t * 0.7) * 0.06);
+      nebula.forEach(function (sp, i) {
+        sp.material.opacity = (0.045 + 0.03 * Math.sin(t * 0.33 + i * 1.7)) ;
+      });
     }
   };
 })());
@@ -380,8 +390,8 @@ PAGES.push((function () {
     const col = box(1.5, d.h, 1.5, M.dark, 0, d.h / 2 + 0.16, 0, grp);
     col.material = M.dark.clone();
     col.material.color = new THREE.Color(d.c).multiplyScalar(0.16);
-    col.material.emissive = new THREE.Color(d.c).multiplyScalar(0.35);
-    col.material.emissiveIntensity = 0.9;
+    col.material.emissive = new THREE.Color(d.c).multiplyScalar(0.2);
+    col.material.emissiveIntensity = 0.55;
     const cap = box(1.56, 0.05, 1.56, glowMat(d.c, 0.9), 0, d.h + 0.2, 0, grp);
     const halo = glowSprite(d.c, 3.0, 0, d.h + 0.2, 0, grp);
     return { grp, col, cap, halo, h: d.h };
@@ -430,7 +440,7 @@ PAGES.push((function () {
     const geo = new THREE.TubeGeometry(curve, div || 160, radius, 10, false);
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
       color: color, metalness: 0.72, roughness: 0.3, envMapIntensity: 2.6,
-      emissive: new THREE.Color(color).multiplyScalar(0.22), emissiveIntensity: 0.9
+      emissive: new THREE.Color(color).multiplyScalar(0.1), emissiveIntensity: 0.55
     }));
     g.add(m);
     return m;
@@ -511,8 +521,8 @@ PAGES.push((function () {
     grp.position.x = x;
     g.add(grp);
     const body = box(1.05, H[i], 1.05, M.dark.clone(), 0, H[i] / 2, 0, grp);
-    body.material.emissive = new THREE.Color(C.teal).multiplyScalar(0.3);
-    body.material.emissiveIntensity = 0.8;
+    body.material.emissive = new THREE.Color(C.teal).multiplyScalar(0.18);
+    body.material.emissiveIntensity = 0.5;
     const cap = box(1.12, 0.04, 1.12, glowMat(C.tealL, 0.85), 0, H[i], 0, grp);
     const dot = glowSprite(0xbdf5e2, 0.62, 0, H[i] + 0.16, 0, grp);
     bars.push({ body, cap, dot, h: H[i] });
@@ -910,6 +920,144 @@ PAGES.push((function () {
   };
 })());
 
+/* ═══════════════ 后期：阈值辉光 + 色差 + 颗粒 ═══════════════ */
+const POST = (function () {
+  const rtOpt = {
+    minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+    type: THREE.HalfFloatType, depthBuffer: true
+  };
+  const rtScene = new THREE.WebGLRenderTarget(1, 1, rtOpt);
+  const rtA = new THREE.WebGLRenderTarget(1, 1, rtOpt);
+  const rtB = new THREE.WebGLRenderTarget(1, 1, rtOpt);
+
+  const qScene = new THREE.Scene();
+  const qCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+  quad.frustumCulled = false;
+  qScene.add(quad);
+
+  const VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+
+  const brightMat = new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: null }, texel: { value: new THREE.Vector2() }, threshold: { value: 0.70 } },
+    vertexShader: VERT,
+    fragmentShader: [
+      'uniform sampler2D tDiffuse; uniform vec2 texel; uniform float threshold;',
+      'varying vec2 vUv;',
+      'void main(){',
+      '  vec3 c = texture2D(tDiffuse, vUv).rgb;',
+      '  float l = dot(c, vec3(0.2126,0.7152,0.0722));',
+      '  float w = smoothstep(threshold, threshold + 0.26, l);',
+      '  vec3 s = vec3(0.0);',
+      '  s += texture2D(tDiffuse, vUv).rgb * 0.2270;',
+      '  s += texture2D(tDiffuse, vUv + vec2(texel.x*1.3846,0.0)).rgb * 0.3162;',
+      '  s += texture2D(tDiffuse, vUv - vec2(texel.x*1.3846,0.0)).rgb * 0.3162;',
+      '  s += texture2D(tDiffuse, vUv + vec2(texel.x*3.2308,0.0)).rgb * 0.0703;',
+      '  s += texture2D(tDiffuse, vUv - vec2(texel.x*3.2308,0.0)).rgb * 0.0703;',
+      '  gl_FragColor = vec4(s * w, 1.0);',
+      '}'
+    ].join('\n')
+  });
+
+  const blurMat = new THREE.ShaderMaterial({
+    uniforms: { tDiffuse: { value: null }, dir: { value: new THREE.Vector2() } },
+    vertexShader: VERT,
+    fragmentShader: [
+      'uniform sampler2D tDiffuse; uniform vec2 dir;',
+      'varying vec2 vUv;',
+      'void main(){',
+      '  vec3 s = vec3(0.0);',
+      '  s += texture2D(tDiffuse, vUv).rgb * 0.2270;',
+      '  s += texture2D(tDiffuse, vUv + dir*1.3846).rgb * 0.3162;',
+      '  s += texture2D(tDiffuse, vUv - dir*1.3846).rgb * 0.3162;',
+      '  s += texture2D(tDiffuse, vUv + dir*3.2308).rgb * 0.0703;',
+      '  s += texture2D(tDiffuse, vUv - dir*3.2308).rgb * 0.0703;',
+      '  gl_FragColor = vec4(s, 1.0);',
+      '}'
+    ].join('\n')
+  });
+
+  const compMat = new THREE.ShaderMaterial({
+    uniforms: {
+      tBase: { value: null }, tBloom: { value: null },
+      strength: { value: 0.82 }, grain: { value: 0.026 }, time: { value: 0 }
+    },
+    vertexShader: VERT,
+    fragmentShader: [
+      'uniform sampler2D tBase; uniform sampler2D tBloom;',
+      'uniform float strength; uniform float grain; uniform float time;',
+      'varying vec2 vUv;',
+      'float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }',
+      'void main(){',
+      '  vec2 uv = vUv;',
+      '  float ca = 0.0015;',
+      '  vec3 c;',
+      '  c.r = texture2D(tBase, uv + vec2(ca,0.0)).r;',
+      '  c.g = texture2D(tBase, uv).g;',
+      '  c.b = texture2D(tBase, uv - vec2(ca,0.0)).b;',
+      '  c += texture2D(tBloom, uv).rgb * strength;',
+      '  c += (hash(uv * 1024.0 + time) - 0.5) * grain;',
+      '  float d = distance(uv, vec2(0.5, 0.48));',
+      '  c *= 1.0 - smoothstep(0.40, 0.95, d) * 0.58;',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'
+    ].join('\n')
+  });
+
+  function pass(mat, target) {
+    quad.material = mat;
+    renderer.setRenderTarget(target);
+    renderer.render(qScene, qCam);
+  }
+
+  function setSize(w, h) {
+    const pr = renderer.getPixelRatio();
+    const W = Math.max(1, Math.floor(w * pr));
+    const H = Math.max(1, Math.floor(h * pr));
+    rtScene.setSize(W, H);
+    const bw = Math.max(1, Math.floor(W / 2));
+    const bh = Math.max(1, Math.floor(H / 2));
+    rtA.setSize(bw, bh);
+    rtB.setSize(bw, bh);
+    brightMat.uniforms.texel.value.set(1 / W, 1 / H);
+  }
+
+  let acc = 0;
+  function render(dt) {
+    acc += dt;
+    renderer.setRenderTarget(rtScene);
+    renderer.render(scene, camera);
+
+    brightMat.uniforms.tDiffuse.value = rtScene.texture;
+    pass(brightMat, rtA);
+
+    blurMat.uniforms.tDiffuse.value = rtA.texture;
+    blurMat.uniforms.dir.value.set(1 / rtA.width, 0);
+    pass(blurMat, rtB);
+
+    blurMat.uniforms.tDiffuse.value = rtB.texture;
+    blurMat.uniforms.dir.value.set(0, 1 / rtA.height);
+    pass(blurMat, rtA);
+
+    compMat.uniforms.tBase.value = rtScene.texture;
+    compMat.uniforms.tBloom.value = rtA.texture;
+    compMat.uniforms.time.value = acc;
+    pass(compMat, null);
+  }
+
+  return { setSize: setSize, render: render };
+})();
+POST.setSize(innerWidth, innerHeight);
+
+/* ═══════════════ 空间浮尘（全场景共用） ═══════════════ */
+const DUST = (function () {
+  const p = dotPoints(650, function () {
+    return new THREE.Vector3(rnd(-34, 34), rnd(-14, 22), rnd(-34, 34));
+  }, 0x93aacd, 0.14, 0.3);
+  scene.add(p);
+  return p;
+})();
+
 /* ═══════════════ 翻页控制 ═══════════════ */
 let cur = -1, pageT = 0, lock = false;
 const camPos = new THREE.Vector3(0, 2, 20);
@@ -974,21 +1122,28 @@ addEventListener('resize', function () {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  POST.setSize(innerWidth, innerHeight);
 });
 
 /* ═══════════════ 主循环 ═══════════════ */
 let last = performance.now();
+let clockT = 0;
 function frame(now) {
   const dt = Math.min((now - last) / 1000, 0.05);
   last = now;
   pageT += dt;
+  clockT += dt;
   const k = 1 - Math.pow(0.0025, dt);
   camPos.lerp(wantPos, k);
   camTgt.lerp(wantTgt, k);
   camera.position.copy(camPos);
+  camera.position.x += Math.sin(clockT * 0.31) * 0.11;
+  camera.position.y += Math.sin(clockT * 0.24 + 1.7) * 0.085;
+  camera.position.z += Math.sin(clockT * 0.19 + 0.6) * 0.13;
   camera.lookAt(camTgt);
   if (cur >= 0) PAGES[cur].update(dt, pageT);
-  renderer.render(scene, camera);
+  DUST.rotation.y += dt * 0.008;
+  POST.render(dt);
   requestAnimationFrame(frame);
 }
 
