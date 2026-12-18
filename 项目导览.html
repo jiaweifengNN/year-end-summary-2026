@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>项目导览 · 2026 年终总结</title>
+<meta name="description" content="2026 年终总结项目导览：这个文件夹里有什么、39 份 PPTX 与 10 幕 3D 主线怎么看、光源主机 3D 爆炸图怎么玩、怎么更新与同步 git。">
+<style>
+:root{
+  --paper:#FAF7F2; --paper2:#F2ECE3; --ink:#1A1A1A; --ink2:#4B4F5C; --muted:#70747F;
+  --orange:#FB5607; --blue:#3A86FF; --pink:#FF006E; --green:#06B6A4; --sun:#FFBE0B;
+  --navy:#12121C; --line:rgba(26,26,26,.10); --card:#FFFFFF;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC","Hiragino Sans GB",Arial,sans-serif;
+  --mono:ui-monospace,"SFMono-Regular","Cascadia Mono",Consolas,"Liberation Mono","Microsoft YaHei",monospace;
+  --shadow:0 18px 44px -26px rgba(22,22,40,.35);
+  --radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+img{max-width:100%;height:auto}
+a{color:#1D5ED6;text-underline-offset:3px;text-decoration-thickness:1px}
+a:hover{color:var(--orange)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+.skip{position:absolute;left:-9999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:100}
+.skip:focus{left:12px}
+[hidden]{display:none!important}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(250,247,242,.86);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:800;font-size:15px;letter-spacing:.01em;white-space:nowrap}
+.brand-logo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--orange),var(--pink));color:#fff;font-size:14px;box-shadow:0 6px 14px -6px rgba(255,0,110,.6)}
+.brand-pill{font-size:11.5px;font-weight:700;color:var(--orange);background:rgba(251,86,7,.1);border:1px solid rgba(251,86,7,.22);padding:1px 9px;border-radius:999px}
+.topnav{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none}
+.topnav::-webkit-scrollbar{display:none}
+.topnav a{text-decoration:none;color:var(--ink2);font-size:13.5px;font-weight:600;padding:7px 11px;border-radius:999px;white-space:nowrap;transition:background .15s,color .15s}
+.topnav a:hover{color:var(--ink);background:rgba(26,26,26,.05)}
+.topnav a.active{color:#fff;background:var(--ink)}
+
+/* ---------- Hero ---------- */
+.hero{position:relative;overflow:hidden;margin-top:20px;border-radius:32px;padding:clamp(32px,5.4vw,68px);color:#fff;background:radial-gradient(900px 500px at 88% 8%,rgba(255,0,110,.34),transparent 60%),radial-gradient(760px 480px at 4% 96%,rgba(58,134,255,.32),transparent 60%),radial-gradient(520px 360px at 52% 0%,rgba(255,190,11,.15),transparent 70%),linear-gradient(135deg,#101019 0%,#18152A 52%,#26152C 100%)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(circle at 30% 20%,#000,transparent 78%);mask-image:radial-gradient(circle at 30% 20%,#000,transparent 78%);pointer-events:none}
+.hero-in{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:36px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:#FFB59C;font-weight:600}
+.eyebrow::before{content:"";width:18px;height:2px;border-radius:2px;background:var(--orange)}
+.hero h1{margin:16px 0 18px;font-size:clamp(34px,4.6vw,58px);line-height:1.16;letter-spacing:-.015em;font-weight:800}
+.hero h1 em{font-style:normal;background:linear-gradient(92deg,#FF8A5B 0%,#FF5C9A 48%,#86B3FF 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .lead{margin:0;color:rgba(255,255,255,.78);font-size:clamp(15px,1.35vw,17px);line-height:1.85;max-width:37em}
+.hero-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.hero-tags span{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.82);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:5px 13px;border-radius:999px;letter-spacing:.01em}
+.hero-tags span b{color:#FFB59C;font-weight:700}
+.hero-art{position:relative;height:330px;min-width:0}
+.tile{position:absolute;border-radius:18px;box-shadow:0 34px 60px -22px rgba(0,0,0,.65);overflow:hidden}
+.t1{width:60%;aspect-ratio:16/10;left:4%;top:2%;transform:rotate(-9deg);background:radial-gradient(circle at 85% 15%,rgba(255,255,255,.35),transparent 42%),linear-gradient(140deg,#1D4ED8,#3A86FF 45%,#7C3AED)}
+.t2{width:56%;aspect-ratio:16/10;right:0;top:12%;transform:rotate(8deg);background:radial-gradient(circle at 15% 10%,rgba(255,255,255,.35),transparent 40%),linear-gradient(140deg,#FB5607,#FF006E)}
+.t1,.t2{display:flex;align-items:flex-end;padding:16px}
+.t1 span,.t2 span{font-size:12.5px;font-weight:700;letter-spacing:.04em;color:#fff;background:rgba(0,0,0,.22);backdrop-filter:blur(4px);padding:4px 10px;border-radius:999px}
+.t3{width:72%;aspect-ratio:16/10.4;left:12%;top:31%;transform:rotate(-2deg);background:#fff;color:#12121C;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between}
+.t3-top{display:flex;align-items:center;justify-content:space-between}
+.t3-top .mono{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:#70747F;font-weight:700}
+.dots{display:inline-flex;gap:5px}
+.dots i{width:7px;height:7px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:var(--orange)}.dots i:nth-child(2){background:var(--pink)}.dots i:nth-child(3){background:var(--blue)}
+.t3-big{font-size:clamp(44px,5vw,68px);font-weight:800;line-height:.95;letter-spacing:-.03em;color:#12121C}
+.t3-big small{font-size:18px;font-weight:700;margin-left:6px;color:var(--orange);letter-spacing:0}
+.t3-sub{font-size:12px;font-weight:600;color:#4B4F5C}
+.bars{display:flex;align-items:flex-end;gap:4px;height:30px}
+.bars i{flex:1;border-radius:2px;background:linear-gradient(180deg,#FF006E,#FB5607)}
+.bars i:nth-child(1){height:30%}.bars i:nth-child(2){height:55%}.bars i:nth-child(3){height:42%}.bars i:nth-child(4){height:78%}.bars i:nth-child(5){height:60%}.bars i:nth-child(6){height:92%}.bars i:nth-child(7){height:50%}.bars i:nth-child(8){height:70%}.bars i:nth-child(9){height:38%}.bars i:nth-child(10){height:84%}.bars i:nth-child(11){height:64%}.bars i:nth-child(12){height:96%}
+
+/* ---------- 数据条 ---------- */
+.stats{position:relative;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:min(1080px,calc(100% - 56px));margin:-38px auto 0;background:#fff;border-radius:24px;box-shadow:0 30px 60px -30px rgba(22,22,40,.4),0 2px 6px rgba(22,22,40,.04);border:1px solid rgba(26,26,26,.06);padding:22px 8px}
+.stat{text-align:center;padding:4px 8px}
+.stat + .stat{border-left:1px solid var(--line)}
+.stat .num{font-size:clamp(23px,2.7vw,34px);font-weight:800;letter-spacing:-.02em;line-height:1.15;color:var(--ink);font-variant-numeric:tabular-nums}
+.stat .num small{font-size:13px;font-weight:700;margin-left:3px;color:var(--orange);letter-spacing:0}
+.stat .lbl{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.45}
+
+/* ---------- 章节 ---------- */
+.sec{padding-top:84px}
+.sec-head{margin-bottom:30px}
+.sec-head .eyebrow{color:var(--orange)}
+.sec-head .eyebrow::before{background:var(--orange)}
+.sec-head h2{margin:10px 0 10px;font-size:clamp(26px,3.2vw,38px);line-height:1.25;font-weight:800;letter-spacing:-.015em}
+.sec-head p{margin:0;color:var(--ink2);font-size:16px;line-height:1.8;max-width:58em}
+.subhead{font-size:18px;font-weight:800;margin:36px 0 16px;display:flex;align-items:center;gap:10px}
+.subhead::before{content:"";width:4px;height:18px;border-radius:3px;background:var(--orange)}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 15px;border-radius:999px;font-size:13.5px;font-weight:700;line-height:1.45;text-decoration:none;border:1px solid transparent;cursor:pointer;transition:transform .15s,background .15s,color .15s,border-color .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:hover{background:var(--orange);color:#fff}
+.btn-ghost{background:transparent;color:var(--ink);border-color:rgba(26,26,26,.16)}
+.btn-ghost:hover{color:var(--orange);border-color:rgba(251,86,7,.55)}
+.btn-accent{background:var(--orange);color:#fff;box-shadow:0 10px 24px -12px rgba(251,86,7,.8)}
+.btn-accent:hover{background:#E84D03;color:#fff}
+.btn-light{background:#fff;color:#12121C}
+.btn-light:hover{background:#FFE2D3;color:#12121C}
+.btn-lghost{background:rgba(255,255,255,.06);color:#fff;border-color:rgba(255,255,255,.22)}
+.btn-lghost:hover{background:rgba(255,255,255,.13);color:#fff;border-color:rgba(255,255,255,.4)}
+code{font-family:var(--mono);font-size:.875em;background:rgba(26,26,26,.065);padding:1.5px 6px;border-radius:6px;color:#2B2B36;overflow-wrap:anywhere}
+pre{margin:8px 0 0;background:#17171F;color:#EDE8DE;padding:12px 14px;border-radius:12px;overflow-x:auto;font-size:12.5px;line-height:1.75;max-width:100%}
+pre code{background:none;padding:0;color:inherit;font-size:inherit;overflow-wrap:normal;white-space:pre}
+
+/* ---------- 路线卡 ---------- */
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(238px,1fr));gap:18px}
+.route{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:24px 22px 22px;display:flex;flex-direction:column;box-shadow:var(--shadow);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.route:hover{transform:translateY(-3px);box-shadow:0 26px 50px -26px rgba(22,22,40,.42)}
+.route::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent,var(--orange))}
+.route .r-tag{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent,var(--orange));text-transform:uppercase}
+.route h3{margin:9px 0 8px;font-size:19px;font-weight:800;line-height:1.35}
+.route p{margin:0;font-size:14px;line-height:1.8;color:var(--ink2);flex:1}
+.route p code{white-space:nowrap}
+.route .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.route .links .btn{font-size:12.8px;padding:8px 13px}
+.r-orange{--accent:#FB5607}
+.r-pink{--accent:#E31C79}
+.r-blue{--accent:#2F6FE0}
+.r-green{--accent:#059669}
+
+/* ---------- 时间线 ---------- */
+.timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.tl{position:relative;background:#fff;border-radius:18px;border:1px solid var(--line);padding:18px 18px 18px 20px;overflow:hidden}
+.tl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--orange))}
+.tl .date{font-family:var(--mono);font-size:11.5px;font-weight:700;color:var(--c,var(--orange));letter-spacing:.03em}
+.tl h4{margin:6px 0 6px;font-size:15.5px;font-weight:800;line-height:1.45}
+.tl p{margin:0;font-size:13.6px;line-height:1.75;color:var(--ink2)}
+
+/* ---------- 目录地图 ---------- */
+.places{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.place{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;box-shadow:0 12px 30px -26px rgba(22,22,40,.35);display:flex;flex-direction:column;gap:8px;min-width:0}
+.place-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.place .name{font-family:var(--mono);font-size:14.5px;font-weight:700;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:9px;padding:2px 10px;overflow-wrap:anywhere}
+.place .size{margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.tag{font-size:11.5px;font-weight:700;letter-spacing:.03em;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tag-main{background:#FFF0E6;color:#B4400A}
+.tag-orig{background:#EAF2FF;color:#1D4ED8}
+.tag-style{background:#FFE9F1;color:#B4185B}
+.tag-sub{background:#E6F8F3;color:#04715F}
+.tag-ref{background:#EEEEF2;color:#52525B}
+.tag-doc{background:#F3EDE3;color:#7A4A00}
+.place p{margin:0;font-size:14px;line-height:1.8;color:var(--ink2)}
+.place .entry{margin-top:auto;padding-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font-size:12.5px;color:var(--muted)}
+.place .entry a{font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(29,94,214,.45);padding-bottom:1px}
+.place .entry a:hover{color:var(--orange);border-bottom-color:rgba(251,86,7,.6)}
+.place.place-wide{grid-column:1/-1}
+
+/* ---------- 3D 主线 ---------- */
+.mainline-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:24px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px 24px;box-shadow:var(--shadow);min-width:0}
+.panel h3{margin:0 0 6px;font-size:18px;font-weight:800;line-height:1.4}
+.panel > p{margin:0 0 12px;font-size:14px;line-height:1.8;color:var(--ink2)}
+.scenes{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.scenes li{display:flex;gap:15px;align-items:flex-start;padding:13px 2px;border-bottom:1px solid var(--line)}
+.scenes li:last-child{border-bottom:0}
+.scenes .no{flex:0 0 auto;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;font-weight:700;color:#fff;letter-spacing:.02em;margin-top:1px}
+.scenes li:nth-child(6n+1) .no{background:linear-gradient(135deg,#FB5607,#FF006E)}
+.scenes li:nth-child(6n+2) .no{background:linear-gradient(135deg,#2563EB,#3A86FF)}
+.scenes li:nth-child(6n+3) .no{background:linear-gradient(135deg,#DB2777,#F472B6)}
+.scenes li:nth-child(6n+4) .no{background:linear-gradient(135deg,#0F766E,#06B6A4)}
+.scenes li:nth-child(6n+5) .no{background:linear-gradient(135deg,#B45309,#F59E0B)}
+.scenes li:nth-child(6n+6) .no{background:linear-gradient(135deg,#4C1D95,#7C3AED)}
+.scenes h4{margin:0 0 2px;font-size:15.5px;font-weight:800;line-height:1.45}
+.scenes p{margin:0;font-size:13.6px;line-height:1.7;color:var(--ink2)}
+.scenes-foot{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(58,134,255,.07);border:1px solid rgba(58,134,255,.18);font-size:13.4px;line-height:1.75;color:var(--ink2)}
+.scenes-foot strong{color:var(--ink)}
+.side-col{display:flex;flex-direction:column;gap:18px;min-width:0}
+.player{background:radial-gradient(520px 300px at 100% 0%,rgba(255,0,110,.25),transparent 65%),linear-gradient(160deg,#141422,#221933);color:#fff;border:0}
+.player h3{color:#fff;font-size:19px}
+.player p{color:rgba(255,255,255,.76);font-size:14px;line-height:1.8;margin:0 0 14px}
+.player code{background:rgba(255,255,255,.1);color:#FFC9B5}
+.player .links{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 16px}
+.player .keys-title{font-size:12px;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.55);text-transform:uppercase;margin-bottom:7px}
+.keys{display:flex;flex-wrap:wrap;gap:7px 12px;font-size:12.8px;color:rgba(255,255,255,.82);margin-bottom:12px}
+.keys span{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+kbd{display:inline-block;font-family:var(--mono);font-size:11.5px;line-height:1.5;font-weight:600;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-bottom-width:2px;border-radius:6px;padding:1px 7px;white-space:nowrap}
+.player .dev-note{font-size:12.8px;line-height:1.8;color:rgba(255,255,255,.62);border-top:1px solid rgba(255,255,255,.12);padding-top:12px;margin:0}
+.player .dev-note strong{color:rgba(255,255,255,.85)}
+.rebuild ol{margin:8px 0 0;padding-left:20px}
+.rebuild li{font-size:13.6px;line-height:1.8;color:var(--ink2);margin-bottom:6px}
+.rebuild li strong{color:var(--ink)}
+.warn{background:#FFF7E4;border:1px solid #FFE3A3;border-left:4px solid var(--sun);border-radius:12px;padding:11px 14px;font-size:13.2px;line-height:1.78;color:#6E4600;margin-top:12px}
+.warn strong{color:#533300}
+
+/* ---------- 风格图鉴 ---------- */
+.band{background:linear-gradient(180deg,#F4EFE6,#EFE8DC);border-radius:34px;padding:clamp(24px,4vw,52px);border:1px solid rgba(26,26,26,.05)}
+.band .sec-head{margin-bottom:24px}
+.non-skin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.basecard{position:relative;background:#fff;border-radius:20px;border:1px solid var(--line);padding:22px 22px 20px;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow);min-width:0}
+.basecard::before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:var(--accent,var(--orange))}
+.basecard .badge{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--accent,var(--orange));text-transform:uppercase}
+.basecard h3{margin:8px 0 4px;font-size:18.5px;font-weight:800;line-height:1.35}
+.basecard .meta{font-size:12px;color:var(--muted);font-family:var(--mono);margin-bottom:8px}
+.basecard p{margin:0;font-size:13.8px;line-height:1.8;color:var(--ink2);flex:1}
+.basecard .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.basecard .links .btn{font-size:12.6px;padding:7px 12px}
+.formula{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin:22px 0 4px;font-size:13px;font-weight:700;color:var(--ink2);text-align:center}
+.formula i{font-style:normal;font-family:var(--mono);color:var(--muted);font-weight:600}
+.formula b{font-weight:800;color:var(--ink)}
+.formula .fdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
+.formula .total{background:var(--ink);color:#fff;padding:5px 13px;border-radius:999px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{cursor:pointer;font:inherit;font-size:12.8px;font-weight:700;color:var(--ink2);background:#fff;border:1px solid rgba(26,26,26,.13);border-radius:999px;padding:7px 14px;line-height:1.4;transition:background .15s,color .15s,border-color .15s}
+.chip:hover{border-color:var(--ink);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip .n{font-family:var(--mono);font-size:11px;opacity:.65;margin-left:3px}
+.toolbar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.search{position:relative}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--muted);pointer-events:none}
+.search input{width:min(280px,72vw);font:inherit;font-size:13.5px;color:var(--ink);background:#fff;border:1px solid rgba(26,26,26,.15);border-radius:999px;padding:9px 15px 9px 35px;line-height:1.5;outline:none;transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:#9A9DA6}
+.search input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(58,134,255,.18)}
+.count{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.group-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:30px 0 14px}
+.group-head h3{margin:0;font-size:19px;font-weight:800;display:flex;align-items:center;gap:9px}
+.group-head h3::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--gc,var(--orange));transform:rotate(12deg)}
+.group-head span{font-size:12.8px;color:var(--muted)}
+.g-jingge{--gc:#E31C79}.g-special{--gc:#2F6FE0}.g-more{--gc:#059669}
+.style-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.style-card{background:#fff;border-radius:16px;overflow:hidden;border:1px solid rgba(26,26,26,.08);display:flex;flex-direction:column;box-shadow:0 10px 24px -22px rgba(22,22,40,.4);transition:transform .2s,box-shadow .2s;min-width:0}
+.style-card:hover{transform:translateY(-4px);box-shadow:0 22px 38px -22px rgba(22,22,40,.45)}
+.thumb{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:linear-gradient(135deg,var(--a,#FB5607),var(--b,#FF006E));text-decoration:none}
+.thumb .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;color:var(--fg,#fff);font-weight:800;font-size:17px;line-height:1.3;letter-spacing:.01em;text-shadow:0 2px 14px rgba(0,0,0,.28)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+.style-card:hover .thumb img{transform:scale(1.045)}
+.style-info{padding:11px 13px 13px;display:flex;flex-direction:column;gap:6px}
+.style-info h4{margin:0;font-size:14.5px;font-weight:800;line-height:1.35;letter-spacing:-.005em}
+.subrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.subrow .sub{font-size:12px;color:var(--muted);min-width:0;overflow-wrap:anywhere;line-height:1.45}
+.subrow .size{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.mini{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1.5;padding:4px 10px;border-radius:8px;text-decoration:none;border:1px solid transparent;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+.mini.solid{background:var(--ink);color:#fff}
+.mini.solid:hover{background:var(--orange);color:#fff}
+.mini.line{color:var(--ink2);border-color:rgba(26,26,26,.15)}
+.mini.line:hover{color:var(--orange);border-color:rgba(251,86,7,.55)}
+.no-result{margin-top:26px;padding:36px 20px;text-align:center;font-size:14px;color:var(--muted);border:1.5px dashed rgba(26,26,26,.18);border-radius:16px;background:rgba(255,255,255,.55)}
+.caption-line{font-size:12.8px;color:var(--muted);line-height:1.7;margin:14px 0 0}
+
+/* ---------- 设备 3D ---------- */
+.dark-band{position:relative;overflow:hidden;background:radial-gradient(760px 480px at 92% 0%,rgba(255,0,110,.22),transparent 62%),radial-gradient(660px 460px at 0% 100%,rgba(58,134,255,.22),transparent 62%),linear-gradient(150deg,#101019 0%,#171526 55%,#1B1326 100%);color:#fff;border-radius:36px;padding:clamp(26px,4.4vw,54px)}
+.dark-band .eyebrow{color:#FFB59C}
+.dark-band .sec-head h2{color:#fff}
+.dark-band .sec-head p{color:rgba(255,255,255,.76)}
+.device-top{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(24px,3.5vw,44px);align-items:center}
+.dark-band p.dp{color:rgba(255,255,255,.77);font-size:14.8px;line-height:1.85;margin:0 0 12px}
+.dark-band p.dp strong{color:#fff}
+.dark-band .links{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 18px}
+.feature-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.feature-chips span{font-size:12.3px;font-weight:600;color:rgba(255,255,255,.82);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 11px;line-height:1.5}
+.device-visual{position:relative;padding-bottom:20px;min-width:0}
+.dv-main{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:10px;box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.dv-main img{display:block;width:100%;aspect-ratio:1280/800;object-fit:cover;border-radius:12px}
+.dv-cap{font-size:11.5px;color:rgba(255,255,255,.55);text-align:center;margin-top:8px;line-height:1.5}
+.dv-real{position:absolute;left:-14px;bottom:-2px;width:138px;background:#1B1B2B;border:4px solid #171526;border-radius:18px;padding:5px 5px 4px;box-shadow:0 18px 34px -14px rgba(0,0,0,.7);transform:rotate(-4deg)}
+.dv-real img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:11px}
+.dv-real .dv-cap{margin-top:4px;font-size:10.5px}
+.dv-main .dv-cap{text-align:right;padding-right:6px}
+.golden-wrap{margin-top:30px;overflow-x:auto}
+.golden{width:100%;min-width:960px;border-collapse:collapse;font-size:13.4px}
+.golden th{text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.5);padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.16);white-space:nowrap}
+.golden td{padding:12px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top;color:rgba(255,255,255,.84);line-height:1.7}
+.golden tr:last-child td{border-bottom:0}
+.golden td:first-child{font-family:var(--mono);font-weight:700;color:#FFB59C;white-space:nowrap}
+.golden code{background:rgba(255,255,255,.08);color:#FFD9C9;white-space:nowrap}
+.golden .g-tag{font-family:var(--mono);font-size:11px;color:#9EC2FF;background:rgba(58,134,255,.14);border:1px solid rgba(58,134,255,.22);padding:2px 7px;border-radius:6px;white-space:nowrap}
+.dark-band .warn{background:rgba(255,190,11,.09);border-color:rgba(255,190,11,.28);border-left-color:var(--sun);color:#FFD98A;margin-top:14px}
+.dark-band .warn strong{color:#FFE7B0}
+.dark-band .warn code{background:rgba(255,255,255,.12);color:#FFE7B0;white-space:normal;overflow-wrap:anywhere}
+.dark-band .fine{margin:14px 0 0;font-size:12.8px;line-height:1.8;color:rgba(255,255,255,.55)}
+.dark-band .fine code{background:rgba(255,255,255,.08);color:#D7DBE6}
+
+/* ---------- 文档 ---------- */
+.docs{display:flex;flex-direction:column;gap:12px}
+.doc{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 22px;box-shadow:0 12px 26px -24px rgba(22,22,40,.35)}
+.doc-num{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--paper2);display:grid;place-items:center;font-family:var(--mono);font-size:12.5px;font-weight:700;color:var(--ink2);margin-top:1px}
+.doc-body{min-width:0}
+.doc h3{margin:0 0 4px;font-size:16.5px;font-weight:800;line-height:1.5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.doc h3 .tag{font-size:11px;font-weight:700}
+.doc p{margin:0;font-size:14px;line-height:1.8;color:var(--ink2)}
+.doc .dlinks{margin-top:6px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.8px}
+.doc .dlinks a{font-weight:700;text-decoration:none;border-bottom:1px dashed rgba(29,94,214,.45)}
+.doc .dlinks a:hover{color:var(--orange);border-bottom-color:rgba(251,86,7,.6)}
+.drift{margin-top:22px;background:#FFF9EE;border:1px solid #F1E1C2;border-radius:20px;padding:22px 24px}
+.drift h3{margin:0 0 10px;font-size:16.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.drift h3::before{content:"!";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--sun);color:#3D2A00;font-size:13px;font-weight:800}
+.drift ul{margin:0;padding-left:1.25em;display:flex;flex-direction:column;gap:7px}
+.drift li{font-size:13.8px;line-height:1.8;color:#57452A}
+.drift li strong{color:#3B2A10}
+
+/* ---------- 更新与同步 ---------- */
+.flow-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:20px;align-items:start}
+.panel h4{margin:14px 0 4px;font-size:14.5px;font-weight:800;line-height:1.5}
+.panel h4:first-of-type{margin-top:6px}
+.panel p.flowp{margin:0 0 4px;font-size:13.8px;line-height:1.82;color:var(--ink2)}
+.panel .mini-list{margin:0;padding-left:1.2em;font-size:13.8px;line-height:1.85;color:var(--ink2)}
+.panel .mini-list li{margin-bottom:3px}
+.gitpanel{background:radial-gradient(420px 260px at 100% 0%,rgba(58,134,255,.14),transparent 65%),#fff}
+.gstate{display:flex;flex-wrap:wrap;gap:7px;margin:4px 0 12px}
+.gstate span{font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--ink2);background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:3px 9px}
+.gstate span b{color:var(--ink)}
+.tags-row{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}
+.tags-row code{font-size:11.5px;background:rgba(58,134,255,.09);color:#1D4ED8;border:1px solid rgba(58,134,255,.16)}
+.help-note{margin-top:10px;font-size:12.8px;line-height:1.8;color:var(--muted)}
+
+/* ---------- 页脚 ---------- */
+.footer{margin-top:80px;border-top:1px solid var(--line);padding:26px 0 46px}
+.footer-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;font-size:12.8px;color:var(--muted);line-height:1.8}
+.footer-in b{color:var(--ink2);font-weight:700}
+.footer-in a{font-weight:700;text-decoration:none;color:var(--ink2)}
+.footer-in a:hover{color:var(--orange)}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:1020px){
+  .topnav a{padding:7px 8px;font-size:13px}
+  .hero-in{grid-template-columns:1fr}
+  .hero-art{display:none}
+  .mainline-grid,.flow-grid{grid-template-columns:1fr}
+  .non-skin{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .device-top{grid-template-columns:1fr}
+  .device-visual{max-width:620px;margin:6px auto 0}
+}
+@media (max-width:820px){
+  .topnav{display:none}
+  .stats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:18px;width:calc(100% - 32px);padding:20px 6px}
+  .stat + .stat{border-left:0}
+  .stat:nth-child(3n+2),.stat:nth-child(3n+3){border-left:1px solid var(--line)}
+  .places{grid-template-columns:1fr}
+  .sec{padding-top:64px}
+}
+@media (max-width:600px){
+  .wrap{width:calc(100% - 28px)}
+  .hero{margin-top:14px;border-radius:24px;padding:28px 22px 30px}
+  .hero h1{font-size:31px}
+  .stats{margin-top:-26px;border-radius:20px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat:nth-child(n){border-left:0}
+  .stat:nth-child(even){border-left:1px solid var(--line)}
+  .stat:last-child:nth-child(odd){grid-column:1/-1;border-left:0!important}
+  .non-skin{grid-template-columns:1fr}
+  .band{border-radius:24px;padding:24px 16px}
+  .dark-band{border-radius:24px;padding:26px 18px}
+  .style-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .style-info{padding:9px 10px 11px}
+  .style-info h4{font-size:13.5px}
+  .subrow .sub{font-size:11px}
+  .actions{gap:5px}
+  .mini{font-size:11px;padding:4px 8px}
+  .thumb .fallback{font-size:14px}
+  .panel{padding:20px 18px}
+  .doc{padding:16px 16px;gap:12px}
+  .doc-num{width:28px;height:28px;font-size:11.5px}
+  .dv-real{left:-4px;width:112px}
+  .dv-main .dv-cap{text-align:center;padding-right:0;padding-left:96px}
+  .search input{width:min(240px,64vw)}
+  .drift{padding:18px 16px}
+}
+@media print{
+  .topbar,.toolbar,.skip,.footer a{display:none!important}
+  body{background:#fff}
+  .hero,.band,.dark-band,.panel,.place,.doc,.route,.basecard,.tl,.style-card{box-shadow:none!important;break-inside:avoid}
+  .sec{padding-top:28px}
+  .style-grid{grid-template-columns:repeat(3,1fr)}
+  .thumb img{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top"><span class="brand-logo" aria-hidden="true">终</span>2026 年终总结<span class="brand-pill">项目导览</span></a>
+    <nav class="topnav" aria-label="页面章节">
+      <a href="#start">先看这里</a>
+      <a href="#map">目录地图</a>
+      <a href="#mainline">3D 主线</a>
+      <a href="#styles">风格图鉴</a>
+      <a href="#device">设备 3D</a>
+      <a href="#docs">文档与口径</a>
+      <a href="#workflow">更新与同步</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap">
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-in">
+      <div>
+        <span class="eyebrow">PROJECT GUIDE · 2026 年终总结</span>
+        <h1 id="hero-title">这个项目里有什么，<br>怎么<em>看</em>，怎么<em>用</em>。</h1>
+        <p class="lead">这里装着嘉伟 2026 年终汇报的全部家当：一份 9 页的起点 PPT、36 套风格皮肤、一条 10 幕的 3D 叙事主线，还有一台真实光源主机、可以上手拆解的 3D 爆炸图。这一页把位置、入口和用法一次讲清。</p>
+        <div class="hero-tags">
+          <span>最新更新 <b>2026-11-29</b></span>
+          <span>盘点于 <b>2026-12-18</b></span>
+          <span>基线 <b>main @ f9f49eb</b></span>
+          <span>本页 <b>单文件 · 离线</b> 可看</span>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="tile t1"><span>36 套风格</span></div>
+        <div class="tile t2"><span>原始 9 页</span></div>
+        <div class="tile t3">
+          <div class="t3-top"><span class="dots"><i></i><i></i><i></i></span><span class="mono">FINAL CUT · 2026</span></div>
+          <div class="t3-big">10<small>幕</small></div>
+          <div class="t3-sub">3D 叙事 · HTML + PPTX 双轨</div>
+          <div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <div class="stats" role="list" aria-label="项目关键数字">
+    <div class="stat" role="listitem"><div class="num">452<small>MB</small></div><div class="lbl">项目总体积<br>含本地未入库素材</div></div>
+    <div class="stat" role="listitem"><div class="num">39<small>份</small></div><div class="lbl">PPTX 演示文稿<br>从 8 月到 11 月</div></div>
+    <div class="stat" role="listitem"><div class="num">36<small>套</small></div><div class="lbl">风格化演绎<br>同一套内容换皮肤</div></div>
+    <div class="stat" role="listitem"><div class="num">10<small>幕</small></div><div class="lbl">3D 叙事主线<br>HTML 与 PPTX 双轨</div></div>
+    <div class="stat" role="listitem"><div class="num">878<small>mesh</small></div><div class="lbl">光源主机爆炸图<br>13 个内部器件分区</div></div>
+  </div>
+
+  <!-- ============ 01 先看这里 ============ -->
+  <section class="sec" id="start" aria-labelledby="h-start">
+    <div class="sec-head">
+      <span class="eyebrow">01 · 先看这里</span>
+      <h2 id="h-start">时间有限？按目的抄近路</h2>
+      <p>不用从头翻 600 多行日志。先看你想达成什么，直接点对应入口；下面每个入口都是仓库里的真实相对路径，本地双击或点开即可。</p>
+    </div>
+
+    <div class="routes">
+      <article class="route r-orange">
+        <span class="r-tag">① 最快看成品</span>
+        <h3>拿去汇报 / 先看最终版</h3>
+        <p>打开最终的 <code>年终总结-3D版.pptx</code>（10 页，PowerPoint 或 WPS）。想看会动的版本，双击 <code>deck.standalone.html</code>，滚轮或空格翻完 10 幕。</p>
+        <div class="links">
+          <a class="btn btn-primary" href="年终总结-3D版.pptx" target="_blank" rel="noopener">打开 3D 版 PPTX</a>
+          <a class="btn btn-ghost" href="story-3d/deck.standalone.html" target="_blank" rel="noopener">播放 3D 单文件 HTML</a>
+        </div>
+      </article>
+      <article class="route r-pink">
+        <span class="r-tag">② 想挑一套风格</span>
+        <h3>看看 36 套皮肤长什么样</h3>
+        <p>从商务简约、暖纸文学，到赛博霓虹、复古窗口、终端绿……同一套内容做了 36 套视觉。往下跳到「风格图鉴」，对着缩略图挑，再打开 PPTX 或网页版。</p>
+        <div class="links">
+          <a class="btn btn-primary" href="#styles">跳到风格图鉴 ↓</a>
+          <a class="btn btn-ghost" href="#map">先看目录地图</a>
+        </div>
+      </article>
+      <article class="route r-blue">
+        <span class="r-tag">③ 对 3D 和硬件感兴趣</span>
+        <h3>亲手拆一台光源主机</h3>
+        <p>打开 <code>device-3d/</code> 里那份「爆炸态单文件查看器」（双击即开）：真实设备模型，左键旋转、右键平移、滚轮缩放，拖爆炸滑块拆开看内部 13 个分区；还能点亮它的触摸屏仿真界面。</p>
+        <div class="links">
+          <a class="btn btn-primary" href="device-3d/viewer_explode.standalone.html" target="_blank" rel="noopener">打开爆炸态查看器</a>
+          <a class="btn btn-ghost" href="device-3d/viewer_render.standalone.html" target="_blank" rel="noopener">只看外观渲染版</a>
+        </div>
+      </article>
+      <article class="route r-green">
+        <span class="r-tag">④ 要改内容 / 重出图</span>
+        <h3>换文案、加素材、重新生成</h3>
+        <p>先读 <code>演讲稿.md</code> 和 <code>notes/ideas.md</code> 补素材；主线源码是 <code>story-3d/deck.html</code>。改完怎么重打包、重出 PPTX、推送到 GitHub，见「更新与同步」。</p>
+        <div class="links">
+          <a class="btn btn-primary" href="#workflow">看更新与同步 ↓</a>
+          <a class="btn btn-ghost" href="README.md" target="_blank" rel="noopener">打开项目 README</a>
+        </div>
+      </article>
+    </div>
+
+    <h3 class="subhead">它是怎么长成现在这样的</h3>
+    <div class="timeline">
+      <div class="tl" style="--c:#FB5607">
+        <div class="date">2026.08.19 — 08.27</div>
+        <h4>起点：9 页活力创意 PPT</h4>
+        <p>搭框架、记素材、写讲稿；<code>年终总结.pptx</code> 与原始网页版 <code>index.html</code> 出炉。</p>
+      </div>
+      <div class="tl" style="--c:#E31C79">
+        <div class="date">2026.08.29 — 08.30</div>
+        <h4>风格大爆发：36 套皮肤</h4>
+        <p>Jingge 8 套、More 23 套、专题精修 5 套，外加 SVG 原生动画路线。</p>
+      </div>
+      <div class="tl" style="--c:#2F6FE0">
+        <div class="date">2026.11.16 — 11.21</div>
+        <h4>支线：光源主机 3D</h4>
+        <p>多角度实拍 → GLB 模型 → 可旋转、可拆解的爆炸查看器，迭代到 878 个 mesh、13 个内部器件分区。</p>
+      </div>
+      <div class="tl" style="--c:#059669">
+        <div class="date">2026.11.27 — 11.29</div>
+        <h4>合流：10 幕 3D 年终总结</h4>
+        <p>整份总结重做成 3D 叙事，打包零依赖单文件 HTML，并生成对齐的 3D 版 PPTX。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 目录地图 ============ -->
+  <section class="sec" id="map" aria-labelledby="h-map">
+    <div class="sec-head">
+      <span class="eyebrow">02 · 目录地图</span>
+      <h2 id="h-map">仓库里每个文件夹，到底是干嘛的</h2>
+      <p>根目录是 <code>nianzhongzongjie/year-end-summary-2026/</code>。看到一堆英文目录名不用慌，对照下面这张地图就行。体积是 2026-12-18 本地实测（含被 git 忽略的素材）。</p>
+    </div>
+
+    <div class="places">
+      <article class="place">
+        <div class="place-top"><code class="name">story-3d/</code><span class="tag tag-main">主线 · 最终形态</span><span class="size">1.4 MB</span></div>
+        <p>10 幕 3D 版的全部代码。<code>deck.standalone.html</code> 是可直接双击的成品（约 0.7 MB，Three.js 等全部内联）；<code>deck.html</code> 是可改的开发版；<code>gpu_story.*</code> 是只讲「专属算力」的 4 幕前身；<code>build_story.py</code> 打包单文件，<code>build_pptx.py</code> 出 PPTX。</p>
+        <div class="entry"><span>入口</span><a href="story-3d/deck.standalone.html" target="_blank" rel="noopener">deck.standalone.html</a><a href="story-3d/deck.html" target="_blank" rel="noopener">deck.html</a><a href="story-3d/gpu_story.standalone.html" target="_blank" rel="noopener">gpu_story.standalone.html</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">*.pptx</code><span class="tag tag-main">成品 · 根目录</span><span class="size">1.27 MB + 56 KB</span></div>
+        <p><code>年终总结-3D版.pptx</code> 是最终版：10 页全屏 3D 截图 + 可编辑文字层。<code>年终总结.pptx</code> 是最早的 9 页原始版，保留未动。用 PowerPoint / WPS 打开即可。</p>
+        <div class="entry"><span>入口</span><a href="年终总结-3D版.pptx" target="_blank" rel="noopener">年终总结-3D版.pptx</a><a href="年终总结.pptx" target="_blank" rel="noopener">年终总结.pptx</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">index.html · css/ · js/</code><span class="tag tag-orig">起点 · 原始网页</span><span class="size">约 60 KB</span></div>
+        <p>最早那套活力创意风的网页实现：根 <code>index.html</code> + <code>css/style.css</code> + <code>js/presentation.js</code>。旁边 <code>animated-web/index.html</code> 是另一版网页动画 deck；<code>slides/</code> 存着 10 个 <code>.slide</code> 源文件（含早期的「终极展望」）。</p>
+        <div class="entry"><span>入口</span><a href="index.html" target="_blank" rel="noopener">index.html</a><a href="animated-web/index.html" target="_blank" rel="noopener">animated-web/index.html</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">README · 演讲稿 · STORY · DESIGN · notes/</code><span class="tag tag-doc">说明书与素材</span><span class="size">约 100 KB</span></div>
+        <p><code>README.md</code> 是编年史；<code>演讲稿.md</code> 已按 10 页写；<code>STORY.md</code> / <code>DESIGN.md</code> 是 8 月 9 页时代的叙事与设计规范；<code>notes/ideas.md</code> 是原始素材库。哪份还准、哪份过期，见下方「文档与口径」。</p>
+        <div class="entry"><span>入口</span><a href="README.md" target="_blank" rel="noopener">README.md</a><a href="演讲稿.md" target="_blank" rel="noopener">演讲稿.md</a><a href="notes/ideas.md" target="_blank" rel="noopener">notes/ideas.md</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">jingge-decks/</code><span class="tag tag-style">风格 · 精致系</span><span class="size">48.1 MB</span></div>
+        <p>8 套精修风格：商务简约、小红书编辑、暖纸文学、深色语义、编辑电影纸感、苹果便当玻璃、赛博霓虹、黑金杂志。每套含 PPTX + 可网页播放的 <code>index.html</code> + 10 张 <code>shots/</code> 截图；<code>build_decks.js</code> 是生成器（模板取自 <code>_skills_study/jingge-skill</code>）。</p>
+        <div class="entry"><span>入口</span><a href="#styles">到风格图鉴里挑 ↓</a><a href="jingge-decks/build_decks.js" target="_blank" rel="noopener">build_decks.js</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">more-decks/</code><span class="tag tag-style">风格 · More 集</span><span class="size">45.4 MB</span></div>
+        <p>23 套风格：BlockFrame 新粗野色块、Bold Poster 海报印刷、Terminal Green 终端绿、Hand-Drawn 手绘、Retro Windows 复古窗口…… 每套也是 PPTX + <code>index.html</code> + 截图；<code>build_all.js</code> 统一生成，<code>render_all.js</code> 批量出预览图。</p>
+        <div class="entry"><span>入口</span><a href="#styles">到风格图鉴里挑 ↓</a><a href="more-decks/build_all.js" target="_blank" rel="noopener">build_all.js</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">ppt-variants/</code><span class="tag tag-style">风格 · 早期试验</span><span class="size">44.0 MB</span></div>
+        <p>3 套早期路线试验：极简奢华、日式和纸、瑞士国际主义（注意：这里的瑞士版与下面 <code>swiss/</code> 精修版不是同一份）。带 <code>node_modules</code> 所以体积大；每套一个 <code>build_*.js</code>。</p>
+        <div class="entry"><span>入口</span><a href="ppt-variants/年终总结_日式和纸.pptx" target="_blank" rel="noopener">日式和纸.pptx</a><a href="ppt-variants/年终总结_极简奢华.pptx" target="_blank" rel="noopener">极简奢华.pptx</a><a href="ppt-variants/年终总结_瑞士国际主义.pptx" target="_blank" rel="noopener">瑞士国际主义.pptx</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">swiss/</code><span class="tag tag-style">专题精修</span><span class="size">4.5 MB</span></div>
+        <p>瑞士国际主义精修版：14 页网页 deck（<code>index.html</code>，带翻页动效）+ PPTX + 14 张截图 + <code>build.js</code> + 字体。</p>
+        <div class="entry"><span>入口</span><a href="swiss/index.html" target="_blank" rel="noopener">网页版 index.html</a><a href="swiss/2026年终总结_瑞士国际主义版.pptx" target="_blank" rel="noopener">PPTX</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">magazine/</code><span class="tag tag-style">专题精修</span><span class="size">3.7 MB</span></div>
+        <p>电子杂志版：14 页翻页感网页 deck + PPTX + 14 张截图 + <code>build.js</code> + 字体。</p>
+        <div class="entry"><span>入口</span><a href="magazine/index.html" target="_blank" rel="noopener">网页版 index.html</a><a href="magazine/2026年终总结_电子杂志版.pptx" target="_blank" rel="noopener">PPTX</a></div>
+      </article>
+
+      <article class="place">
+        <div class="place-top"><code class="name">ppt-master-deck/</code><span class="tag tag-sub">另一条路线</span><span class="size">0.28 MB</span></div>
+        <p>SVG 源 → 原生动画 PPTX。含 10 页成品 SVG（<code>svg_final/</code>）、过程稿（<code>svg_output/</code>）、<code>exports/年终总结_原生动画版.pptx</code> 和 <code>validation/</code> 里两份质检报告。</p>
+        <div class="entry"><span>入口</span><a href="ppt-master-deck/exports/年终总结_原生动画版.pptx" target="_blank" rel="noopener">原生动画版.pptx</a><a href="ppt-master-deck/svg_final/slide_01.svg" target="_blank" rel="noopener">第 1 页 SVG</a></div>
+      </article>
+
+      <article class="place place-wide">
+        <div class="place-top"><code class="name">device-3d/</code><span class="tag tag-sub">独立子工程 · 最大</span><span class="size">187.8 MB</span></div>
+        <p>真实光源主机的 3D 可视化（益心 uSurgVision LUM220）：多角度实拍图、GLB 模型、Three.js 查看器、爆炸图、触摸屏界面仿真、黄金版备份与构建脚本。它和 PPT 皮肤不是一回事，详见下面的「设备 3D」。</p>
+        <div class="entry"><span>入口</span><a href="device-3d/viewer_explode.standalone.html" target="_blank" rel="noopener">爆炸态单文件查看器</a><a href="device-3d/README.md" target="_blank" rel="noopener">device-3d/README.md</a><a href="#device">看使用说明 ↓</a></div>
+      </article>
+
+      <article class="place place-wide">
+        <div class="place-top"><code class="name">../_skills_study/</code><span class="tag tag-ref">外部参考 · 不在本仓库</span><span class="size">位于上一级目录</span></div>
+        <p>做这套东西时下载来研究的 7 个 PPT 技能仓库（dashi-skill、frontend-slides、guizang-ppt-skill-mod、hugohe3-ppt-master、ppt-master、slidesage、jingge-skill）及对应 tar.gz。很多变体模板取自这里——例如 <code>jingge-decks/build_decks.js</code> 会读 <code>../../_skills_study/jingge-skill/templates</code>，删掉它这些构建脚本就跑不了。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 03 3D 主线 ============ -->
+  <section class="sec" id="mainline" aria-labelledby="h-mainline">
+    <div class="sec-head">
+      <span class="eyebrow">03 · 主线</span>
+      <h2 id="h-mainline">10 幕 3D 叙事：最终形态怎么播、怎么改</h2>
+      <p>11 月 27 日推倒重做：全部 3D + HTML 与 PPTX 双轨。每幕是一个独立的 Three.js 场景，切页只切可见性；材质、粒子、辉光全部程序化生成，零外部图片素材。</p>
+    </div>
+
+    <div class="mainline-grid">
+      <div class="panel">
+        <h3>10 幕，一幕一个 3D 场景</h3>
+        <ol class="scenes">
+          <li><span class="no">01</span><div><h4>封面</h4><p>2600 点星云缓慢自转，六团柔光云做深空层次。</p></div></li>
+          <li><span class="no">02</span><div><h4>工作总结</h4><p>三根光柱按数据高度依次升起，柱顶带柔光。</p></div></li>
+          <li><span class="no">03</span><div><h4>工作亮点</h4><p>两条管道路径：上面橙色曲折是人工链路，下面青色笔直是「AI 一句话」，长度差就是成本差。</p></div></li>
+          <li><span class="no">04</span><div><h4>工作不足</h4><p>四块倾斜的深色碑板，刻意压低亮度收敛情绪。</p></div></li>
+          <li><span class="no">05</span><div><h4>成长收获</h4><p>五根由递减到递增的棱柱，加白色柔光点。</p></div></li>
+          <li><span class="no">06</span><div><h4>成长之路</h4><p>一条上升的 3D 轨道贯穿四个季度，四个发光节点。</p></div></li>
+          <li><span class="no">07</span><div><h4>经验反思</h4><p>36 张纸片从躺平的乱纸立成竖立档案（6×6），循环播放。</p></div></li>
+          <li><span class="no">08</span><div><h4>未来规划 · 专属算力</h4><p>1000 张卡升起 → 扫描光扫过 → 切成 5 个部门的色块。</p></div></li>
+          <li><span class="no">09</span><div><h4>终极展望 · 层级模型</h4><p>5 个部门球 + 上层 CEO 金属球，连线上的光点向上流动。</p></div></li>
+          <li><span class="no">10</span><div><h4>结尾</h4><p>1800 个粒子收束回中心。</p></div></li>
+        </ol>
+        <div class="scenes-foot"><strong>前身彩蛋：</strong>只讲「专属算力」的 4 幕试水版 <a href="story-3d/gpu_story.standalone.html" target="_blank" rel="noopener">gpu_story.standalone.html</a>（约 0.66 MB）也留着，点击或滚轮推进，能看到「丑表格 → 破墙碎成 1000 片 → 重组成机房」的原始构思。</div>
+      </div>
+
+      <div class="side-col">
+        <div class="panel player">
+          <h3>怎么播</h3>
+          <p>认准 <strong>单文件版</strong>：双击 <code>story-3d/deck.standalone.html</code> 即可在浏览器全屏播放（约 0.7 MB，离线可用，零依赖）。</p>
+          <div class="links">
+            <a class="btn btn-accent" href="story-3d/deck.standalone.html" target="_blank" rel="noopener">▷ 打开 3D 单文件版</a>
+            <a class="btn btn-lghost" href="年终总结-3D版.pptx" target="_blank" rel="noopener">打开 3D 版 PPTX</a>
+          </div>
+          <div class="keys-title">操作</div>
+          <div class="keys">
+            <span><kbd>滚轮</kbd> 翻幕</span>
+            <span><kbd>空格</kbd> / <kbd>→</kbd> / <kbd>↓</kbd> / <kbd>PageDown</kbd> 下一幕</span>
+            <span><kbd>←</kbd> / <kbd>↑</kbd> / <kbd>PageUp</kbd> 上一幕</span>
+            <span><kbd>Home</kbd> 第一幕</span>
+            <span><kbd>End</kbd> 最后一幕</span>
+            <span>鼠标点击 <kbd>左半屏</kbd> 上一幕 / <kbd>右半屏</kbd> 下一幕</span>
+          </div>
+          <p class="dev-note"><strong>开发版 vs 成品：</strong>改代码请改 <code>story-3d/deck.html</code>；它用 ES module + importmap 读 <code>../device-3d/vendor/three.module.js</code>，直接双击会被浏览器拦住，要先在仓库根目录起本地服务：<code>python -m http.server 8000</code>，再开 <code>http://localhost:8000/story-3d/deck.html</code>。<br><strong>PPTX 说明：</strong>PPTX 每页是全屏 3D 渲染图（JPEG）铺底 + 独立可编辑文字框；转场和动态粒子只在 HTML 版里有。<br><strong>调试口：</strong>浏览器控制台有 <code>window.__deck</code>：<code>go(i) / next() / prev() / total() / at() / title()</code>。</p>
+        </div>
+
+        <div class="panel rebuild">
+          <h3>怎么改、怎么重新生成</h3>
+          <ol>
+            <li><strong>改剧情 / 文案 / 3D 场景</strong>：编辑 <code>story-3d/deck.html</code>（10 个 <code>PAGES</code> 定义标题、字幕、机位与场景）。</li>
+            <li><strong>重新打包单文件</strong>（改完必须做，否则成品还是旧的）：<pre><code>python story-3d/build_story.py deck</code></pre>顺带：<code>python story-3d/build_story.py gpu_story</code> 重打包 4 幕前身。</li>
+            <li><strong>重新生成 PPTX（可选）</strong>：<pre><code>python story-3d/build_pptx.py</code></pre>需要 Python + <code>python-pptx</code>；它会先由 Playwright 截 10 张 1920×1080、隐藏 HUD 的图，再铺图 + 放文字框，输出 <code>年终总结-3D版.pptx</code>（约 2.95 MB 那次是 PNG，后来改 JPEG q92 瘦到 1.27 MB）。</li>
+          </ol>
+          <div class="warn"><strong>重出 PPTX 的坑：</strong><code>build_pptx.py</code> 里截图目录 <code>SHOTS</code> 写死在 <code>C:/Users/jiawei.feng01/AppData/Local/Temp/last_boring/hi</code>；README 里提到的 <code>node shots_deck.js</code> 并不在当前仓库里。换机器或临时目录被清掉后，得自己补回这 10 张截图，或改脚本里的路径。只重打包 HTML 不受影响。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 风格图鉴 ============ -->
+  <section class="sec" id="styles" aria-labelledby="h-styles">
+    <div class="wrap" style="width:auto">
+    <div class="band">
+      <div class="sec-head">
+        <span class="eyebrow">04 · 风格图鉴</span>
+        <h2 id="h-styles">39 份 PPTX 里，36 套是同一内容的不同皮肤</h2>
+        <p>8 月 29–30 日两天集中产出。先认识三份「不是皮肤」的核心成品，下面的图鉴再按系列浏览 36 套风格化演绎。卡片上的缩略图是每套的第一页；点图或按钮打开 PPTX，有网页版的还能直接在线翻页。</p>
+      </div>
+
+      <div class="non-skin">
+        <article class="basecard" style="--accent:#FB5607">
+          <span class="badge">起点 · 2026-08-27</span>
+          <h3>原始版 · 活力创意</h3>
+          <div class="meta">9 页 · 56 KB · 根目录</div>
+          <p>最早交付的 PPTX：橙 / 蓝 / 粉渐变、大字排版、入场动画。旁边还有它的网页版与动画网页版；<code>slides/</code> 是源文件，<code>DESIGN.md</code> / <code>STORY.md</code> 是配套说明。</p>
+          <div class="links">
+            <a class="btn btn-primary" href="年终总结.pptx" target="_blank" rel="noopener">打开原始 PPTX</a>
+            <a class="btn btn-ghost" href="index.html" target="_blank" rel="noopener">网页版</a>
+            <a class="btn btn-ghost" href="animated-web/index.html" target="_blank" rel="noopener">动画网页版</a>
+          </div>
+        </article>
+        <article class="basecard" style="--accent:linear-gradient(135deg,#FF006E,#3A86FF)">
+          <span class="badge" style="color:#D61F69">最终主线 · 2026-11-29</span>
+          <h3>3D 版 · 10 幕叙事</h3>
+          <div class="meta">10 页 · 1.27 MB · 根目录</div>
+          <p>全篇重做为 3D 场景：每页是一张全屏 3D 渲染图 + 可编辑文字层。想要动态效果请开 <code>story-3d/deck.standalone.html</code>；这一份是给你放进 PowerPoint / WPS 投影的。</p>
+          <div class="links">
+            <a class="btn btn-primary" href="年终总结-3D版.pptx" target="_blank" rel="noopener">打开 3D 版 PPTX</a>
+            <a class="btn btn-ghost" href="story-3d/deck.standalone.html" target="_blank" rel="noopener">HTML 版</a>
+          </div>
+        </article>
+        <article class="basecard" style="--accent:#06B6A4">
+          <span class="badge">另一条路线 · 2026-11-11</span>
+          <h3>原生动画版 · SVG → PPTX</h3>
+          <div class="meta">10 页 · 50 KB · ppt-master-deck/</div>
+          <p>用 ppt-master 流程把 10 页 SVG 转成带原生动画的 PPTX，并附 <code>validation/</code> 质量报告。<code>svg_final/</code> 是成品 SVG 源，改完可重新导出；体积最小，画面是矢量图形而非 3D 渲染。</p>
+          <div class="links">
+            <a class="btn btn-primary" href="ppt-master-deck/exports/年终总结_原生动画版.pptx" target="_blank" rel="noopener">打开原生动画版</a>
+            <a class="btn btn-ghost" href="ppt-master-deck/svg_final/slide_01.svg" target="_blank" rel="noopener">预览第 1 页 SVG</a>
+          </div>
+        </article>
+      </div>
+
+      <div class="formula" aria-label="PPTX 构成">
+        <span><i class="fdot" style="background:#FB5607"></i>原始 1</span><i>+</i>
+        <span><i class="fdot" style="background:#FF006E"></i>3D 版 1</span><i>+</i>
+        <span><i class="fdot" style="background:#06B6A4"></i>原生动画 1</span><i>+</i>
+        <span><i class="fdot" style="background:#3A86FF"></i>风格化 36</span><i>=</i>
+        <span class="total">39 份 PPTX</span>
+      </div>
+
+      <div class="toolbar">
+        <div class="chips" role="group" aria-label="按系列筛选">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">全部 <span class="n">36</span></button>
+          <button type="button" class="chip" data-filter="jingge" aria-pressed="false">Jingge 精致系 <span class="n">8</span></button>
+          <button type="button" class="chip" data-filter="special" aria-pressed="false">专题精修 <span class="n">5</span></button>
+          <button type="button" class="chip" data-filter="more" aria-pressed="false">More 风格集 <span class="n">23</span></button>
+        </div>
+        <div class="toolbar-right">
+          <label class="search" for="styleSearch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.6-3.6"></path></svg>
+            <input id="styleSearch" type="search" placeholder="搜风格：暗色 / 纸 / 霓虹 / 绿…" aria-label="按关键词搜索风格" autocomplete="off">
+          </label>
+          <span class="count" id="styleCount" aria-live="polite">显示 36 / 36</span>
+        </div>
+      </div>
+
+      <div class="style-group" data-group="jingge">
+        <div class="group-head g-jingge"><h3>Jingge 精致系</h3><span>8 套 · 来自 jingge-skill 主题，每套都带网页版</span></div>
+        <div class="style-grid">
+      <article class="style-card" data-group="jingge" data-search="商务简约风 executive-clean 商务 简约 蓝 白 干净 business clean jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_商务简约风.pptx" target="_blank" rel="noopener" style="--a:#1E3A8A;--b:#3B82F6;--fg:#fff" aria-label="打开 商务简约风 的 PPTX">
+          <span class="fallback" aria-hidden="true">商务简约风</span>
+        <img src="jingge-decks/executive-clean/shots/slide-01.png" alt="商务简约风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>商务简约风</h4>
+          <div class="subrow"><span class="sub">executive-clean</span><span class="size">1.38 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_商务简约风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/executive-clean/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="jingge" data-search="小红书编辑风 xhs-editorial 小红书 红 编辑 复古 xhs jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_小红书编辑风.pptx" target="_blank" rel="noopener" style="--a:#E11D48;--b:#FB7185;--fg:#fff" aria-label="打开 小红书编辑风 的 PPTX">
+          <span class="fallback" aria-hidden="true">小红书编辑风</span>
+        <img src="jingge-decks/xhs-editorial/shots/slide-01.png" alt="小红书编辑风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>小红书编辑风</h4>
+          <div class="subrow"><span class="sub">xhs-editorial</span><span class="size">2.09 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_小红书编辑风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/xhs-editorial/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="jingge" data-search="暖纸文学风 warm-paper 暖纸 文学 米色 暖 复古 warm paper jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_暖纸文学风.pptx" target="_blank" rel="noopener" style="--a:#B45309;--b:#F59E0B;--fg:#fff" aria-label="打开 暖纸文学风 的 PPTX">
+          <span class="fallback" aria-hidden="true">暖纸文学风</span>
+        <img src="jingge-decks/warm-paper/shots/slide-01.png" alt="暖纸文学风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>暖纸文学风</h4>
+          <div class="subrow"><span class="sub">warm-paper</span><span class="size">1.84 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_暖纸文学风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/warm-paper/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="jingge" data-search="深色语义风 semantic-dark 深色 暗色 紫 dark semantic jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_深色语义风.pptx" target="_blank" rel="noopener" style="--a:#1E1B4B;--b:#7C3AED;--fg:#fff" aria-label="打开 深色语义风 的 PPTX">
+          <span class="fallback" aria-hidden="true">深色语义风</span>
+        <img src="jingge-decks/semantic-dark/shots/slide-01.png" alt="深色语义风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>深色语义风</h4>
+          <div class="subrow"><span class="sub">semantic-dark</span><span class="size">2.11 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_深色语义风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/semantic-dark/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="jingge" data-search="编辑电影纸感风 editorial-cinematic-paper 电影 纸感 金 黑 editorial cinematic jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_编辑电影纸感风.pptx" target="_blank" rel="noopener" style="--a:#1C1917;--b:#B45309;--fg:#fff" aria-label="打开 编辑电影纸感风 的 PPTX">
+          <span class="fallback" aria-hidden="true">编辑电影纸感风</span>
+        <img src="jingge-decks/editorial-cinematic-paper/shots/slide-01.png" alt="编辑电影纸感风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>编辑电影纸感风</h4>
+          <div class="subrow"><span class="sub">editorial-cinematic-paper</span><span class="size">0.84 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_编辑电影纸感风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/editorial-cinematic-paper/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="jingge" data-search="苹果便当玻璃风 apple-bento-glass 苹果 玻璃 bento glass 浅色 蓝 jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_苹果便当玻璃风.pptx" target="_blank" rel="noopener" style="--a:#0284C7;--b:#38BDF8;--fg:#fff" aria-label="打开 苹果便当玻璃风 的 PPTX">
+          <span class="fallback" aria-hidden="true">苹果便当玻璃风</span>
+        <img src="jingge-decks/apple-bento-glass/shots/slide-01.png" alt="苹果便当玻璃风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>苹果便当玻璃风</h4>
+          <div class="subrow"><span class="sub">apple-bento-glass</span><span class="size">10.07 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_苹果便当玻璃风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/apple-bento-glass/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="jingge" data-search="赛博霓虹风 cyber-neon 赛博 霓虹 紫 青 cyber neon jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_赛博霓虹风.pptx" target="_blank" rel="noopener" style="--a:#C026D3;--b:#06B6D4;--fg:#fff" aria-label="打开 赛博霓虹风 的 PPTX">
+          <span class="fallback" aria-hidden="true">赛博霓虹风</span>
+        <img src="jingge-decks/cyber-neon/shots/slide-01.png" alt="赛博霓虹风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>赛博霓虹风</h4>
+          <div class="subrow"><span class="sub">cyber-neon</span><span class="size">5.14 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_赛博霓虹风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/cyber-neon/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="jingge" data-search="黑金杂志风 noir-bronze-editorial 黑金 杂志 铜 暗色 noir bronze jingge">
+        <a class="thumb" href="jingge-decks/2026年终总结_黑金杂志风.pptx" target="_blank" rel="noopener" style="--a:#18181B;--b:#B45309;--fg:#fff" aria-label="打开 黑金杂志风 的 PPTX">
+          <span class="fallback" aria-hidden="true">黑金杂志风</span>
+        <img src="jingge-decks/noir-bronze-editorial/shots/slide-01.png" alt="黑金杂志风 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>黑金杂志风</h4>
+          <div class="subrow"><span class="sub">noir-bronze-editorial</span><span class="size">0.86 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="jingge-decks/2026年终总结_黑金杂志风.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="jingge-decks/noir-bronze-editorial/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+        </div>
+      </div>
+
+      <div class="style-group" data-group="special">
+        <div class="group-head g-special"><h3>专题精修</h3><span>5 套 · 瑞士国际主义 / 电子杂志 / ppt-variants 试验</span></div>
+        <div class="style-grid">
+      <article class="style-card" data-group="special" data-search="瑞士国际主义版 swiss/ · 14 页截屏 瑞士 国际主义 红 黑 网格 swiss special">
+        <a class="thumb" href="swiss/2026年终总结_瑞士国际主义版.pptx" target="_blank" rel="noopener" style="--a:#DC2626;--b:#111827;--fg:#fff" aria-label="打开 瑞士国际主义版 的 PPTX">
+          <span class="fallback" aria-hidden="true">瑞士国际主义版</span>
+        <img src="swiss/shots/slide-01.png" alt="瑞士国际主义版 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>瑞士国际主义版</h4>
+          <div class="subrow"><span class="sub">swiss/ · 14 页截屏</span><span class="size">1.54 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="swiss/2026年终总结_瑞士国际主义版.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="swiss/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="special" data-search="电子杂志版 magazine/ · 14 页截屏 电子杂志 红 紫 编辑 magazine special">
+        <a class="thumb" href="magazine/2026年终总结_电子杂志版.pptx" target="_blank" rel="noopener" style="--a:#881337;--b:#F43F5E;--fg:#fff" aria-label="打开 电子杂志版 的 PPTX">
+          <span class="fallback" aria-hidden="true">电子杂志版</span>
+        <img src="magazine/shots/slide-01.png" alt="电子杂志版 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>电子杂志版</h4>
+          <div class="subrow"><span class="sub">magazine/ · 14 页截屏</span><span class="size">1.18 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="magazine/2026年终总结_电子杂志版.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="magazine/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="special" data-search="极简奢华 ppt-variants/ · 仅 pptx 极简 奢华 黑 金 minimal luxury special">
+        <a class="thumb" href="ppt-variants/年终总结_极简奢华.pptx" target="_blank" rel="noopener" style="--a:#27272A;--b:#A16207;--fg:#fff" aria-label="打开 极简奢华 的 PPTX">
+          <span class="fallback" aria-hidden="true">极简奢华</span>
+        </a>
+        <div class="style-info">
+          <h4>极简奢华</h4>
+          <div class="subrow"><span class="sub">ppt-variants/ · 仅 PPTX</span><span class="size">0.23 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="ppt-variants/年终总结_极简奢华.pptx" target="_blank" rel="noopener">PPTX</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="special" data-search="日式和纸 ppt-variants/ · 仅 pptx 日式 和纸 米色 暖 washi special">
+        <a class="thumb" href="ppt-variants/年终总结_日式和纸.pptx" target="_blank" rel="noopener" style="--a:#92400E;--b:#D6A77A;--fg:#fff" aria-label="打开 日式和纸 的 PPTX">
+          <span class="fallback" aria-hidden="true">日式和纸</span>
+        </a>
+        <div class="style-info">
+          <h4>日式和纸</h4>
+          <div class="subrow"><span class="sub">ppt-variants/ · 仅 PPTX</span><span class="size">0.25 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="ppt-variants/年终总结_日式和纸.pptx" target="_blank" rel="noopener">PPTX</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="special" data-search="瑞士国际主义（试验） ppt-variants/ · 仅 pptx 瑞士 国际主义 红 蓝 swiss special">
+        <a class="thumb" href="ppt-variants/年终总结_瑞士国际主义.pptx" target="_blank" rel="noopener" style="--a:#0F172A;--b:#EF4444;--fg:#fff" aria-label="打开 瑞士国际主义（试验） 的 PPTX">
+          <span class="fallback" aria-hidden="true">瑞士国际主义（试验）</span>
+        <img src="ppt-variants/preview_年终总结_瑞士国际主义/slide_01.png" alt="瑞士国际主义（试验） 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>瑞士国际主义（试验）</h4>
+          <div class="subrow"><span class="sub">ppt-variants/ · 仅 PPTX</span><span class="size">0.28 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="ppt-variants/年终总结_瑞士国际主义.pptx" target="_blank" rel="noopener">PPTX</a>
+          </div>
+        </div>
+      </article>
+        </div>
+      </div>
+
+      <div class="style-group" data-group="more">
+        <div class="group-head g-more"><h3>More 风格集</h3><span>23 套 · frontend-slides + slidesage + dashi 等来源</span></div>
+        <div class="style-grid">
+      <article class="style-card" data-group="more" data-search="blockframe 新粗野色块 色块 粗野 橙 深蓝 more">
+        <a class="thumb" href="more-decks/block-frame/2026年终总结_block-frame.pptx" target="_blank" rel="noopener" style="--a:#0F172A;--b:#F97316;--fg:#fff" aria-label="打开 BlockFrame 的 PPTX">
+          <span class="fallback" aria-hidden="true">BlockFrame</span>
+        <img src="more-decks/block-frame/shots/slide-01.png" alt="BlockFrame 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>BlockFrame</h4>
+          <div class="subrow"><span class="sub">新粗野色块</span><span class="size">0.76 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/block-frame/2026年终总结_block-frame.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/block-frame/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="bold poster 海报印刷 海报 印刷 红 橙 more">
+        <a class="thumb" href="more-decks/bold-poster/2026年终总结_bold-poster.pptx" target="_blank" rel="noopener" style="--a:#991B1B;--b:#F97316;--fg:#fff" aria-label="打开 Bold Poster 的 PPTX">
+          <span class="fallback" aria-hidden="true">Bold Poster</span>
+        <img src="more-decks/bold-poster/shots/slide-01.png" alt="Bold Poster 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Bold Poster</h4>
+          <div class="subrow"><span class="sub">海报印刷</span><span class="size">0.84 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/bold-poster/2026年终总结_bold-poster.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/bold-poster/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="bold signal 橙色信号 橙色 信号 提醒 more">
+        <a class="thumb" href="more-decks/bold-signal/2026年终总结_bold-signal.pptx" target="_blank" rel="noopener" style="--a:#C2410C;--b:#F59E0B;--fg:#fff" aria-label="打开 Bold Signal 的 PPTX">
+          <span class="fallback" aria-hidden="true">Bold Signal</span>
+        <img src="more-decks/bold-signal/shots/slide-01.png" alt="Bold Signal 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Bold Signal</h4>
+          <div class="subrow"><span class="sub">橙色信号</span><span class="size">1.74 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/bold-signal/2026年终总结_bold-signal.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/bold-signal/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="broadside 火焰印刷 火焰 印刷 橙 复古 more">
+        <a class="thumb" href="more-decks/broadside/2026年终总结_broadside.pptx" target="_blank" rel="noopener" style="--a:#7C2D12;--b:#EA580C;--fg:#fff" aria-label="打开 Broadside 的 PPTX">
+          <span class="fallback" aria-hidden="true">Broadside</span>
+        <img src="more-decks/broadside/shots/slide-01.png" alt="Broadside 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Broadside</h4>
+          <div class="subrow"><span class="sub">火焰印刷</span><span class="size">0.73 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/broadside/2026年终总结_broadside.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/broadside/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="coral 珊瑚杂志 珊瑚 杂志 粉 橙 more">
+        <a class="thumb" href="more-decks/coral/2026年终总结_coral.pptx" target="_blank" rel="noopener" style="--a:#E11D48;--b:#FB923C;--fg:#fff" aria-label="打开 Coral 的 PPTX">
+          <span class="fallback" aria-hidden="true">Coral</span>
+        <img src="more-decks/coral/shots/slide-01.png" alt="Coral 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Coral</h4>
+          <div class="subrow"><span class="sub">珊瑚杂志</span><span class="size">0.75 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/coral/2026年终总结_coral.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/coral/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="creative mode 创意模式 创意 紫 粉 more">
+        <a class="thumb" href="more-decks/creative-mode/2026年终总结_creative-mode.pptx" target="_blank" rel="noopener" style="--a:#6D28D9;--b:#EC4899;--fg:#fff" aria-label="打开 Creative Mode 的 PPTX">
+          <span class="fallback" aria-hidden="true">Creative Mode</span>
+        <img src="more-decks/creative-mode/shots/slide-01.png" alt="Creative Mode 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Creative Mode</h4>
+          <div class="subrow"><span class="sub">创意模式</span><span class="size">0.76 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/creative-mode/2026年终总结_creative-mode.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/creative-mode/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="dashi 色谱 色谱图表风 色谱 图表 青 粉 dashi more">
+        <a class="thumb" href="more-decks/dashi-chromatogram/2026年终总结_dashi-chromatogram.pptx" target="_blank" rel="noopener" style="--a:#0E7490;--b:#F472B6;--fg:#fff" aria-label="打开 Dashi 色谱 的 PPTX">
+          <span class="fallback" aria-hidden="true">Dashi 色谱</span>
+        <img src="more-decks/dashi-chromatogram/shots/slide-01.png" alt="Dashi 色谱 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Dashi 色谱</h4>
+          <div class="subrow"><span class="sub">色谱图表风</span><span class="size">0.74 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/dashi-chromatogram/2026年终总结_dashi-chromatogram.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/dashi-chromatogram/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="dashi code 深浅代码风 代码 终端 深色 绿 dashi more">
+        <a class="thumb" href="more-decks/dashi-code/2026年终总结_dashi-code.pptx" target="_blank" rel="noopener" style="--a:#0B1220;--b:#22C55E;--fg:#fff" aria-label="打开 Dashi Code 的 PPTX">
+          <span class="fallback" aria-hidden="true">Dashi Code</span>
+        <img src="more-decks/dashi-code/shots/slide-01.png" alt="Dashi Code 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Dashi Code</h4>
+          <div class="subrow"><span class="sub">深浅代码风</span><span class="size">0.73 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/dashi-code/2026年终总结_dashi-code.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/dashi-code/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="dashi growth 高能增长风 增长 红 橙 高能 dashi more">
+        <a class="thumb" href="more-decks/dashi-growth/2026年终总结_dashi-growth.pptx" target="_blank" rel="noopener" style="--a:#B91C1C;--b:#F59E0B;--fg:#fff" aria-label="打开 Dashi Growth 的 PPTX">
+          <span class="fallback" aria-hidden="true">Dashi Growth</span>
+        <img src="more-decks/dashi-growth/shots/slide-01.png" alt="Dashi Growth 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Dashi Growth</h4>
+          <div class="subrow"><span class="sub">高能增长风</span><span class="size">4.01 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/dashi-growth/2026年终总结_dashi-growth.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/dashi-growth/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="editorial forest 森林编辑 森林 绿 编辑 more">
+        <a class="thumb" href="more-decks/editorial-forest/2026年终总结_editorial-forest.pptx" target="_blank" rel="noopener" style="--a:#14532D;--b:#4ADE80;--fg:#fff" aria-label="打开 Editorial Forest 的 PPTX">
+          <span class="fallback" aria-hidden="true">Editorial Forest</span>
+        <img src="more-decks/editorial-forest/shots/slide-01.png" alt="Editorial Forest 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Editorial Forest</h4>
+          <div class="subrow"><span class="sub">森林编辑</span><span class="size">0.78 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/editorial-forest/2026年终总结_editorial-forest.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/editorial-forest/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="emerald editorial 翡翠杂志 翡翠 绿 杂志 more">
+        <a class="thumb" href="more-decks/emerald-editorial/2026年终总结_emerald-editorial.pptx" target="_blank" rel="noopener" style="--a:#065F46;--b:#10B981;--fg:#fff" aria-label="打开 Emerald Editorial 的 PPTX">
+          <span class="fallback" aria-hidden="true">Emerald Editorial</span>
+        <img src="more-decks/emerald-editorial/shots/slide-01.png" alt="Emerald Editorial 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Emerald Editorial</h4>
+          <div class="subrow"><span class="sub">翡翠杂志</span><span class="size">0.78 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/emerald-editorial/2026年终总结_emerald-editorial.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/emerald-editorial/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="grove 林间古典 林间 古典 橄榄绿 米色 more">
+        <a class="thumb" href="more-decks/grove/2026年终总结_grove.pptx" target="_blank" rel="noopener" style="--a:#3F3F1A;--b:#A3A332;--fg:#fff" aria-label="打开 Grove 的 PPTX">
+          <span class="fallback" aria-hidden="true">Grove</span>
+        <img src="more-decks/grove/shots/slide-01.png" alt="Grove 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Grove</h4>
+          <div class="subrow"><span class="sub">林间古典</span><span class="size">0.75 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/grove/2026年终总结_grove.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/grove/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="hand-drawn 手绘编辑 手绘 暖黄 插画 more">
+        <a class="thumb" href="more-decks/hand-drawn/2026年终总结_hand-drawn.pptx" target="_blank" rel="noopener" style="--a:#B45309;--b:#F59E0B;--fg:#fff" aria-label="打开 Hand-Drawn 的 PPTX">
+          <span class="fallback" aria-hidden="true">Hand-Drawn</span>
+        <img src="more-decks/hand-drawn/shots/slide-01.png" alt="Hand-Drawn 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Hand-Drawn</h4>
+          <div class="subrow"><span class="sub">手绘编辑</span><span class="size">0.91 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/hand-drawn/2026年终总结_hand-drawn.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/hand-drawn/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="mat 中世纪暖材 中世纪 暖材 棕 古铜 more">
+        <a class="thumb" href="more-decks/mat/2026年终总结_mat.pptx" target="_blank" rel="noopener" style="--a:#78350F;--b:#D97706;--fg:#fff" aria-label="打开 Mat 的 PPTX">
+          <span class="fallback" aria-hidden="true">Mat</span>
+        <img src="more-decks/mat/shots/slide-01.png" alt="Mat 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Mat</h4>
+          <div class="subrow"><span class="sub">中世纪暖材</span><span class="size">1.94 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/mat/2026年终总结_mat.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/mat/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="pastel geometry 粉彩几何 粉彩 几何 紫 粉 浅色 more">
+        <a class="thumb" href="more-decks/pastel-geometry/2026年终总结_pastel-geometry.pptx" target="_blank" rel="noopener" style="--a:#7C3AED;--b:#EC4899;--fg:#fff" aria-label="打开 Pastel Geometry 的 PPTX">
+          <span class="fallback" aria-hidden="true">Pastel Geometry</span>
+        <img src="more-decks/pastel-geometry/shots/slide-01.png" alt="Pastel Geometry 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Pastel Geometry</h4>
+          <div class="subrow"><span class="sub">粉彩几何</span><span class="size">0.77 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/pastel-geometry/2026年终总结_pastel-geometry.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/pastel-geometry/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="people&#39;s platform 运动海报 运动 海报 红 橙 大众 more">
+        <a class="thumb" href="more-decks/peoples-platform/2026年终总结_peoples-platform.pptx" target="_blank" rel="noopener" style="--a:#991B1B;--b:#F59E0B;--fg:#fff" aria-label="打开 People&#39;s Platform 的 PPTX">
+          <span class="fallback" aria-hidden="true">People&#39;s Platform</span>
+        <img src="more-decks/peoples-platform/shots/slide-01.png" alt="People&#39;s Platform 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>People&#39;s Platform</h4>
+          <div class="subrow"><span class="sub">运动海报</span><span class="size">0.78 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/peoples-platform/2026年终总结_peoples-platform.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/peoples-platform/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="retro windows 复古窗口 复古 窗口 蓝 青 像素 more">
+        <a class="thumb" href="more-decks/retro-windows/2026年终总结_retro-windows.pptx" target="_blank" rel="noopener" style="--a:#1D4ED8;--b:#06B6D4;--fg:#fff" aria-label="打开 Retro Windows 的 PPTX">
+          <span class="fallback" aria-hidden="true">Retro Windows</span>
+        <img src="more-decks/retro-windows/shots/slide-01.png" alt="Retro Windows 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Retro Windows</h4>
+          <div class="subrow"><span class="sub">复古窗口</span><span class="size">0.74 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/retro-windows/2026年终总结_retro-windows.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/retro-windows/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="sakura chroma 樱花色带 樱花 粉 色带 more">
+        <a class="thumb" href="more-decks/sakura-chroma/2026年终总结_sakura-chroma.pptx" target="_blank" rel="noopener" style="--a:#BE185D;--b:#F472B6;--fg:#fff" aria-label="打开 Sakura Chroma 的 PPTX">
+          <span class="fallback" aria-hidden="true">Sakura Chroma</span>
+        <img src="more-decks/sakura-chroma/shots/slide-01.png" alt="Sakura Chroma 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Sakura Chroma</h4>
+          <div class="subrow"><span class="sub">樱花色带</span><span class="size">0.75 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/sakura-chroma/2026年终总结_sakura-chroma.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/sakura-chroma/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="scatterbrain 便利贴墙 便利贴 黄 橙 墙 more">
+        <a class="thumb" href="more-decks/scatterbrain/2026年终总结_scatterbrain.pptx" target="_blank" rel="noopener" style="--a:#B45309;--b:#F59E0B;--fg:#fff" aria-label="打开 Scatterbrain 的 PPTX">
+          <span class="fallback" aria-hidden="true">Scatterbrain</span>
+        <img src="more-decks/scatterbrain/shots/slide-01.png" alt="Scatterbrain 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Scatterbrain</h4>
+          <div class="subrow"><span class="sub">便利贴墙</span><span class="size">0.99 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/scatterbrain/2026年终总结_scatterbrain.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/scatterbrain/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="soft clay 柔和黏土 黏土 柔和 粉 橙 浅色 more">
+        <a class="thumb" href="more-decks/soft-clay/2026年终总结_soft-clay.pptx" target="_blank" rel="noopener" style="--a:#DB2777;--b:#FB923C;--fg:#fff" aria-label="打开 Soft Clay 的 PPTX">
+          <span class="fallback" aria-hidden="true">Soft Clay</span>
+        <img src="more-decks/soft-clay/shots/slide-01.png" alt="Soft Clay 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Soft Clay</h4>
+          <div class="subrow"><span class="sub">柔和黏土</span><span class="size">0.80 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/soft-clay/2026年终总结_soft-clay.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/soft-clay/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="split pastel 双色拼贴 双色 拼贴 蓝 粉 浅色 more">
+        <a class="thumb" href="more-decks/split-pastel/2026年终总结_split-pastel.pptx" target="_blank" rel="noopener" style="--a:#3B82F6;--b:#F472B6;--fg:#fff" aria-label="打开 Split Pastel 的 PPTX">
+          <span class="fallback" aria-hidden="true">Split Pastel</span>
+        <img src="more-decks/split-pastel/shots/slide-01.png" alt="Split Pastel 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Split Pastel</h4>
+          <div class="subrow"><span class="sub">双色拼贴</span><span class="size">0.77 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/split-pastel/2026年终总结_split-pastel.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/split-pastel/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="studio 酸黄工作室 酸黄 工作室 黄 黑 more">
+        <a class="thumb" href="more-decks/studio/2026年终总结_studio.pptx" target="_blank" rel="noopener" style="--a:#CA8A04;--b:#FDE047;--fg:#1A1A1A" aria-label="打开 Studio 的 PPTX">
+          <span class="fallback" aria-hidden="true">Studio</span>
+        <img src="more-decks/studio/shots/slide-01.png" alt="Studio 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Studio</h4>
+          <div class="subrow"><span class="sub">酸黄工作室</span><span class="size">0.67 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/studio/2026年终总结_studio.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/studio/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="style-card" data-group="more" data-search="terminal green 终端绿 终端 绿 黑 代码 深色 more">
+        <a class="thumb" href="more-decks/terminal-green/2026年终总结_terminal-green.pptx" target="_blank" rel="noopener" style="--a:#052E16;--b:#22C55E;--fg:#fff" aria-label="打开 Terminal Green 的 PPTX">
+          <span class="fallback" aria-hidden="true">Terminal Green</span>
+        <img src="more-decks/terminal-green/shots/slide-01.png" alt="Terminal Green 第一页封面预览" width="1920" height="1080" loading="lazy" decoding="async" onerror="this.style.display='none'">
+        </a>
+        <div class="style-info">
+          <h4>Terminal Green</h4>
+          <div class="subrow"><span class="sub">终端绿</span><span class="size">1.08 MB</span></div>
+          <div class="actions">
+            <a class="mini solid" href="more-decks/terminal-green/2026年终总结_terminal-green.pptx" target="_blank" rel="noopener">PPTX</a>
+          <a class="mini line" href="more-decks/terminal-green/index.html" target="_blank" rel="noopener">网页版 ↗</a>
+          </div>
+        </div>
+      </article>
+        </div>
+      </div>
+
+      <p class="no-result" id="styleEmpty" hidden>没有匹配的风格，换个关键词试试（比如「绿」「纸」「暗色」或英文名）。</p>
+      <p class="caption-line">说明：缩略图来自各目录的 <code>shots/slide-01.png</code>（本地素材，被 <code>.gitignore</code> 忽略，新克隆的仓库里不会显示）。拿不到缩略图时会显示对应风格的渐变占位卡，不影响 PPTX 和网页版打开。两套仅留 PPTX 的早期试验（极简奢华、日式和纸）没有网页版按钮。</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 设备 3D ============ -->
+  <section class="sec" id="device" aria-labelledby="h-device">
+    <div class="wrap">
+    <div class="dark-band">
+      <div class="sec-head">
+        <span class="eyebrow">05 · 独立子工程</span>
+        <h2 id="h-device">device-3d：把真实光源主机做成能转、能拆的 3D</h2>
+      </div>
+
+      <div class="device-top">
+        <div>
+          <p class="dp">这不是 PPT 的皮肤，而是花 11 月半个多月打磨出来的<strong>独立 3D 子工程</strong>。对象是一台真实医疗器械的光源主机（益心 <strong>uSurgVision LUM220</strong>）：从多角度实拍照片出发，生成 3D 模型，做成可离线运行的 Three.js 查看器。</p>
+          <p class="dp">最完整的是<strong>爆炸态版</strong>：含内部结构，共 <strong>878 个 mesh、13 个内部器件分区</strong>，带爆炸滑块、光导管对接、光源开关与亮度档位联动出光；还能点它机身屏幕，进入复刻自 IMX 源码的触摸界面（设置、工程模式、中英文切换、翻页滚动）。它是前端界面与交互仿真，不控制真实硬件。</p>
+          <div class="links">
+            <a class="btn btn-light" href="device-3d/viewer_explode.standalone.html" target="_blank" rel="noopener">▷ 打开爆炸态（推荐）</a>
+            <a class="btn btn-lghost" href="device-3d/viewer_render.standalone.html" target="_blank" rel="noopener">只开外观渲染版</a>
+          </div>
+          <div class="feature-chips">
+            <span>左键拖动 360° 旋转</span>
+            <span>右键拖动平移</span>
+            <span>滚轮缩放</span>
+            <span>拖爆炸滑块拆内部</span>
+            <span>点屏幕进 UI 仿真</span>
+            <span>亮度 5%–100% 联动出光</span>
+          </div>
+        </div>
+        <div class="device-visual">
+          <figure class="dv-main" style="margin:0">
+            <img src="device-3d/images/preview/preview_渲染版3D.png" alt="光源主机 3D 渲染版预览" width="1280" height="800" loading="lazy" onerror="this.style.display='none'">
+            <figcaption class="dv-cap">渲染版 3D 预览 · device-3d/images/preview/</figcaption>
+          </figure>
+          <figure class="dv-real" style="margin:0">
+            <img src="device-3d/images/preview/preview_真实光源主机.png" alt="真实光源主机实拍预览" width="512" height="512" loading="lazy" onerror="this.style.display='none'">
+            <figcaption class="dv-cap">实物参考</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <h3 class="subhead" style="color:#fff;margin-top:36px">三代黄金版：改崩了随时回退</h3>
+      <div class="golden-wrap">
+        <table class="golden">
+          <thead><tr><th>代</th><th>黄金版文件</th><th>内容</th><th>git tag</th></tr></thead>
+          <tbody>
+            <tr><td>① 通用</td><td><code>device-3d/viewer.golden.html</code></td><td>通用查看器：左键 orbit 绕中心转、右键平移画布、滚轮缩放、四向 360° 连续旋转。</td><td><span class="g-tag">viewer-golden-20261116</span></td></tr>
+            <tr><td>② 渲染版</td><td><code>device-3d/viewer_render.golden.html</code></td><td>无内部结构的外观定稿：光源主机外观 + IMX 触摸屏界面复刻。</td><td><span class="g-tag">viewer-render-golden-20261118</span></td></tr>
+            <tr><td>③ 爆炸态</td><td><code>device-3d/viewer_explode.golden.html</code><br><code>device-3d/viewer_explode.standalone.golden.html</code></td><td><strong>含内部结构</strong>：外观零变化 + 13 个内部器件分区 / 878 mesh + 爆炸滑块 + 光导管对接。改崩了就用 <code>.golden.html</code> 覆盖同名工作文件。</td><td><span class="g-tag">explode-golden-20261121</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="warn"><strong>一定用「单文件版」：</strong>带 <code>.standalone</code> 的 html 把 Three.js、addon、图标、业务代码全内联了，双击 <code>file://</code> 直接跑。不带 standalone 的开发版（<code>viewer_explode.html</code>、<code>viewer_render.html</code> 等）是 ES module + importmap，双击必定 CORS 黑屏——要么双击 <code>启动本地预览.bat</code>（等价于 <code>python serve.py</code>，起 8787 端口并开浏览器），要么在 <code>device-3d/</code> 里运行 <code>python -m http.server 8787</code>。</div>
+      <p class="fine">其余文件：<code>viewer_tex.html</code>、<code>viewer_light_source.html</code>、<code>ui_sim.html</code>、<code>viewer.html</code> 是中间的实验/特写版本；<code>viewer_render.standalone.html</code> 是只看外观时的单文件版。<br>大文件提醒：<code>device-3d/model*.glb</code> 四个 GLB（合计约 173 MB）被 <code>.gitignore</code> 忽略，只在本地保存；单文件查看器已经内联所需资源，不依赖这些 GLB 也能双击运行。按照项目文档，该工程后来还整包复制到了 <code>imx_dldb/光源可视化工程</code>，源目录保持完整。<br>更细的建模迭代史、部件结构分解、黄金版登记表见 <a href="device-3d/README.md" target="_blank" rel="noopener" style="color:#9EC2FF;font-weight:700">device-3d/README.md</a>。</p>
+    </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 文档 ============ -->
+  <section class="sec" id="docs" aria-labelledby="h-docs">
+    <div class="sec-head">
+      <span class="eyebrow">06 · 文档与口径</span>
+      <h2 id="h-docs">想深入读？按这个顺序，并记住几处「过期说明」</h2>
+      <p>项目里攒了不少 Markdown，但它们诞生在不同阶段。下面标注了每份文档的定位与时效，避免被旧版规划绕晕。</p>
+    </div>
+
+    <div class="docs">
+      <article class="doc">
+        <span class="doc-num">00</span>
+        <div class="doc-body">
+          <h3>本导览 <span class="tag tag-main">当前</span></h3>
+          <p>出门前的鸟瞰图，基于 2026-12-18 的目录扫描与 git 状态写成。统计口径、入口链接、已知的坑都以此为准。</p>
+        </div>
+      </article>
+      <article class="doc">
+        <span class="doc-num">01</span>
+        <div class="doc-body">
+          <h3>README.md <span class="tag tag-doc">编年史 · 637 行</span></h3>
+          <p>最完整的项目史：从 2026-08-19 初始化记到 11-29 的 3D 后期打磨，包含每一轮改动的动机、踩过的坑、性能数字；device-3d 的黄金版登记表也在这里。<strong>注意</strong>：顶部「使用方法 / 内容板块（9 页）」还是 8 月的旧结构，最新的形态看「更新日志」里 11-27、11-29 的条目。</p>
+          <div class="dlinks"><a href="README.md" target="_blank" rel="noopener">打开 README.md ↗</a></div>
+        </div>
+      </article>
+      <article class="doc">
+        <span class="doc-num">02</span>
+        <div class="doc-body">
+          <h3>演讲稿.md <span class="tag tag-doc">10 页讲稿 · 15–20 分钟</span></h3>
+          <p>已对应当前 10 页结构：每页有画面提示、演讲词、过渡语，主线是「做了什么 → 悟了什么 → 明年怎么走」。部分内容已填真料（例如第 3 页「AI 直接改 UI 图片，替代 CDIC 协作」），但第 2 页的项目数字、亮点二/三、成长与规划等仍有 <code>[XX]</code> / <code>[亮点二]</code> 这类占位——正式汇报前记得补齐。</p>
+          <div class="dlinks"><a href="演讲稿.md" target="_blank" rel="noopener">打开演讲稿.md ↗</a></div>
+        </div>
+      </article>
+      <article class="doc">
+        <span class="doc-num">03</span>
+        <div class="doc-body">
+          <h3>STORY.md · DESIGN.md <span class="tag tag-doc">早期蓝图 · 9 页时代</span></h3>
+          <p>8 月定下的叙事骨架与设计规范：目标受众、9 页大纲、配色（橙 <code>#FB5607</code> / 蓝 <code>#3A86FF</code> / 粉 <code>#FF006E</code> / 暖白 <code>#FAF7F2</code>）、字号层级、信息密度门禁、动画策略。<code>STORY.md</code> 里还写着「全部用占位符内容」——它代表的是最早的活力创意 PPT，不是现在的 10 幕 3D 版式。</p>
+          <div class="dlinks"><a href="STORY.md" target="_blank" rel="noopener">STORY.md ↗</a><a href="DESIGN.md" target="_blank" rel="noopener">DESIGN.md ↗</a></div>
+        </div>
+      </article>
+      <article class="doc">
+        <span class="doc-num">04</span>
+        <div class="doc-body">
+          <h3>notes/ideas.md <span class="tag tag-doc">素材库 · 论点源头</span></h3>
+          <p>四条原始素材，第 8、9 幕与反思页的观点都源于这里：① <strong>部门专属 AI 算力</strong>——公司机房约 1000 张 GPU 卡、共享 API 排队与记忆混杂的痛点、按部门分区与动态扩缩容、记忆跟模型实例绑定；② <strong>五部门专属模型 + 顶层 CEO 统筹的层级蒸馏架构</strong>（硬件原理图评审、软件新芯片驱动、跨部门检索、新人融入）；③ <strong>AI 直接改 UI 图片</strong>，把「开会→传达→等返稿」整条 CDIC 链路替掉；④ <strong>文档自动化模板</strong>——网页表单 + python-docx 生成格式锁死的 CDR / CTR。</p>
+          <div class="dlinks"><a href="notes/ideas.md" target="_blank" rel="noopener">打开 notes/ideas.md ↗</a></div>
+        </div>
+      </article>
+      <article class="doc">
+        <span class="doc-num">05</span>
+        <div class="doc-body">
+          <h3>device-3d/README.md <span class="tag tag-sub">子工程专史 · 324 行</span></h3>
+          <p>光源主机 3D 的独立文档：从整机结构分解（顶部显示屏 / 图像主机 / 光源主机 / 推车底座）到光源主机的实拍建模迭代、内部 13 分区布局、背板接口精修、屏幕纹理修复、触摸交互、黄金版登记表与回退方法。想改 3D 模型或查看器，先读它。</p>
+          <div class="dlinks"><a href="device-3d/README.md" target="_blank" rel="noopener">打开 device-3d/README.md ↗</a></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="drift">
+      <h3>看之前先知道的 6 件事</h3>
+      <ul>
+        <li><strong>README 顶部过时了：</strong>「使用方法 / 内容板块（9 页）」是 8 月的旧稿；同时 <code>STORY.md</code> / <code>DESIGN.md</code> 也停留在 9 页原始版。当前主线只有 10 幕 3D 版与对应的 <code>演讲稿.md</code>。</li>
+        <li><strong>讲稿还有占位符：</strong>第 2 页的 <code>[XX]</code>、亮点二、亮点三、成长与规划的部分段落尚未替换成真实内容，别直接照着念。</li>
+        <li><strong>截图脚本对不上：</strong>README 写「重跑 <code>node shots_deck.js</code> + <code>python story-3d/build_pptx.py</code>」，但仓库里没有 <code>shots_deck.js</code>；<code>build_pptx.py</code> 的 <code>SHOTS</code> 是写死的本机临时目录。</li>
+        <li><strong>有些东西只在本地：</strong><code>.gitignore</code> 忽略了 <code>magazine/shots/</code>、<code>swiss/shots/</code>、<code>jingge-decks/*/shots/</code>、<code>more-decks/*/shots/</code>、<code>/fonts/</code>、<code>node_modules/</code> 和 4 个 <code>device-3d/model*.glb</code>。从 GitHub 新克隆的副本没有缩略图、字体、依赖包和 GLB 大模型；本机当前这份目录是完整的。</li>
+        <li><strong>39 份 ≠ 39 份不同内容：</strong>绝大多数是 8 月 29–30 日同一套内容换 36 种排版/配色皮肤；真正的结构级版本是「原始 9 页」「10 幕 3D 版」「SVG 原生动画版」这三种。</li>
+        <li><strong>黄金版是备份，别当重复文件删：</strong><code>*.golden.html</code> 是同名工作文件的定稿快照（MD5 一致的三代黄金版）；改崩时直接用它覆盖同名文件回退。三个 git tag 见「设备 3D」。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ 07 更新与同步 ============ -->
+  <section class="sec" id="workflow" aria-labelledby="h-workflow">
+    <div class="sec-head">
+      <span class="eyebrow">07 · 更新与同步</span>
+      <h2 id="h-workflow">以后要改它，照这几步走</h2>
+      <p>这个仓库用 git 管理，远程在 GitHub。日常只有三件事：记素材 / 讲稿、改主线或风格、提交同步。这一页 <code>项目导览.html</code> 也一样随仓库走。</p>
+    </div>
+
+    <div class="flow-grid">
+      <div class="panel">
+        <h3>改内容的三条路径</h3>
+        <h4>① 改素材、讲稿、观点</h4>
+        <p class="flowp">新想法按日期追加到 <a href="notes/ideas.md" target="_blank" rel="noopener">notes/ideas.md</a>（模板：日期 / 标签 / 内容 / PPT 用途）；讲词同步改 <a href="演讲稿.md" target="_blank" rel="noopener">演讲稿.md</a>。原始版 PPT 的页面源在 <code>slides/*.slide</code>，其中 <code>09_vision.slide</code> 记录过「终极展望」的早期构想。</p>
+        <h4>② 改 3D 主线（推荐路径）</h4>
+        <p class="flowp">编辑 <code>story-3d/deck.html</code> → 重打包单文件 →（可选）重截屏、重生成 PPTX。命令都在右边 / 上方「3D 主线」，改动前建议先 <code>git status</code> 确认工作区干净。</p>
+        <h4>③ 改某套风格变体</h4>
+        <p class="flowp">每个系列用自己的构建脚本，需要 Node 环境，部分还要 <code>_skills_study</code> 里的模板、未入库的字体/截图：</p>
+        <ul class="mini-list">
+          <li><code>jingge-decks/</code>：<code>node build_decks.js</code>（内容在 <code>content.js</code>）</li>
+          <li><code>more-decks/</code>：<code>node build_all.js</code> 生成；<code>render_all.js</code> 批量出预览</li>
+          <li><code>ppt-variants/</code>：<code>build_minimal.js</code> / <code>build_washi.js</code> / <code>build_swiss.js</code>，<code>build_pptx.js &lt;deck-name&gt;</code> 把截图封成 PPTX</li>
+          <li><code>magazine/</code>、<code>swiss/</code>：各自的 <code>build.js</code>；<code>ppt-master-deck/</code> 走 SVG → PPTX 路线</li>
+        </ul>
+        <p class="help-note">提示：这些脚本的命令行写法来自脚本头部注释；它们不是「一键全量重建」，截图、字体、依赖没入库时可能需要先补齐环境。</p>
+      </div>
+
+      <div class="side-col">
+        <div class="panel gitpanel">
+          <h3>提交并同步到 GitHub</h3>
+          <div class="gstate">
+            <span>远程 <b>origin</b></span><span><b>main</b></span><span>基线 <b>f9f49eb</b></span><span>盘点时 <b>0 ahead / 0 behind</b></span>
+          </div>
+          <p class="flowp">克隆地址：<code>https://github.com/jiaweifengNN/year-end-summary-2026.git</code>。盘点时工作区唯一未跟踪文件是 <code>story-3d/push_api.py</code>（一个在 git 协议不通时走 GitHub Git Data API 的备用推送脚本，token 从外部文件读，不写进脚本）；它不在跟踪列表里，本次也没有动它。</p>
+          <p class="flowp" style="margin-top:10px">本导览 <code>项目导览.html</code> 以及 <code>README.md</code> 顶部的导览链接已经加入仓库。以后改了东西，在仓库根目录：</p>
+<pre><code>git status --short
+git add 项目导览.html README.md story-3d 演讲稿.md notes
+git commit -m "docs: 更新年终总结内容"
+git push</code></pre>
+          <p class="help-note">只把真正改动的路径加进去，别习惯性 <code>git add -A</code>（会把未跟踪的 <code>push_api.py</code> 也带上）。<code>git push</code> 走 HTTPS，本机凭据由 Windows Credential Manager 管着；如果哪天 git 协议不通，再考虑那个备用脚本（它的 <code>FILES</code> 清单是写死的 5 个核心文件，不含本导览）。</p>
+        </div>
+
+        <div class="panel">
+          <h3>几个有用的锚点</h3>
+          <p class="flowp"><strong>黄金版 tag</strong>（出问题可回退）：</p>
+          <div class="tags-row"><code>viewer-golden-20261116</code><code>viewer-render-golden-20261118</code><code>explode-golden-20261121</code></div>
+          <p class="flowp" style="margin-top:10px"><strong>看历史 / 回退单文件：</strong></p>
+<pre><code>git log --oneline -10
+git show --stat f9f49eb
+git checkout &lt;tag&gt; -- device-3d/viewer_explode.html</code></pre>
+          <p class="flowp" style="margin-top:10px"><strong>大文件去向：</strong>4 个 <code>model*.glb</code>（含 <code>model.glb</code>、<code>model_light_source.glb</code>、其 v1/v2）合计约 173 MB，暂时本地保留、未入库；入库策略（Git LFS / 外部存储 / 减面）在 <code>.gitignore</code> 注释里仍标着「待定」。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-in">
+    <div><b>2026 年终总结 · 项目导览</b> &nbsp;·&nbsp; 盘点基线 <code style="font-size:12px">main @ f9f49eb</code>（2026-11-29） &nbsp;·&nbsp; 导览生成于 2026-12-18 &nbsp;·&nbsp; 数据来自目录扫描与 git 状态</div>
+    <a href="#top">回到顶部 ↑</a>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  var search = document.getElementById("styleSearch");
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".style-card"));
+  var groups = Array.prototype.slice.call(document.querySelectorAll(".style-group"));
+  var countEl = document.getElementById("styleCount");
+  var emptyEl = document.getElementById("styleEmpty");
+  var activeFilter = "all";
+
+  function applyFilter() {
+    var q = "";
+    if (search && search.value) { q = search.value.trim().toLowerCase(); }
+    var shown = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var groupOk = activeFilter === "all" || c.getAttribute("data-group") === activeFilter;
+      var text = c.getAttribute("data-search") || "";
+      var textOk = q === "" || text.indexOf(q) !== -1;
+      var visible = groupOk && textOk;
+      c.hidden = !visible;
+      if (visible) { shown++; }
+    }
+    for (var j = 0; j < groups.length; j++) {
+      var g = groups[j];
+      var any = g.querySelector(".style-card:not([hidden])") !== null;
+      g.hidden = !any;
+    }
+    if (countEl) { countEl.textContent = "显示 " + shown + " / " + cards.length; }
+    if (emptyEl) { emptyEl.hidden = shown !== 0; }
+  }
+
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      activeFilter = chip.getAttribute("data-filter") || "all";
+      chips.forEach(function (x) { x.setAttribute("aria-pressed", x === chip ? "true" : "false"); });
+      applyFilter();
+    });
+  });
+  if (search) { search.addEventListener("input", applyFilter); }
+  applyFilter();
+
+  // 顶栏滚动高亮
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll(".topnav a"));
+  var map = {};
+  navLinks.forEach(function (a) {
+    var id = (a.getAttribute("href") || "").replace(/^#/, "");
+    if (id) { map[id] = a; }
+  });
+  var sections = Object.keys(map).map(function (id) { return document.getElementById(id); }).filter(Boolean);
+  function setActive(id) {
+    navLinks.forEach(function (a) {
+      var isOn = a === map[id];
+      if (isOn) { a.classList.add("active"); a.setAttribute("aria-current", "true"); }
+      else { a.classList.remove("active"); a.removeAttribute("aria-current"); }
+    });
+  }
+  if ("IntersectionObserver" in window && sections.length) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { setActive(en.target.id); }
+      });
+    }, { rootMargin: "-30% 0px -60% 0px", threshold: 0 });
+    sections.forEach(function (s) { io.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
