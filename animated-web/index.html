@@ -59,18 +59,89 @@
   .footer { position:absolute; bottom:2.6vh; left:6vw; right:6vw; display:flex; justify-content:space-between;
             font-size:12px; color:var(--muted); letter-spacing:.12em; }
 
-  /* 封面太阳 */
-  .sun { position:absolute; right:8vw; top:14vh; width:clamp(140px,17vw,240px); height:clamp(140px,17vw,240px); border-radius:50%;
-         background:radial-gradient(circle at 35% 35%, var(--gold), var(--orange) 60%, var(--pink));
-         box-shadow:0 0 90px rgba(255,107,53,.55); animation:floatY 5s ease-in-out infinite; }
-  .sun::after { content:""; position:absolute; inset:-26px; border-radius:50%; border:1px dashed rgba(255,255,255,.35); animation:spinSlow 26s linear infinite; }
-  @keyframes spinSlow { to{transform:rotate(360deg);} }
+  .deck { height:100dvh; }
+  .slide { overflow-x:hidden; overflow-y:auto; justify-content:safe center; padding-bottom:76px; }
+  .slide > * { flex-shrink:0; min-width:0; }
+  .stats,.quarters,.modules { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .stats,.quarters { gap:20px; }
+  .stats>div,.teams>div,.quarters>div { border-top:1px solid #485269; padding-top:14px; }
+  .stats strong,.teams strong { display:block; font-size:64px; color:var(--cyan); margin:6px 0; }
+  .stats small { font-size:24px; }
+  .stats>div:nth-child(n+3) strong,.teams>div:first-child strong,.quarters>div:nth-child(3) b { color:var(--gold); }
+  .lead,.teams p,.ledger p,.modules p,.quarters { color:#ced4e5; line-height:1.65; font-size:18px; }
+  .lead,.source,.quarters { margin-top:3.5vh; }
+  .source { color:#acb4cb; font-size:14px; line-height:1.65; }
+  .source a,.quarters b,.ledger b { color:var(--cyan); }
+  #distribution { display:grid; gap:2.7vh; font-size:19px; font-variant-numeric:tabular-nums; }
+  #distribution>div { display:grid; grid-template-columns:7em 1fr 3em 4em; align-items:center; gap:12px; text-align:right; }
+  #distribution b { text-align:left; }
+  .track { background:#292b44; height:16px; }
+  .track i { display:block; height:100%; background:var(--cyan); }
+  .active .track i { animation:growBar 1s .55s backwards; }
+  .teams { align-items:start; gap:5%; }
+  .teams h3 { font-size:23px; }
+  .teams .track { height:9px; margin:18px 0; }
+  .teams>div:first-child i { background:var(--gold); }
+  .ledger>div { display:grid; grid-template-columns:10em 1fr; padding:2.3vh 0; border-top:1px solid #414762; font-size:19px; line-height:1.6; }
+  .modules { position:relative; padding-top:48px; }
+  .modules:before,.modules:after,.modules>div:before { content:''; position:absolute; background:#b7c7df; }
+  .modules:before { left:50%; top:0; height:24px; width:2px; }
+  .modules:after { left:12.5%; right:12.5%; top:23px; height:2px; }
+  .modules>div { position:relative; border:2px solid #75abff; margin:0 5px; padding:16px; background:#142742; }
+  .modules>div:before { left:50%; top:-26px; width:2px; height:26px; }
+  .modules>div:nth-child(3) { border-color:#ffbe62; background:#31291f; }
+  .modules>div:nth-child(3) h3 { color:#ffbe62; }
+  .modules p { margin-top:10px; font-size:16px; }
+  #heat { width:100%; table-layout:fixed; border-spacing:4px; text-align:center; font-variant-numeric:tabular-nums; }
+  #heat th:first-child { width:7em; text-align:left; }
+  #heat td,#heat th { padding:.85vh 0; }
+  #heat thead { color:#acb4cb; }
+  #heat tfoot { font-weight:bold; color:var(--cyan); }
+  #heat .peak { color:var(--gold); outline:1px solid; }
+  .quarters { font-size:16px; }
+  .quarters b { display:block; margin-bottom:4px; }
+  @media(max-width:800px){
+    .slide { padding:26px 4% 86px; }
+    h1 { font-size:38px; } h2 { font-size:25px; }
+    .stats,.quarters { grid-template-columns:1fr 1fr; gap:14px; font-size:14px; }
+    .teams,.ledger>div { grid-template-columns:1fr; gap:6px; }
+    .teams { gap:24px; }
+    .stats strong,.teams strong { font-size:38px; }
+    .lead,.teams p,.ledger p,.modules p,.ledger>div { font-size:15px; }
+    .source { font-size:12px; }
+    #distribution { font-size:14px; }
+    #distribution>div { grid-template-columns:5.5em 1fr 2em 3.5em; gap:5px; }
+    #heat { font-size:11px; border-spacing:1px; }
+    #heat th:first-child { width:5.1em; }
+    #heat thead th:not(:first-child) { font-size:0; }
+    #heat thead th:not(:first-child)::before { content:attr(data-month); font-size:11px; }
+    .modules { grid-template-columns:1fr; padding:0 0 0 14px; margin-left:8px; border-left:2px solid #b7c7df; }
+    .modules:before,.modules:after { display:none; }
+    .system .ceo { margin:0; padding:10px; font-size:15px; }
+    .modules>div { margin:12px 0 0; padding:10px; }
+    .modules>div:before { left:-18px; top:50%; width:16px; height:2px; }
+    .modules h3 { display:inline; margin-right:10px; }
+    .modules p { margin-top:4px; }
+  }
+  @media(prefers-reduced-motion:reduce){ .deck * { animation:none!important; opacity:1!important; } }
 
   /* 流程箭头 */
-  .flow { display:flex; align-items:center; gap:1vw; flex-wrap:wrap; }
-  .fstep { background:var(--panel2); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:1.4vh 1.2vw; font-size:clamp(12px,1.05vw,15px); }
-  .arrow { color:var(--orange); font-size:clamp(18px,1.8vw,26px); font-weight:900; }
-  .fstep.dead { border-color:rgba(255,61,129,.5); color:var(--muted); text-decoration:line-through rgba(255,61,129,.6); }
+  .map { border:2px solid #62718b; padding:18px; background:#101727; min-width:0; }
+  .map h3 { font-size:16px; margin:0 0 12px; color:#83b9ff; }
+  .map h3.new { margin-top:22px; color:#55dbc1; }
+  .flow { display:flex; align-items:stretch; }
+  .fstep,.branch,.ceo { display:grid; align-content:center; text-align:center; padding:12px 5px; border:2px solid #75abff; background:#142742; font-size:15px; font-weight:600; line-height:1.55; }
+  .fstep { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .fstep:nth-of-type(3),.ceo { border-color:#43d7be; background:#0d3033; }
+  .fstep:last-child { border-color:#ff8979; background:#35212b; }
+  .fstep.dead:nth-of-type(3),.plan .fstep:nth-of-type(3) { border-color:#ffbe62; background:#31291f; }
+  .flow.improved .fstep:last-child { border-color:#43d7be; background:#0d3033; }
+  .arrow { position:relative; align-self:center; width:26px; height:2px; background:#b7c7df; font-size:0; }
+  .arrow:after { content:''; position:absolute; top:-4px; right:0; border:5px solid transparent; border-right:0; border-left:8px solid #b7c7df; }
+  .map .idea-bar { border:0; border-top:1px solid #536580; background:none; padding:14px 0 0; border-radius:0; font-size:15px; }
+  .resources .map { display:flex; flex-direction:column; gap:10px; }
+  .resources .map h3 { margin:0; }
+  .resources .flow { flex:1; }
 
   /* 机房方块 */
   .rack { display:flex; gap:.7vw; margin:1.2vh 0; flex-wrap:wrap; }
@@ -79,26 +150,36 @@
   .gpu.hot { background:linear-gradient(135deg,var(--orange),var(--pink)); border-color:transparent; }
 
   /* 层级树 */
-  .ceo { background:linear-gradient(135deg,var(--orange),var(--pink)); color:#fff; border-radius:14px; padding:1.6vh 2vw;
-         font-weight:900; font-size:clamp(15px,1.3vw,20px); text-align:center; width:fit-content; margin:0 auto; animation:pulse 3s infinite; }
-  .branches { display:flex; justify-content:space-between; margin-top:3vh; gap:.8vw; }
-  .branch { flex:1; text-align:center; background:var(--panel2); border:1px solid rgba(255,255,255,.12); border-radius:12px; padding:1.4vh .6vw; font-size:clamp(12px,1vw,15px); }
-  .branch b { display:block; font-size:clamp(14px,1.2vw,18px); margin-bottom:.4vh; color:var(--cyan); }
-
-  svg.links { display:block; margin:0 auto; }
-  svg.links line { stroke-dasharray:6 6; stroke:#52528a; stroke-width:2; }
-  .slide.active svg.links line { animation:dash 1.2s ease forwards; stroke-dashoffset:100; }
-  .slide.active svg.links line:nth-child(2){animation-delay:.5s} .slide.active svg.links line:nth-child(3){animation-delay:.7s}
-  .slide.active svg.links line:nth-child(4){animation-delay:.9s} .slide.active svg.links line:nth-child(5){animation-delay:1.1s}
+  .ceo { width:fit-content; margin:auto; padding:15px 32px; font-size:18px; color:#78f1d7; }
+  .branches { display:grid; grid-template-columns:repeat(5,1fr); }
+  .branch { margin:0 4px; font-size:14px; color:#c2cee3; }
+  .branch b { color:#98c5ff; font-size:16px; }
+  svg.links { display:block; width:100%; height:62px; }
+  svg.links path { stroke:#b7c7df; stroke-width:2; vector-effect:non-scaling-stroke; fill:none; }
+  @media(max-width:1000px){
+    .map { padding:12px; }
+    .fstep,.branch,.branch b { font-size:13px; padding:8px 2px; }
+    .branch { margin:0 2px; }
+    .arrow { width:16px; }
+  }
+  @media(max-width:800px),(max-height:620px){
+    .slide:has(.map) { justify-content:flex-start; overflow-y:auto; padding:26px 4% 86px; }
+    .slide:has(.map) > * { flex-shrink:0; }
+    .slide:has(.map) .grid2 { grid-template-columns:1fr!important; gap:16px; }
+    .slide:has(.map) h2 { font-size:25px; }
+    .slide:has(.map) .branch { padding:10px 0; font-size:12px; }
+    .slide:has(.map) .branch b { font-size:12px; padding:0; }
+  }
 
   .idea-bar { background:linear-gradient(90deg,rgba(255,107,53,.16),rgba(255,61,129,.16)); border:1px solid rgba(255,107,53,.4);
               border-radius:14px; padding:1.8vh 1.6vw; font-size:clamp(14px,1.25vw,19px); line-height:1.6; }
   .idea-bar b { color:var(--gold); }
 
-  /* 进度条 */
-  .meter { height:10px; border-radius:6px; background:#26264a; overflow:hidden; margin-top:1vh; }
-  .meter i { display:block; height:100%; border-radius:6px; background:linear-gradient(90deg,var(--cyan),var(--gold)); }
-  .slide.active .meter i { width:0; animation:growBar 1.4s .6s cubic-bezier(.2,.8,.3,1) forwards; }
+  @media(max-width:800px){
+    .card { padding:12px; }
+    .idea-bar { padding:10px; }
+    .slide:has(.map) { justify-content:safe center; }
+  }
 
   /* 导航 */
   .nav { position:fixed; bottom:2.2vh; right:2.4vw; display:flex; gap:10px; z-index:99; }
@@ -115,170 +196,207 @@
 
 <!-- 1 封面 -->
 <section class="slide">
-  <div class="sun a-pop"></div>
   <div class="kicker a-fade d1">YEAR-END REVIEW · 2026</div>
   <h1 class="a-fade d2">2026<span class="grad-text">年终总结</span></h1>
-  <p class="a-fade d3" style="font-size:clamp(16px,1.6vw,24px); color:var(--muted); margin-top:2vh;">嘉伟的年度故事 · 忙碌 · 充实 · 新方向</p>
-  <div class="a-fade d4" style="margin-top:3vh;"><span class="chip">做了什么</span><span class="chip">悟了什么</span><span class="chip">明年怎么走</span></div>
+  <p class="lead a-fade d3">嘉伟 · MCU 固件研发与跨平台协作</p>
+  <div class="a-fade d4" style="margin-top:3vh;"><span class="chip">产品研发</span><span class="chip">工程实践</span><span class="chip">2027 规划</span></div>
 </section>
 
 <!-- 2 工作总结 -->
 <section class="slide">
-  <div class="kicker a-fade">01 · SUMMARY</div>
-  <h2 class="a-fade d1">今年<span class="accent">做了什么</span></h2>
-  <div class="grid3">
-    <div class="card a-pop d2"><div class="bignum">[XX]</div><p>项目交付<br>从需求到上线全程闭环</p></div>
-    <div class="card a-pop d3"><div class="bignum">[XX]%</div><p>目标达成率<br>核心指标按期推进</p></div>
-    <div class="card a-pop d4"><div class="bignum">[XX]</div><p>关键指标<br>质量与效率双提升</p></div>
+  <div class="kicker a-fade">02 · SUMMARY</div>
+  <h2 class="a-fade d1">全年研发概览<span class="accent"> · MCU 固件</span></h2>
+  <div class="stats">
+    <div class="a-pop d2"><strong>6</strong>条产品线</div>
+    <div class="a-pop d3"><strong>13</strong>套自研固件</div>
+    <div class="a-pop d4"><strong>455</strong>个增量开发补丁</div>
+    <div class="a-pop d5"><strong>9.6<small> 万</small></strong>行改动（新增 + 删除）</div>
   </div>
-  <p class="a-fade d5" style="margin-top:3vh; color:var(--muted); font-size:clamp(13px,1.15vw,17px); line-height:1.7;">三大主线：[项目A] 全程主导 · [项目B] 解决历史遗留 · [项目C] 为明年打底</p>
+  <p class="lead a-fade d5">今年主要做扶摇的图像主机、光源和台车，年底启动气腹机预研。<br>固件覆盖 STM32F0、STM32F4 和 SAME70 三个平台，涉及 806 个文件。</p>
+  <p class="source a-fade d6"><a href="../2026-MCU工作量盘点.html#method" target="_blank" rel="noopener">MCU 工作量盘点 ↗</a> · 截至 2026-12-24，466 个去重补丁含 11 次基线或库导入。96,084 行改动及文件数均不含这些导入。</p>
 </section>
 
-<!-- 3 工作亮点 -->
+<!-- 3 产品线分布 -->
 <section class="slide">
-  <div class="kicker a-fade">02 · HIGHLIGHT</div>
+  <div class="kicker a-fade">03 · PORTFOLIO</div>
+  <h2 class="a-fade d1">六条产品线，<span class="accent">扶摇占 44.4%</span></h2>
+  <div id="distribution" class="a-fade d2" aria-label="按产品线统计的去重补丁数及占比"></div>
+  <p class="source a-fade d4">按 466 个 MCU 去重补丁统计，包含工程初始化和库导入。补丁占比不代表工时占比。</p>
+</section>
+
+<!-- 4 扶摇 -->
+<section class="slide">
+  <div class="kicker a-fade">04 · FUYAO</div>
+  <h2 class="a-fade d1">扶摇：四个模块，<span class="accent">五套固件</span></h2>
+  <div class="map system a-fade d2">
+    <div class="ceo">扶摇产品系统 · 207 个去重补丁</div>
+    <div class="modules">
+      <div class="a-fade d3"><h3>图像主机</h3><b>UICF</b><p>推进启动加速，适配手柄和新屏亮度，增加设备使用寿命记录。</p></div>
+      <div class="a-fade d4"><h3>单荧光光源</h3><b>LCDF</b><p>重构 EEPROM 数据层，增加激光标定参数读写和 LED 输出控制。</p></div>
+      <div class="a-fade d5"><h3>双荧光光源</h3><b>DLDB · 两套固件</b><p>拆分 SAME70 与 STM32 固件，实现 785/660 标定接口和电压检测保护。</p></div>
+      <div class="a-fade d6"><h3>台车 MCU</h3><b>PSMB</b><p>从模板搭建工程，实现生产信息读写、关机控制及 VPMB 通信适配。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 跨平台协作 -->
+<section class="slide">
+  <div class="kicker a-fade">05 · COLLABORATION</div>
+  <h2 class="a-fade d1">从 MCU 到<span class="accent">图像主机平台</span></h2>
+  <div class="grid2 teams">
+    <div class="a-left d2"><h3>IMX 图像主机</h3><strong>71.9%</strong><p>个人提交 146 / 团队 203 次，按次数排第 1</p><div class="track"><i style="width:71.9%"></i></div><p>4 至 12 月间，8 个月有提交记录。个人改动行数占该仓库的 43.5%。</p></div>
+    <div class="a-right d3"><h3>Jetson 图像主机</h3><strong>7.3%</strong><p>个人提交 60 / 团队 819 次，按次数排第 3</p><div class="track"><i style="width:7.3%"></i></div><p>5 至 6 月集中适配 space2000 和启明光源驱动。个人改动行数占该仓库的 4.6%。</p></div>
+  </div>
+  <p class="source a-fade d4">大数字为个人非合并提交次数占各仓库当前分支团队总数的比例，不代表项目工作量。两仓独立统计，不计入 MCU 补丁数。</p>
+</section>
+
+<!-- 6 工作亮点 -->
+<section class="slide">
+  <div class="kicker a-fade">06 · HIGHLIGHT</div>
   <h2 class="a-fade d1">亮点：AI <span class="accent">直接改 UI 图</span></h2>
   <div class="grid2">
-    <div>
-      <p class="a-left d2" style="color:var(--muted); font-size:clamp(13px,1.1vw,16px); margin-bottom:1.6vh;">传统流程（8 月 · 光源扶摇项目 · UI 图片阴影）</p>
+    <div class="map">
+      <h3 class="a-left d2">传统流程 · 8 月光源扶摇项目 UI 图片阴影</h3>
       <div class="flow a-left d3">
-        <span class="fstep dead">开会定改哪里</span><span class="arrow">→</span>
+        <span class="fstep dead">开会确认修改点</span><span class="arrow">→</span>
         <span class="fstep dead">传达 CDIC</span><span class="arrow">→</span>
-        <span class="fstep dead">等返稿</span><span class="arrow">→</span>
-        <span class="fstep dead">周期长</span>
+        <span class="fstep dead">等待返稿</span>
       </div>
-      <div class="idea-bar a-left d5" style="margin-top:2.4vh;">跟 AI 说了一句<b>“有阴影怎么改”</b>——它直接把工程里的图片改好了。不是改代码，是<b>改图本身</b>。整条 CDIC 链路被 AI 全替代。</div>
-    </div>
-    <div>
-      <div class="card a-right d4" style="margin-bottom:1.6vh;"><h3 style="color:var(--cyan)">⚡ 省时间</h3><p>跨团队协作链路一夜清零</p></div>
-      <div class="card a-right d5" style="margin-bottom:1.6vh;"><h3 style="color:var(--gold)">🧠 认知刷新</h3><p>AI 能力边界比想象大得多</p></div>
-      <div class="card a-right d6"><h3 style="color:var(--pink)">🎯 方法取胜</h3><p>亮点不靠堆人，靠方法提效</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 4 工作不足 -->
-<section class="slide">
-  <div class="kicker a-fade">03 · GAPS</div>
-  <h2 class="a-fade d1">直面<span class="accent">四个不足</span></h2>
-  <div class="grid2" style="grid-template-columns:1fr 1.4fr;">
-    <div class="idea-bar a-left d2">能改的马上改<br>需要时间的<br>列入明年计划</div>
-    <div>
-      <div class="card a-right d3" style="margin-bottom:1.4vh;"><h3><span style="color:var(--pink)">①</span> [不足一]</h3><p>问题 + 根因 → 改进方向</p></div>
-      <div class="card a-right d4" style="margin-bottom:1.4vh;"><h3><span style="color:var(--pink)">②</span> [不足二]</h3><p>问题 + 根因 → 改进方向</p></div>
-      <div class="card a-right d5" style="margin-bottom:1.4vh;"><h3><span style="color:var(--pink)">③</span> [不足三]</h3><p>问题 + 根因 → 改进方向</p></div>
-      <div class="card a-right d6"><h3><span style="color:var(--pink)">④</span> [不足四]</h3><p>问题 + 根因 → 改进方向</p></div>
-    </div>
-  </div>
-</section>
-
-<!-- 5 成长收获 -->
-<section class="slide">
-  <div class="kicker a-fade">04 · GROWTH</div>
-  <h2 class="a-fade d1">能力边界<span class="accent">扩了</span></h2>
-  <div class="grid2">
-    <div>
-      <div class="a-left d2" style="margin-bottom:2vh;">
-        <span class="chip">[技能一]</span><span class="chip">[技能二]</span><span class="chip">[技能三]</span><span class="chip">[技能四]</span><span class="chip">[技能五]</span>
+      <h3 class="new a-left d4">AI 直接改图</h3>
+      <div class="flow improved a-left d4">
+        <span class="fstep">描述阴影问题</span><span class="arrow">→</span>
+        <span class="fstep">AI 修改工程图片</span><span class="arrow">→</span>
+        <span class="fstep">查看结果</span>
       </div>
-      <div class="card a-left d3"><h3 style="color:var(--cyan)">技能提升</h3><p>[技能X] 从零到项目实战</p></div>
-      <div class="card a-left d4" style="margin-top:1.4vh;"><h3 style="color:var(--gold)">认知提升</h3><p>以前 [旧认知] → 现在 [新认知]</p></div>
-    </div>
-    <div class="a-right d5" style="text-align:center;">
-      <div class="bignum">+[N]</div>
-      <p style="color:var(--muted); margin-top:1vh;">新技能点 · 加了一种看问题的方式</p>
-    </div>
-  </div>
-</section>
-
-<!-- 6 成长之路 -->
-<section class="slide">
-  <div class="kicker a-fade">05 · JOURNEY</div>
-  <h2 class="a-fade d1">四个季度 · <span class="accent">四步台阶</span></h2>
-  <div class="grid2">
-    <div class="card a-left d2">
-      <h3 style="color:var(--gold)">📈 年度旅程</h3>
-      <p>每个季度一个关键词<br>串起来就是一条成长曲线<br><br>从 [起点] 到 [终点]<br>转折发生在 Q3</p>
+      <div class="idea-bar a-left d5" style="margin-top:2.4vh;">这次阴影问题出在<b>图片资源</b>。我让 AI 直接修改工程里的图片，省去了等待返稿的环节。</div>
     </div>
     <div>
-      <div class="card a-right d3" style="margin-bottom:1.2vh; border-left:3px solid var(--cyan);"><b style="color:var(--cyan)">Q1</b> · [里程碑]<p>关键事件 + 学到了什么</p></div>
-      <div class="card a-right d4" style="margin-bottom:1.2vh; border-left:3px solid var(--gold);"><b style="color:var(--gold)">Q2</b> · [里程碑]<p>关键事件 + 重心方向</p></div>
-      <div class="card a-right d5" style="margin-bottom:1.2vh; border-left:3px solid var(--orange);"><b style="color:var(--orange)">Q3</b> · [里程碑]<p>转折点 + 原因</p></div>
-      <div class="card a-right d6" style="border-left:3px solid var(--pink);"><b style="color:var(--pink)">Q4</b> · [里程碑]<p>收尾 + 明年铺垫</p></div>
+      <div class="card a-right d4" style="margin-bottom:1.6vh;"><h3 style="color:var(--cyan)">先定位问题</h3><p>区分图片自带的阴影和界面渲染产生的阴影。</p></div>
+      <div class="card a-right d5" style="margin-bottom:1.6vh;"><h3 style="color:var(--gold)">缩短反馈时间</h3><p>小范围修图可以直接在工程中对比效果。</p></div>
+      <div class="card a-right d6"><h3 style="color:var(--pink)">保留设计确认</h3><p>涉及整体风格或交互变化时，仍需与设计团队确认。</p></div>
     </div>
   </div>
 </section>
 
-<!-- 7 经验反思 -->
+<!-- 7 工作不足 -->
 <section class="slide">
-  <div class="kicker a-fade">06 · REFLECTION</div>
+  <div class="kicker a-fade">07 · GAPS</div>
+  <h2 class="a-fade d1">回看今年，<span class="accent">四处可以改进</span></h2>
+  <div class="ledger">
+    <div class="a-fade d2"><b>01　效果量化</b><p>启动加速做了哪些改动，Git 能查到。下次还要记录同一硬件、同一条件下的启动耗时对比。</p></div>
+    <div class="a-fade d3"><b>02　多平台验证</b><p>双荧光有两套固件。为共同的标定接口建立一份回归清单，分平台记录结果。</p></div>
+    <div class="a-fade d4"><b>03　现场工作记录</b><p>提交记录看不到联调和排障过程。按版本补记问题现象、定位依据和上板验证结果。</p></div>
+    <div class="a-fade d5"><b>04　文档校验</b><p>CDR、CTR 里的版本号和评审信息仍靠手填。先统一字段，再用模板校验必填项。</p></div>
+  </div>
+</section>
+
+<!-- 8 成长收获 -->
+<section class="slide">
+  <div class="kicker a-fade">08 · GROWTH</div>
+  <h2 class="a-fade d1">从写驱动到<span class="accent">打通主机与板卡</span></h2>
+  <div class="ledger">
+    <div class="a-fade d2"><b>板级开发</b><p>祝融力传感器从 SPI、I²C 通信做起，接通主机 UART 协议，把参数写入 DAC 寄存器。</p></div>
+    <div class="a-fade d3"><b>跨平台移植</b><p>双荧光从单荧光基线起步，把标定需求落实到 SAME70 和 STM32 两套工程，分别处理平台差异。</p></div>
+    <div class="a-fade d4"><b>系统联调</b><p>在启明 MCU 侧完成风扇检测、温度和状态上报，同时参与 Jetson 侧的光源驱动适配。</p></div>
+  </div>
+  <p class="lead a-fade d5">现在排查问题，我会沿着采样、传输和主机处理逐段核对，先确认数据在哪一步发生变化。</p>
+</section>
+
+<!-- 9 全年节奏 -->
+<section class="slide">
+  <div class="kicker a-fade">09 · JOURNEY</div>
+  <h2 class="a-fade d1">月度去重补丁：<span class="accent">8 月最多</span></h2>
+  <table class="a-fade d2" id="heat" aria-label="六条产品线每月去重补丁数"></table>
+  <div class="quarters a-fade d3">
+    <div><b></b>瑶光模板预研、祝融开发</div>
+    <div><b></b>台车通信与启明光源适配</div>
+    <div><b></b>扶摇双荧光拆分，8 月全线共 83 个补丁</div>
+    <div><b></b>多线迭代，启动气腹机预研</div>
+  </div>
+</section>
+
+<!-- 10 经验反思 -->
+<section class="slide">
+  <div class="kicker a-fade">10 · REFLECTION</div>
   <h2 class="a-fade d1">格式问题不靠人盯 · <span class="accent">靠工具锁死</span></h2>
   <div class="grid2">
-    <div>
-      <p class="a-left d2" style="color:var(--pink); font-weight:700; margin-bottom:1vh;">❌ 手动流程</p>
+    <div class="map">
+      <h3 class="a-left d2">手动流程</h3>
       <div class="flow a-left d3" style="margin-bottom:2.4vh;">
         <span class="fstep dead">打开 Word</span><span class="arrow">→</span>
         <span class="fstep dead">手填版本/DS号/评审人</span><span class="arrow">→</span>
         <span class="fstep dead">格式错乱·填错·漏填</span>
       </div>
-      <p class="a-left d4" style="color:var(--cyan); font-weight:700; margin-bottom:1vh;">✅ 自动流程（如果重来）</p>
-      <div class="flow a-left d5">
+      <h3 class="new a-left d4">自动流程 · 改进方案</h3>
+      <div class="flow improved a-left d5">
         <span class="fstep">网页表单填字段</span><span class="arrow">→</span>
         <span class="fstep">一键生成</span><span class="arrow">→</span>
         <span class="fstep">格式锁死</span>
       </div>
     </div>
     <div>
-      <div class="card a-right d4" style="margin-bottom:1.4vh;"><h3>✅ 做对了什么</h3><p>[待填充]</p></div>
+      <div class="card a-right d4" style="margin-bottom:1.4vh;"><h3>做对了什么</h3><p>把版本号、DS 号和评审人这些重复填写的字段单独列了出来。</p></div>
       <div class="card a-right d5" style="margin-bottom:1.4vh;"><h3>⚠️ 踩了什么坑</h3><p>CDR/CTR 文档全靠手填，人盯必漏</p></div>
       <div class="card a-right d6"><h3>🔄 如果重来</h3><p>表单模板生成 Word，想错都错不了</p></div>
     </div>
   </div>
 </section>
 
-<!-- 8 未来规划 -->
+<!-- 11 气腹机预研 -->
 <section class="slide">
-  <div class="kicker a-fade">07 · PLAN</div>
+  <div class="kicker a-fade">11 · CICB　 /　 11.25 至 12.22</div>
+  <h2 class="a-fade d1">气腹机预研：<span class="accent">为上板验证做准备</span></h2>
+  <div class="ledger">
+    <div class="a-fade d2"><b>适配 V2.0 硬件</b><p>从泰阿基线起步，重整 xloader 和 BSP，梳理定时器、SPI、I²C 与 ADC 采样接口。</p></div>
+    <div class="a-fade d3"><b>更新运行环境</b><p>升级 FreeRTOS 11，接入 mcCommon 和 STM32F4 HAL，增加自检、诊断指令和内存围栏。</p></div>
+    <div class="a-fade d4"><b>恢复固件构建</b><p>修复 CMake 配置和流水线构建问题，清理编译告警，生成 HEX 固件。</p></div>
+  </div>
+  <p class="lead a-fade d5">下一步：在开发板上逐项核对采样、任务时序和异常处理，记录实测结果。</p>
+  <p class="source a-fade d6">8 个 Git 活跃日 · 24 个开发补丁 + 5 次库导入或同步 · 剔除导入后改动 16,176 行，涉及 104 个文件。</p>
+</section>
+
+<!-- 12 未来规划 -->
+<section class="slide">
+  <div class="kicker a-fade">12 · PLAN</div>
   <h2 class="a-fade d1">明年推动：<span class="accent">部门专属 AI 算力</span></h2>
-  <div class="grid2">
-    <div class="card a-left d2">
-      <h3 style="color:var(--muted)">现状 · 共享算力池（约 1000 张卡）</h3>
-      <div class="rack">
-        <div class="gpu"></div><div class="gpu"></div><div class="gpu hot"></div><div class="gpu"></div><div class="gpu hot"></div><div class="gpu"></div>
-        <div class="gpu hot"></div><div class="gpu"></div><div class="gpu"></div><div class="gpu hot"></div><div class="gpu"></div><div class="gpu"></div>
+  <div class="grid2 resources">
+    <div class="map a-left d2">
+      <h3>现状 · 共享算力池（约 1000 张卡）</h3>
+      <div class="flow">
+        <span class="fstep">各部门请求</span><span class="arrow">→</span>
+        <span class="fstep dead">共享队列</span><span class="arrow">→</span>
+        <span class="fstep">混用模型</span>
       </div>
       <p>GLM ×37 · DeepSeek ×50 · Kimi ×15 实例<br>全部门混用 → <b style="color:var(--pink)">卡顿 · 记忆混杂</b></p>
-      <div class="meter"><i style="width:92%"></i></div><p style="margin-top:.6vh; color:var(--muted); font-size:12px;">卡利用率高，但排队严重（晚上挂着跑）</p>
+      <p style="color:var(--muted)">基线：记录高峰期排队时长与任务完成时间。</p>
     </div>
-    <div class="card a-right d3" style="border-color:rgba(255,107,53,.45);">
-      <h3 style="color:var(--orange)">期望 · 部门专属算力分区</h3>
-      <div class="rack">
-        <div class="gpu hot"></div><div class="gpu hot"></div><div class="gpu hot"></div><div class="gpu hot"></div><div class="gpu hot"></div>
+    <div class="map a-right d3">
+      <h3 class="new">期望 · 部门专属算力分区</h3>
+      <div class="flow improved">
+        <span class="fstep">动态调配</span><span class="arrow">→</span>
+        <span class="fstep">软件部 · 5 张卡<br>行政部 · 2 张卡</span><span class="arrow">→</span>
+        <span class="fstep">部门专属模型</span>
       </div>
-      <p>软件部 5 张卡 · 行政 2 张 · <b style="color:var(--gold)">动态调配（用得多→扩到10张）</b><br>模型扩缩容 = 改参数重启，停机仅 5-15 分钟</p>
-      <div class="meter"><i style="width:78%"></i></div><p style="margin-top:.6vh; color:var(--muted); font-size:12px;">记忆纯净 · 知识可蒸馏成部门智能体</p>
+      <p>图中配额为试点示例。先按部门分配，再根据实际负载调整。</p>
+      <p style="color:var(--muted)">验证：用相同任务对比排队时长、完成时间和算力利用率。</p>
     </div>
   </div>
-  <div class="flow a-fade d5" style="margin-top:2.6vh;">
-    <span class="fstep" style="border-color:rgba(34,211,238,.5)">① 调研方案</span><span class="arrow">→</span>
-    <span class="fstep" style="border-color:rgba(251,191,36,.5)">② 撰写论证报告</span><span class="arrow">→</span>
-    <span class="fstep" style="border-color:rgba(255,107,53,.5)">③ 推动硬件申请</span>
+  <div class="flow plan map a-fade d5" style="margin-top:2.6vh;">
+    <span class="fstep">① 调研方案</span><span class="arrow">→</span>
+    <span class="fstep">② 撰写论证报告</span><span class="arrow">→</span>
+    <span class="fstep">③ 推动硬件申请</span>
   </div>
 </section>
 
-<!-- 9 终极展望 -->
+<!-- 13 终极展望 -->
 <section class="slide">
-  <div class="kicker a-fade">08 · VISION</div>
+  <div class="kicker a-fade">13 · VISION</div>
   <h2 class="a-fade d1">终极展望：<span class="accent">层级模型架构</span></h2>
   <div class="grid2" style="grid-template-columns:1.1fr 1fr;">
-    <div>
+    <div class="map">
       <div class="ceo a-pop d2">CEO 统筹模型</div>
-      <svg class="links a-fade d3" width="100%" height="46" viewBox="0 0 400 46">
-        <line x1="200" y1="0"  x2="40"  y2="46"/>
-        <line x1="200" y1="0"  x2="120" y2="46"/>
-        <line x1="200" y1="0"  x2="200" y2="46"/>
-        <line x1="200" y1="0"  x2="280" y2="46"/>
-        <line x1="200" y1="0"  x2="360" y2="46"/>
+      <svg class="links a-fade d3" viewBox="0 0 400 62" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M200 0V62 M40 62V28H360V62 M120 28V62 M280 28V62"/>
       </svg>
       <div class="branches">
         <div class="branch a-pop d4"><b>软件部</b>模型</div>
@@ -297,7 +415,7 @@
   <div class="idea-bar a-fade d6" style="margin-top:2.6vh; text-align:center; font-size:clamp(15px,1.4vw,21px);">经验不该只存在于某人的脑子里 —— <b>沉淀进模型，团队每个人都拥有全部知识</b></div>
 </section>
 
-<!-- 10 结尾 -->
+<!-- 14 结尾 -->
 <section class="slide">
   <div style="text-align:center;">
     <div class="kicker a-fade d1" style="text-align:center;">THANK YOU</div>
@@ -308,24 +426,86 @@
 </section>
 
 </div>
-<div class="pageno" id="pg">1 / 10</div>
+<div class="pageno" id="pg">1 / 14</div>
 <div class="nav">
-  <button onclick="go(-1)">‹</button>
-  <button onclick="go(1)">›</button>
+  <button onclick="go(-1)" aria-label="上一页">‹</button>
+  <button onclick="go(1)" aria-label="下一页">›</button>
 </div>
 <script>
+  // 2026-12-24 盘点快照，含导入。两张图共用同一组月度数据，离线可用。
+  const products=[
+    ['扶摇','#ff763c',[1,11,19,13,0,6,24,40,50,8,14,21]],
+    ['瑶光','#589bff',[41,0,0,1,0,3,0,34,1,0,2,10]],
+    ['祝融','#ff4887',[23,0,0,0,18,10,5,7,2,3,6,0]],
+    ['望舒 / 泰阿','#28ceb7',[10,1,3,7,1,6,3,0,2,3,0,0]],
+    ['气腹机','#fbbf24',[0,0,0,0,0,0,0,0,0,0,7,22]],
+    ['启明','#ab86ff',[0,0,0,0,0,12,1,2,4,6,3,0]]
+  ];
+  const sum=values=>values.reduce((a,b)=>a+b,0);
+  const yearly=products.map(p=>sum(p[2]));
+  const monthly=Array.from({length:12},(_,m)=>sum(products.map(p=>p[2][m])));
+  const heat=document.getElementById('heat');
+  function append(parent,tag,text=''){
+    const el=document.createElement(tag);
+    el.textContent=text;
+    parent.append(el);
+    return el;
+  }
+  const header=heat.createTHead().insertRow();
+  ['产品线',...monthly.map((_,i)=>i+1+'月')].forEach((label,i)=>{
+    const th=append(header,'th',label);
+    th.scope='col';
+    th.dataset.month=i;
+  });
+  const body=heat.createTBody();
+  const maxCell=Math.max(...products.flatMap(p=>p[2]));
+  products.forEach(([name,color,counts],i)=>{
+    const bar=append(document.getElementById('distribution'),'div');
+    append(bar,'b',name);
+    const track=append(bar,'div');
+    track.className='track';
+    const fill=append(track,'i');
+    fill.style.width=100*yearly[i]/Math.max(...yearly)+'%';
+    fill.style.background=color;
+    append(bar,'strong',yearly[i]);
+    append(bar,'span',(100*yearly[i]/sum(yearly)).toFixed(1)+'%');
+    const row=body.insertRow();
+    append(row,'th',name).scope='row';
+    counts.forEach(n=>{
+      const cell=append(row,'td',n||'·');
+      cell.style.background=n?`rgba(20,145,168,${.16+.68*Math.sqrt(n/maxCell)})`:'#191a2c';
+      if(!n) cell.setAttribute('aria-label','0');
+    });
+  });
+  const totals=heat.createTFoot().insertRow();
+  append(totals,'th','合计').scope='row';
+  monthly.forEach(n=>append(totals,'td',n).classList.toggle('peak',n===Math.max(...monthly)));
+  document.querySelectorAll('.quarters b').forEach((el,q)=>{
+    el.textContent=`Q${q+1} · ${sum(monthly.slice(q*3,q*3+3))} 个补丁`;
+  });
   const slides=[...document.querySelectorAll('.slide')]; let cur=0;
   function show(i){ slides[cur].classList.remove('active'); cur=(i+slides.length)%slides.length;
     slides[cur].classList.add('active');
+    slides[cur].scrollTop=0;
     document.getElementById('pg').textContent=(cur+1)+' / '+slides.length;
     document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
     // 重触发动画
     slides[cur].querySelectorAll('.a-fade,.a-left,.a-right,.a-pop').forEach(el=>{el.style.animation='none';el.offsetHeight;el.style.animation='';});
   }
   function go(d){ show(cur+d); }
-  document.addEventListener('keydown',e=>{ if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown')go(1); if(e.key==='ArrowLeft'||e.key==='PageUp')go(-1); });
-  document.addEventListener('click',e=>{ if(!e.target.closest('button')) go(1); });
-  document.addEventListener('wheel',e=>{ if(Math.abs(e.deltaY)>30) go(e.deltaY>0?1:-1); },{passive:true});
+  document.addEventListener('keydown',e=>{
+    if(e.key===' ' && e.target.closest('button,a')) return;
+    if(['ArrowRight',' ','PageDown','ArrowLeft','PageUp'].includes(e.key)){
+      e.preventDefault();
+      go(['ArrowLeft','PageUp'].includes(e.key)?-1:1);
+    }
+  });
+  document.addEventListener('click',e=>{ if(!e.target.closest('button,a') && !window.getSelection().toString()) go(1); });
+  document.addEventListener('wheel',e=>{
+    const page=slides[cur];
+    if(e.deltaY>0 ? page.scrollTop+page.clientHeight<page.scrollHeight-1 : page.scrollTop>0) return;
+    if(Math.abs(e.deltaY)>30) go(e.deltaY>0?1:-1);
+  },{passive:true});
   let tx=0; document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
   document.addEventListener('touchend',e=>{ const dx=e.changedTouches[0].clientX-tx; if(Math.abs(dx)>60) go(dx<0?1:-1); });
   show(0);
